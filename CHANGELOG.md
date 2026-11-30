@@ -4,7 +4,7 @@ All user-facing changes, newest first, in plain language. Each release's section
 
 ## 0.1.21 (unreleased)
 
-- Glass on Windows: on Windows 11, version 22H2 or newer, murmur's window is dark glass and your desktop shows through it, as it does on a Mac. Your words keep the same contrast over any wallpaper. For the solid window with the gold glow, turn off Transparency effects in Windows Settings, Personalization, Colors, and murmur follows at once.
+- Glass on Windows: on Windows 11, version 22H2 or newer, murmur's window is dark glass and your desktop shows through it, as it does on a Mac. For the solid window with the gold glow, turn off Transparency effects in Windows Settings, Personalization, Colors, and murmur follows at once.
 
 ## 0.1.20 (2026-11-24)
 
