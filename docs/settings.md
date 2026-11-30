@@ -377,13 +377,14 @@ The color picker chooses the fill: vibrant orange (the default), your belt color
 
 ## Why can I see my desktop through murmur's window?
 
-That is murmur's look on a Mac since November 2026: the window is dark glass, and your desktop shows through it as blurred light and color. The cards, the sidebar, and the top bar are all the same darker glass. Gold marks what matters now: time back, the sidebar line you are on, and the header of that same day in your dictations.
+That is murmur's look on a Mac since November 2026, and on Windows 11 (version 22H2 or newer) since murmur 0.1.21: the window is dark glass, and your desktop shows through it as blurred light and color. The cards, the sidebar, and the top bar are all the same darker glass. Gold marks what matters now: time back, the sidebar line you are on, and the header of that same day in your dictations.
 
 - **Is text still readable over a bright wallpaper or a white page?** Yes. Every piece of text keeps a contrast of at least 4.5 to 1, even with a white page behind the window. Grey and gold text always sit on a card, never on the bare glass.
 - **My Mac is set to its light look. Why is murmur dark?** murmur is always dark. It tells macOS so, which keeps its title bar and its glass dark whatever your system is set to.
 - **Where did Hide words go when I hid the sidebar?** Beside the Home title. A gold brush loop is drawn around it for a moment so you can find it.
-- **How do I turn it off?** On a Mac, turn on System Settings, Accessibility, Display, **Reduce transparency**, and murmur follows at once, with no restart. The window becomes solid, with a soft gold glow from the top.
-- **Which computers get the glass?** Macs, for now. On Windows and Linux the window is solid with the gold glow. Glass on Windows 11 is built but switched off until it has been checked on real PCs.
+- **How do I turn it off?** On a Mac, turn on System Settings, Accessibility, Display, **Reduce transparency**. On Windows, turn off Settings, Personalization, Colors, **Transparency effects**. murmur follows at once, with no restart. The window becomes solid, with a soft gold glow from the top.
+- **Which computers get the glass?** Macs, and PCs on Windows 11 version 22H2 or newer. On Windows 10, older Windows 11 and Linux the window is solid with the gold glow. To check your version on Windows, press Windows+R, type `winver` and press Enter.
+- **The window looks wrong on my PC. Can I turn the glass off just for murmur?** Yes, for troubleshooting. Quit murmur from the tray, open PowerShell, run `setx MURMUR_WINDOWS_GLASS 0`, then open murmur from the Start menu: the window stays solid. To undo it, run `reg delete HKCU\Environment /v MURMUR_WINDOWS_GLASS /f` and reopen murmur. Tell us what you saw at support@murmurapp.app.
 - **Does it change the pill?** No. The small pill that shows while you dictate keeps its own look.
 
 ## How do I change murmur's theme?
@@ -412,13 +413,13 @@ Rice paper wears with your day. Every dictation adds a stroke to today's paintin
 
 ## What is Behind the cards?
 
-For a painted theme like Moonlit, Settings, Look, **Behind the cards** picks what fills the window: **Painting** (the default) shows the theme's painting, and **Desktop** shows the plain window in the theme's colors. That is your desktop through the glass where the window shows through (on a Mac), and otherwise (on Windows, or with Reduce transparency on) a solid window with a soft gold glow.
+For a painted theme like Moonlit, Settings, Look, **Behind the cards** picks what fills the window: **Painting** (the default) shows the theme's painting, and **Desktop** shows the plain window in the theme's colors. That is your desktop through the glass where the window shows through (on a Mac, and on Windows 11 version 22H2 or newer), and otherwise (on older Windows, with Reduce transparency on, or with Transparency effects off) a solid window with a soft gold glow.
 
 Rice paper has no Behind the cards choice: the paper is the window itself, so it always shows.
 
 ## What do the glass levels do?
 
-Settings, Look, **Glass** sets how much the cards let through: **Soft**, **Clear**, or **Clearest**. The choice is part of murmur Pro; without Pro the glass is Clear. It only changes anything where your desktop shows through the window; where the window is solid (Windows for now, or Reduce transparency on), the row is greyed out and the cards keep their own ink. Every level keeps your words easy to read, held to a 4.5 to 1 contrast over even a white page behind the window. That is why Clearest lets the cards show more but never thins the window's own dark sheet. Rice paper is paper all the way through, so it has no glass and the row is greyed out while you wear it.
+Settings, Look, **Glass** sets how much the cards let through: **Soft**, **Clear**, or **Clearest**. The choice is part of murmur Pro; without Pro the glass is Clear. It only changes anything where your desktop shows through the window; where the window is solid (Windows 10, older Windows 11, or Reduce transparency on, or Transparency effects off), the row is greyed out and the cards keep their own ink. Every level keeps your words easy to read, held to a 4.5 to 1 contrast over even a white page behind the window. That is why Clearest lets the cards show more but never thins the window's own dark sheet. Rice paper is paper all the way through, so it has no glass and the row is greyed out while you wear it.
 
 ## Can I stop the painting from moving?
 

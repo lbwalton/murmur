@@ -65,12 +65,15 @@ import {
   SOLID_BACKGROUND,
   THEME_SOURCE,
   WIN_MATERIAL,
+  WIN_MATERIAL_BUILD,
+  type LookFacts,
   type WindowLook,
   asLook,
   pageBackground,
   startsWithoutMaterial,
   windowLook,
-  windowOptions
+  windowOptions,
+  windowsBuild
 } from '../shared/look'
 import { SETTINGS_MIN } from '../shared/zoom'
 
@@ -192,15 +195,18 @@ function captureSize(): { width: number; height: number } | undefined {
  *  shot on 1 machine. */
 function currentLook(): WindowLook {
   const forced = isolatedRun && !isSmoke ? asLook(process.env.MURMUR_LOOK) : null
-  return (
-    forced ??
-    windowLook({
-      platform: process.platform,
-      systemVersion: process.getSystemVersion(),
-      reducedTransparency: nativeTheme.prefersReducedTransparency,
-      windowsGlass: process.env.MURMUR_WINDOWS_GLASS === '1'
-    })
-  )
+  return forced ?? windowLook(lookFacts())
+}
+
+/** What the look rules are told about this system. On Windows,
+ *  prefersReducedTransparency is the Transparency effects switch. */
+function lookFacts(): LookFacts {
+  return {
+    platform: process.platform,
+    systemVersion: process.getSystemVersion(),
+    reducedTransparency: nativeTheme.prefersReducedTransparency,
+    windowsGlass: process.env.MURMUR_WINDOWS_GLASS !== '0'
+  }
 }
 
 // murmur is always dark: the title bar, the menus, and the glass behind
@@ -247,10 +253,16 @@ async function addressFor(look: WindowLook): Promise<Record<string, string>> {
 /** Why the window is solid, in words a report can carry (US-182). */
 function solidReason(): string | null {
   if (isolatedRun && !isSmoke && asLook(process.env.MURMUR_LOOK) === 'solid') return 'picked for a capture'
-  if (nativeTheme.prefersReducedTransparency) return 'Reduce transparency is on'
+  // On Windows the build comes first: on Windows 10 no switch brings the
+  // glass. prefersReducedTransparency there is the Transparency effects
+  // switch (Chromium reads its EnableTransparency registry value and
+  // hears it change).
   if (process.platform === 'win32') {
-    return process.env.MURMUR_WINDOWS_GLASS === '1' ? 'this Windows version has no glass' : 'glass is off on Windows for now'
+    if (windowsBuild(process.getSystemVersion()) < WIN_MATERIAL_BUILD) return 'glass needs Windows 11, version 22H2 or newer'
+    if (process.env.MURMUR_WINDOWS_GLASS === '0') return 'Windows glass is switched off by MURMUR_WINDOWS_GLASS=0'
+    return nativeTheme.prefersReducedTransparency ? 'Transparency effects is off' : null
   }
+  if (nativeTheme.prefersReducedTransparency) return 'Reduce transparency is on'
   return process.platform === 'darwin' ? null : 'this system has no glass'
 }
 
@@ -1001,25 +1013,29 @@ app.whenReady().then(async () => {
 
   registerSmokeCheck('lookDefaults', async () => {
     // The window's look (US-150): the one the rules pick for this system
-    // (the hud material on a Mac; solid on Windows until its
-    // glass is proven, on Linux, and under Reduce transparency), the page
+    // (the hud material on a Mac; acrylic on Windows 11 22H2 and up,
+    // US-190; solid on older Windows, on Linux, and under Reduce
+    // transparency or Transparency effects off), the page
     // wearing the same one, the ground behind the page matching it, and a
     // live switch to the other look and back reaching the page.
     const win = settingsWindow
     if (!win || win.isDestroyed()) return false
-    const facts = {
-      platform: process.platform,
-      systemVersion: process.getSystemVersion(),
-      reducedTransparency: nativeTheme.prefersReducedTransparency
-    }
+    const facts = lookFacts()
     const expected = windowLook(facts)
+    // What this machine was told and got, so a CI log records the look
+    // each runner gets (US-190).
+    console.error(`smoke look: ${JSON.stringify({ expected, platform: facts.platform, systemVersion: facts.systemVersion, reducedTransparency: facts.reducedTransparency })}`)
+    const win11 = { ...facts, platform: 'win32', reducedTransparency: false, windowsGlass: true }
     const rules =
       windowLook({ ...facts, reducedTransparency: true }) === 'solid' &&
       windowLook({ ...facts, platform: 'linux' }) === 'solid' &&
       windowOptions('glass', 'darwin').vibrancy === 'hud' &&
       nativeTheme.themeSource === 'dark' &&
       windowOptions('glass', 'win32').backgroundMaterial === 'acrylic' &&
-      windowLook({ ...facts, platform: 'win32', systemVersion: '10.0.22631' }) === 'solid' &&
+      windowLook({ ...win11, systemVersion: '10.0.22621' }) === 'glass' &&
+      windowLook({ ...win11, systemVersion: '10.0.22631' }) === 'glass' &&
+      windowLook({ ...win11, systemVersion: '10.0.22000' }) === 'solid' &&
+      windowLook({ ...win11, systemVersion: '10.0.22631', windowsGlass: false }) === 'solid' &&
       pageBackground('solid', process.platform) === SOLID_BACKGROUND
     const worn = (): Promise<string | undefined> => win.webContents.executeJavaScript('document.documentElement.dataset.look')
     const until = async (want: string): Promise<boolean> => {

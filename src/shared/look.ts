@@ -29,11 +29,10 @@ export interface LookFacts {
   /** The system's Reduce transparency setting (transparency effects off
    *  on Windows). */
   reducedTransparency: boolean
-  /** Windows glass is off until it has been seen working on a real PC:
-   *  murmur turns hardware acceleration off on Windows (some drivers
-   *  paint a blank window with it on), and acrylic behind a page drawn
-   *  in software may come out black. MURMUR_WINDOWS_GLASS=1 turns it on
-   *  to try it. */
+  /** Windows glass is on wherever Windows can show it (US-190): it was
+   *  seen working on the work PC (Windows 11 24H2) on 2026-11-29 with
+   *  hardware acceleration off, as murmur always runs on Windows. Only
+   *  false turns it off: MURMUR_WINDOWS_GLASS=0, a switch for support. */
   windowsGlass?: boolean
 }
 
@@ -47,7 +46,7 @@ export function windowLook(facts: LookFacts): WindowLook {
   if (facts.reducedTransparency) return 'solid'
   if (facts.platform === 'darwin') return 'glass'
   if (facts.platform === 'win32') {
-    return facts.windowsGlass === true && windowsBuild(facts.systemVersion) >= WIN_MATERIAL_BUILD ? 'glass' : 'solid'
+    return facts.windowsGlass !== false && windowsBuild(facts.systemVersion) >= WIN_MATERIAL_BUILD ? 'glass' : 'solid'
   }
   return 'solid'
 }

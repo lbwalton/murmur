@@ -16,18 +16,28 @@ describe('which look the window gets (US-150)', () => {
     expect(windowLook(mac)).toBe('glass')
   })
 
-  it('is solid on Windows until its glass has been seen working, whatever the version', () => {
-    expect(windowLook(win11)).toBe('solid')
-    expect(windowLook({ ...win11, windowsGlass: false })).toBe('solid')
+  it('is glass on Windows 11 22H2 and up, and solid on older Windows (US-190)', () => {
+    expect(windowLook(win11)).toBe('glass')
+    expect(windowLook({ ...win11, windowsGlass: true })).toBe('glass')
+    expect(windowLook({ ...win11, systemVersion: '10.0.22621' })).toBe('glass')
+    expect(windowLook({ ...win11, systemVersion: '10.0.26100' })).toBe('glass')
+    expect(windowLook({ ...win11, systemVersion: '10.0.19045' })).toBe('solid')
+    expect(windowLook({ ...win11, systemVersion: '10.0.22000' })).toBe('solid')
+    expect(windowLook({ ...win11, systemVersion: 'unknown' })).toBe('solid')
   })
 
-  it('with Windows glass switched on to try it, is glass on Windows 11 22H2 and up only', () => {
-    const trying = { ...win11, windowsGlass: true }
-    expect(windowLook(trying)).toBe('glass')
-    expect(windowLook({ ...trying, systemVersion: '10.0.22621' })).toBe('glass')
-    expect(windowLook({ ...trying, systemVersion: '10.0.19045' })).toBe('solid')
-    expect(windowLook({ ...trying, systemVersion: '10.0.22000' })).toBe('solid')
-    expect(windowLook({ ...trying, systemVersion: 'unknown' })).toBe('solid')
+  it('is solid on Windows when its glass is switched off for support (MURMUR_WINDOWS_GLASS=0)', () => {
+    expect(windowLook({ ...win11, windowsGlass: false })).toBe('solid')
+    expect(windowLook({ ...win11, systemVersion: '10.0.26100', windowsGlass: false })).toBe('solid')
+    const main = src('main/index.ts')
+    expect(main).toContain("windowsGlass: process.env.MURMUR_WINDOWS_GLASS !== '0'")
+    // A report says why a Windows window is solid, in Windows' own words.
+    expect(main).toContain("'Transparency effects is off'")
+    expect(main).toContain("'glass needs Windows 11, version 22H2 or newer'")
+    expect(main).toContain("'Windows glass is switched off by MURMUR_WINDOWS_GLASS=0'")
+    // The build is checked first: on Windows 10 no switch brings glass.
+    expect(main).toMatch(/if \(process\.platform === 'win32'\) \{\s*if \(windowsBuild\(process\.getSystemVersion\(\)\) < WIN_MATERIAL_BUILD\)/)
+    expect(main).not.toContain('glass is off on Windows for now')
   })
 
   it('is solid anywhere else', () => {
@@ -37,7 +47,7 @@ describe('which look the window gets (US-150)', () => {
 
   it('is solid whenever the system asks for less transparency', () => {
     expect(windowLook({ ...mac, reducedTransparency: true })).toBe('solid')
-    expect(windowLook({ ...win11, windowsGlass: true, reducedTransparency: true })).toBe('solid')
+    expect(windowLook({ ...win11, reducedTransparency: true })).toBe('solid')
   })
 
   it('reads the Windows build number', () => {

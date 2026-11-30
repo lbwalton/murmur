@@ -172,11 +172,11 @@ describe('buildProblemDetails', () => {
       ...input(),
       settings: s,
       keys: { ring: [], cleanupKey: false },
-      facts: { ...facts, platform: 'win32', osVersion: '10.0.22631', look: 'solid', lookReason: 'glass is off on Windows for now', windowSize: null },
+      facts: { ...facts, platform: 'win32', osVersion: '10.0.19045', look: 'solid', lookReason: 'glass needs Windows 11, version 22H2 or newer', windowSize: null },
       view: { page: 'home', section: 'system' }
     })
-    expect(details).toContain('on Windows 10.0.22631')
-    expect(details).toContain('Look: solid (glass is off on Windows for now)')
+    expect(details).toContain('on Windows 10.0.19045')
+    expect(details).toContain('Look: solid (glass needs Windows 11, version 22H2 or newer)')
     expect(details).toContain('window closed')
     expect(details).toContain('Showing: Home\n')
     expect(details).toMatch(/^Speech: Groq, /m)
