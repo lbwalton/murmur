@@ -7,7 +7,7 @@ import type { HotkeysStatus, KeyStatus, SettingsApi } from '../../preload/settin
 import type { ProviderCatalog } from '../../shared/catalog'
 import type { Settings } from '../../shared/settings'
 import { ConnectionRows } from './ConnectionRows'
-import { textKeyWarning } from './Shortcuts'
+import { otherChords, textKeyWarning } from './Shortcuts'
 import { AlsoInShortcuts, Group, Row, Section, Switch } from './controls'
 
 const bridge = (): SettingsApi => window.murmur
@@ -57,6 +57,8 @@ export function TransformPanel(props: {
 
   const disarmed =
     transform.binding !== '' && props.hotkeys !== null && !props.hotkeys.transformBindingValid
+  const warn =
+    textKeyWarning(transform.binding, props.hotkeys?.transformTextKey ?? null, otherChords(props.settings, 'transform')) ?? undefined
 
   return (
     <Section id="transform" title="Transform" sub="Select text, hold the chord, and say how to change it.">
@@ -65,7 +67,7 @@ export function TransformPanel(props: {
           label="Transform chord"
           anchor="row-transform-chord"
           also={<AlsoInShortcuts slug="transform" label="Transform" />}
-          warn={textKeyWarning(transform.binding, props.hotkeys?.transformTextKey ?? null) ?? undefined}
+          warn={warn}
           keywords="rewrite edit selection chord hotkey shortcut keyboard"
           desc={
             captureNote ??
@@ -78,6 +80,7 @@ export function TransformPanel(props: {
             <button
               className={`field capture ${capturing ? 'capture-live' : ''}`}
               aria-label="Transform chord. Click to change."
+              aria-describedby={warn ? 'row-transform-chord-warn' : undefined}
               onClick={() => void startCapture()}
             >
               {capturing ? 'press keys…' : transform.binding === '' ? 'not set' : transform.binding}

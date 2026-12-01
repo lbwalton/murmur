@@ -151,7 +151,11 @@ export function Row(props: {
           {props.mark}
         </div>
         {props.desc && <div className="row-desc">{props.desc}</div>}
-        {props.warn && <div className="row-warn">{props.warn}</div>}
+        {props.warn && (
+          <div className="row-warn" id={`${props.anchor ?? rowId(props.label)}-warn`}>
+            {props.warn}
+          </div>
+        )}
         {props.also && <div className="row-also">{props.also}</div>}
         {props.waits && (
           <div className="row-waits-note" id={`${props.anchor ?? rowId(props.label)}-waits`}>

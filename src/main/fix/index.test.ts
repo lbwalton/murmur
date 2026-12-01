@@ -431,6 +431,34 @@ describe('the word is still selected before the paste (US-189)', () => {
     expect(mocks.hint).toHaveBeenLastCalledWith('saved, could not paste')
   })
 
+  it('reads again only after the app in front has had the keyboard back', async () => {
+    let hiddenAt = 0
+    let readAt = 0
+    const run = fixWord()
+    await vi.waitFor(() => expect(panel()?.shown).toBe(true))
+    mocks.readSelection.mockImplementation(async () => {
+      readAt = Date.now()
+      return read('shiv on')
+    })
+    // The answer hides the panel as it arrives.
+    hiddenAt = Date.now()
+    mocks.on.get('fix:save')?.({}, asked().id, 'Siobhan')
+    expect(await run).toBe('fixed')
+    expect(readAt - hiddenAt).toBeGreaterThanOrEqual(100)
+  })
+
+  it('gives way to a take that starts during the second read, and saves nothing', async () => {
+    mocks.readSelection.mockResolvedValueOnce(read('shiv on')).mockImplementationOnce(async () => {
+      mocks.phase = 'recording'
+      return read('shiv on')
+    })
+    expect(await fixWord({ ask: async () => 'Siobhan' })).toBe('cancelled')
+    expect(mocks.insertText).not.toHaveBeenCalled()
+    expect(mocks.copy).not.toHaveBeenCalled()
+    expect(mocks.teachPair).not.toHaveBeenCalled()
+    expect(logged()).toContain('[fix] gave way to a take phase=recording')
+  })
+
   it('reads once with copy only on: there is no paste to check', async () => {
     mocks.mode = 'copy'
     mocks.insertText.mockResolvedValue('copied')
@@ -511,6 +539,32 @@ describe('the panel, built ahead (US-189)', () => {
     expect(panel()).not.toBe(failed)
     mocks.on.get('fix:cancel')?.({}, asked().id)
     expect(await run).toBe('cancelled')
+  })
+
+  it('destroys the panel once the run ends when the shortcut is cleared while it is open', async () => {
+    setBinding('F12')
+    const built = panel()
+    await settle(5)
+    const run = fixWord()
+    await vi.waitFor(() => expect(built.shown).toBe(true))
+    // Clear clicked in settings while the panel is up: the question
+    // stays the person's until it ends, then the panel goes.
+    setBinding('')
+    expect(built.destroyed).toBe(false)
+    mocks.on.get('fix:cancel')?.({}, asked().id)
+    expect(await run).toBe('cancelled')
+    expect(built.destroyed).toBe(true)
+    // Set again before a run ends: the panel stays.
+    setBinding('F12')
+    const next = panel()
+    await settle(5)
+    const again = fixWord()
+    await vi.waitFor(() => expect(next.shown).toBe(true))
+    setBinding('')
+    setBinding('F12')
+    mocks.on.get('fix:cancel')?.({}, asked().id)
+    await again
+    expect(next.destroyed).toBe(false)
   })
 
   it('never builds once murmur is quitting', () => {

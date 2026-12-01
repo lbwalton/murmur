@@ -94,6 +94,9 @@ export const BUILD_AHEAD_MS = 3_000
 let buildTimer: ReturnType<typeof setTimeout> | null = null
 /** Set on the quit path: nothing builds a panel after it. */
 let disposed = false
+/** The chord was cleared while a run was going: the panel goes when
+ *  the run ends, so the question on screen stays the person's. */
+let clearAfterRun = false
 
 function createFixWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -137,8 +140,10 @@ function createFixWindow(): BrowserWindow {
     })
   )
   const devServer = devRendererUrl()
-  if (devServer) void win.loadURL(`${devServer}/fix/index.html`)
-  else void win.loadFile(join(__dirname, '../renderer/fix/index.html'))
+  // A panel destroyed before its page finishes (the chord cleared at
+  // once, a quit) rejects the load; the loaded promise already says so.
+  const loading = devServer ? win.loadURL(`${devServer}/fix/index.html`) : win.loadFile(join(__dirname, '../renderer/fix/index.html'))
+  void loading.catch(() => undefined)
   // Clicking away is a no. A blur in the instant the panel comes up is
   // the window system settling, not the person.
   win.on('blur', () => {
@@ -168,8 +173,10 @@ export function spareFixWindow(): { win: BrowserWindow; loaded: Promise<boolean>
  */
 function syncPanel(binding: string): void {
   if (disposed) return
+  clearAfterRun = false
   if (binding === '') {
-    if (fixWindow && !fixWindow.isDestroyed() && asking === null) fixWindow.destroy()
+    if (running || asking !== null) clearAfterRun = true
+    else if (fixWindow && !fixWindow.isDestroyed()) fixWindow.destroy()
     return
   }
   if (fixWindow && !fixWindow.isDestroyed()) return
@@ -293,6 +300,7 @@ export async function fixWord(deps: FixDeps = {}): Promise<FixOutcome> {
     return await runFix(deps)
   } finally {
     running = false
+    if (clearAfterRun) syncPanel('')
   }
 }
 
@@ -355,6 +363,13 @@ async function runFix(deps: FixDeps): Promise<FixOutcome> {
   // (US-189). With copy only on nothing is pasted, so nothing is read.
   await new Promise((resolve) => setTimeout(resolve, deps.ask ? 0 : FOCUS_RETURN_MS))
   const still = getSettings().insertion.mode === 'copy' ? 'same' : await selectedNow(heard, deps)
+  // The second copy can wait up to its full window: a take that began
+  // meanwhile owns the next paste too.
+  const later = getOverlayPhase()
+  if (later === 'recording' || later === 'processing') {
+    writeAppLog(`[fix] gave way to a take phase=${later}`)
+    return 'cancelled'
+  }
   let outcome: InsertOutcome | 'unselected'
   if (still !== 'same') {
     writeAppLog(`[fix] not pasted, selection ${still}`)

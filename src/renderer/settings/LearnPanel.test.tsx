@@ -45,11 +45,14 @@ describe('a Fix a word chord text boxes also answer (US-189)', () => {
       )
     const html = draw('Ctrl+F', hotkeys)
     const row = html.slice(html.indexOf('id="row-fix-word-chord"'), html.indexOf('id="row-learn-fixes"'))
-    expect(row).toContain('<div class="row-warn">Ctrl+F also moves the cursor in a text box')
+    expect(row).toContain('<div class="row-warn" id="row-fix-word-chord-warn">Ctrl+F also moves the cursor in a text box')
     expect(row).toContain('Ctrl+Shift+F9 or F12 is safer')
+    // A screen reader reads it with the capture button.
+    expect(row).toContain('aria-describedby="row-fix-word-chord-warn"')
     // The chord stays set, with its Clear.
     expect(row).toContain('>Ctrl+F<')
     expect(draw('Ctrl+Shift+F9', { ...hotkeys, fixTextKey: null })).not.toContain('row-warn')
+    expect(draw('Ctrl+Shift+F9', { ...hotkeys, fixTextKey: null })).not.toContain('aria-describedby')
     expect(draw('Ctrl+F', null)).not.toContain('row-warn')
   })
 })

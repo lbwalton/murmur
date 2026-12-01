@@ -71,7 +71,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Select text in any app, hold it, and say what to do.',
       binding: settings.transform.binding,
       disarmed: off(settings.transform.binding, hotkeys?.transformBindingValid),
-      warn: textKeyWarning(settings.transform.binding, hotkeys?.transformTextKey ?? null),
+      warn: textKeyWarning(settings.transform.binding, hotkeys?.transformTextKey ?? null, otherChords(settings, 'transform')),
       home: { anchor: 'row-transform-chord', name: 'Transform' }
     },
     {
@@ -81,7 +81,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Select a word murmur got wrong, press it, and type how it should be written.',
       binding: settings.learn.fixBinding,
       disarmed: off(settings.learn.fixBinding, hotkeys?.fixBindingValid),
-      warn: textKeyWarning(settings.learn.fixBinding, hotkeys?.fixTextKey ?? null),
+      warn: textKeyWarning(settings.learn.fixBinding, hotkeys?.fixTextKey ?? null, otherChords(settings, 'fix')),
       home: { anchor: 'row-fix-word-chord', name: 'Dictionary' }
     }
   ]
@@ -107,10 +107,24 @@ const TEXT_KEY_DOES: Record<TextKeyUse, string> = {
  * so that is how the safer chord is picked: F12 opens developer tools
  * in Chrome and Edge and Save As in Office on Windows.
  */
-export function textKeyWarning(binding: string, use: TextKeyUse | null): string | null {
+export function textKeyWarning(binding: string, use: TextKeyUse | null, taken: readonly string[] = []): string | null {
   if (binding === '' || use === null) return null
-  const safer = use === 'app' ? 'Ctrl+Shift+F9' : 'Ctrl+Shift+F9 or F12'
-  return `${binding} ${TEXT_KEY_DOES[use]}, so the app in front acts on it too and can drop your selection before murmur reads it. ${safer} is safer; you can keep it if it works for you.`
+  // A chord another shortcut already has would be turned down, so it
+  // is never the one suggested.
+  const busy = new Set(taken.map((b) => b.toLowerCase()))
+  const free = (use === 'app' ? ['Ctrl+Shift+F9'] : ['Ctrl+Shift+F9', 'F12']).filter((b) => !busy.has(b.toLowerCase()))
+  const safer = free.length > 0 ? `${free.join(' or ')} is safer` : 'A modifier plus an F-key is safer'
+  return `${binding} ${TEXT_KEY_DOES[use]}, so the app in front acts on it too and can drop your selection before murmur reads it. ${safer}; you can keep it if it works for you.`
+}
+
+/** The combos the other shortcuts hold, for the chord of this kind. */
+export function otherChords(settings: Settings, kind: 'transform' | 'fix'): string[] {
+  return [
+    settings.hotkey.binding,
+    settings.hotkey.pasteLastBinding,
+    settings.notes.binding,
+    kind === 'fix' ? settings.transform.binding : settings.learn.fixBinding
+  ].filter((b) => b !== '')
 }
 
 /** What to say when a capture is turned down. */
@@ -179,7 +193,11 @@ export function ShortcutsSection(props: {
                       ? 'Not listening: it clashes with another shortcut here, or no longer parses. Capture a new one.'
                       : s.desc)}
                 </div>
-                {s.warn && <div className="row-warn">{s.warn}</div>}
+                {s.warn && (
+                  <div className="row-warn" id={`row-shortcut-${s.slug}-warn`}>
+                    {s.warn}
+                  </div>
+                )}
                 <div className="row-also">
                   also under{' '}
                   <button
@@ -196,6 +214,7 @@ export function ShortcutsSection(props: {
                   <button
                     className={`field capture ${capturing === s.kind ? 'capture-live' : ''}`}
                     aria-label={`${s.label} shortcut, ${s.binding === '' ? 'not set' : s.binding}. Click to change.`}
+                    aria-describedby={s.warn ? `row-shortcut-${s.slug}-warn` : undefined}
                     onClick={() => void capture(s.kind)}
                   >
                     {capturing === s.kind ? 'press keys…' : s.binding === '' ? 'not set' : s.binding}

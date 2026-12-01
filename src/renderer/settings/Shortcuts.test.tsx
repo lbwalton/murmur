@@ -179,6 +179,11 @@ describe('a shortcut text boxes also answer (US-189)', () => {
     expect(windows).not.toContain('F12')
     expect(textKeyWarning('Cmd+F', 'menu')).toContain('Cmd+F is also a menu key in most apps')
     expect(textKeyWarning('', 'moves')).toBeNull()
+    // Never a chord another shortcut already has: it would be turned down.
+    expect(textKeyWarning('Ctrl+T', 'edits', ['f12'])).toContain('Ctrl+Shift+F9 is safer;')
+    expect(textKeyWarning('Ctrl+T', 'edits', ['Ctrl+Shift+F9'])).toContain('F12 is safer;')
+    expect(textKeyWarning('Ctrl+T', 'edits', ['Ctrl+Shift+F9', 'F12'])).toContain('A modifier plus an F-key is safer;')
+    expect(textKeyWarning('Ctrl+K', 'app', ['Ctrl+Shift+F9'])).toContain('A modifier plus an F-key is safer;')
     expect(textKeyWarning('Ctrl+Shift+F9', null)).toBeNull()
     for (const use of uses) {
       const said = textKeyWarning('Ctrl+X', use)!
@@ -195,6 +200,11 @@ describe('a shortcut text boxes also answer (US-189)', () => {
     expect(list.every((s) => !s.disarmed)).toBe(true)
     const html = draw(set, textKeys)
     expect(html.match(/class="row-warn"/g)).toHaveLength(2)
+    expect(html).toContain('aria-describedby="row-shortcut-transform-warn"')
+    expect(html).toContain('id="row-shortcut-fix-word-warn"')
+    // With Fix a word on F12, Transform is never pointed at F12.
+    const f12 = shortcutsOf({ ...set, learn: { ...set.learn, fixBinding: 'F12' } }, textKeys)
+    expect(f12.find((s) => s.kind === 'transform')?.warn).toContain('Ctrl+Shift+F9 is safer;')
     expect(html).toMatch(/id="row-shortcut-transform"[\s\S]*?Ctrl\+T also edits text in a text box[\s\S]*?id="row-shortcut-fix-word"/)
     expect(html).toMatch(/id="row-shortcut-fix-word"[\s\S]*?Ctrl\+F also moves the cursor in a text box/)
     // Safe chords, or chords not set, say nothing.
@@ -216,7 +226,8 @@ describe('a shortcut text boxes also answer (US-189)', () => {
       )
     const html = card(textKeys)
     const row = html.slice(html.indexOf('id="row-transform-chord"'), html.indexOf('id="row-transform-keep"'))
-    expect(row).toContain('<div class="row-warn">Ctrl+T also edits text in a text box')
+    expect(row).toContain('<div class="row-warn" id="row-transform-chord-warn">Ctrl+T also edits text in a text box')
+    expect(row).toContain('aria-describedby="row-transform-chord-warn"')
     expect(html.match(/class="row-warn"/g)).toHaveLength(1)
     expect(card(allGood)).not.toContain('row-warn')
     expect(card(null)).not.toContain('row-warn')

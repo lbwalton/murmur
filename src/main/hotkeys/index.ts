@@ -431,9 +431,18 @@ export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
       updateSettings({ transform: { binding: 'Ctrl+Shift+F18' } })
       const refused = transformDispatcher === null && !transformBindingValid() && noteBinding !== null
       const problem = transformBindingProblem('Ctrl+Shift+F17') === 'collides'
+      // A transform chord a text box also answers (US-189) still arms,
+      // and the status names it from the transform setting itself.
+      const safeKey = status().transformTextKey === null
+      updateSettings({ transform: { binding: 'Ctrl+T' } })
+      const textKey =
+        transformBinding !== null &&
+        transformBindingValid() &&
+        status().fixTextKey === null &&
+        status().transformTextKey === (process.platform === 'darwin' ? 'edits' : process.platform === 'win32' ? 'app' : null)
       updateSettings({ transform: { binding: '' } })
       const cleared = transformDispatcher === null && transformBindingValid()
-      return armed && refused && problem && guarded && cleared
+      return armed && refused && problem && guarded && safeKey && textKey && cleared
     } finally {
       updateSettings({
         hotkey: { pasteLastBinding: before.hotkey.pasteLastBinding },

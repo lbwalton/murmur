@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import type { HotkeysStatus, LearnState, SettingsApi } from '../../preload/settings'
 import { LEARN_REPEATS, LEARN_WATCH_SECONDS, pairText, seenLine } from '../../shared/learn'
 import type { Settings } from '../../shared/settings'
-import { captureProblem, textKeyWarning } from './Shortcuts'
+import { captureProblem, otherChords, textKeyWarning } from './Shortcuts'
 import { AlsoInShortcuts, Row, Switch } from './controls'
 
 const bridge = (): SettingsApi => window.murmur
@@ -131,6 +131,7 @@ export function KeepCurrentRows(props: {
   }
 
   const disarmed = learn.fixBinding !== '' && props.hotkeys !== null && !props.hotkeys.fixBindingValid
+  const warn = textKeyWarning(learn.fixBinding, props.hotkeys?.fixTextKey ?? null, otherChords(props.settings, 'fix')) ?? undefined
   // Where learning cannot run at all (no Mac yet) the switch is held
   // off. Where it is only waiting on the history setting, the switch
   // stays the person's to turn off, and shows what they chose.
@@ -143,7 +144,7 @@ export function KeepCurrentRows(props: {
         label="Fix a word"
         anchor="row-fix-word-chord"
         also={<AlsoInShortcuts slug="fix-word" label="Fix a word" />}
-        warn={textKeyWarning(learn.fixBinding, props.hotkeys?.fixTextKey ?? null) ?? undefined}
+        warn={warn}
         keywords="correct correction spelling misheard wrong word teach chord hotkey shortcut keyboard"
         desc={
           captureNote ??
@@ -156,6 +157,7 @@ export function KeepCurrentRows(props: {
           <button
             className={`field capture ${capturing ? 'capture-live' : ''}`}
             aria-label="Fix a word chord. Click to change."
+            aria-describedby={warn ? 'row-fix-word-chord-warn' : undefined}
             onClick={() => void startCapture()}
           >
             {capturing ? 'press keys…' : learn.fixBinding === '' ? 'not set' : learn.fixBinding}
