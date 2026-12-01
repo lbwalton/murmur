@@ -24,6 +24,18 @@ const TARGETS = {
   windows: `${REPO}/releases/latest/download/murmur-windows.exe`
 }
 const downloadPath = (platform) => `/download/${platform}`
+// Since US-194, the site's buttons and the download doc link the download
+// counter Worker at murmurapp.app/dl instead (a separate Cloudflare Worker,
+// not in this repo, routed only on /dl and /dl/*). It counts the click
+// (time, platform, Cloudflare's country code, and the ?ref= tag; no IP, no
+// user agent, no cookie on visitors) and forwards to the newest release's
+// installer. Always the live domain: a local preview has no /dl. /download/
+// stays, so links already shared keep working and keep counting here.
+const COUNTER_LINKS = {
+  mac: 'https://murmurapp.app/dl/mac',
+  windows: 'https://murmurapp.app/dl/windows'
+}
+const COUNTER_PATHS = ['/dl', '/dl/mac', '/dl/windows']
 const DOWNLOAD_PATHS = Object.keys(TARGETS).map(downloadPath)
 
 const OWNER_COOKIE = 'murmur_owner'
@@ -206,4 +218,4 @@ function handleDownload(request, env = {}, ctx = {}, now = Date.now()) {
   return new Response(null, { status: 302, headers: headers({ Location: TARGETS[target] }) })
 }
 
-module.exports = { DOWNLOAD_PATHS, OWNER_COOKIE, OWNER_DAYS, TARGETS, cleanRef, countKey, downloadPath, handleDownload, parseKey, summarize }
+module.exports = { COUNTER_LINKS, COUNTER_PATHS, DOWNLOAD_PATHS, OWNER_COOKIE, OWNER_DAYS, TARGETS, cleanRef, countKey, downloadPath, handleDownload, parseKey, summarize }

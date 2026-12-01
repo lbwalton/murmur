@@ -150,7 +150,9 @@ describe('the privacy page', () => {
 })
 
 // US-169: the site counts download clicks, never who, and visitors get
-// no cookie; every line that says what the site does stays true.
+// no cookie; every line that says what the site does stays true. US-194:
+// the /dl Worker the buttons use also keeps the country, and sets its own
+// owner cookie, so the owner's browsers may carry 2.
 describe('what the site says about counting downloads', () => {
   const { privacy, security } = content(SITE, { supportEmail: EMAIL })
   const answer = (info, q) => {
@@ -161,7 +163,7 @@ describe('what the site says about counting downloads', () => {
 
   it('answers Does this website track me? with what is counted and what never is', () => {
     const text = answer(privacy, 'Does this website track me?')
-    for (const fact of ['counts clicks on its download buttons', 'which link sent them', '?ref=reddit', 'never records who', 'no IP address', 'no cookies on visitors', 'no analytics', 'The only cookie is 1 we set on our own browsers']) {
+    for (const fact of ['counts clicks on its download buttons', 'from which country', 'which link sent them', '?ref=reddit', 'never records who', 'no IP address', 'no cookies on visitors', 'no analytics', 'The only cookies are ones we set on our own browsers']) {
       expect(text).toContain(fact)
     }
     expect(text).not.toContain('no cookies of its own')
@@ -169,20 +171,20 @@ describe('what the site says about counting downloads', () => {
     expect(text).not.toMatch(/la\s*bro[iy]|wal[t]on/i)
   })
 
-  it('says in the summary that visitors get no cookie, and names the 1 that exists', () => {
+  it('says in the summary that visitors get no cookie, and names the ones that exist', () => {
     const cookies = privacy.summary.find(([lead]) => lead === 'Cookies.')
     expect(plain(cookies[1])).toContain('Visitors get none')
-    expect(plain(cookies[1])).toContain('The only cookie is 1 we set on our own browsers')
+    expect(plain(cookies[1])).toContain('The only cookies are ones we set on our own browsers')
     expect(plain(cookies[1])).not.toContain('The site sets none')
   })
 
   it('tells security reviewers the download links count clicks, never who', () => {
     const text = answer(security, 'How is this website protected?')
-    for (const fact of ['download links, which count each click', 'never who', 'Visitors get no cookies', 'no analytics']) {
+    for (const fact of ['download links, which count each click', 'the country', 'never who', 'Visitors get no cookies', 'no analytics']) {
       expect(text).toContain(fact)
     }
     expect(text).not.toMatch(/static, with no cookies/)
-    expect(security.updated).toBe('2026-11-15')
+    expect(security.updated).toBe('2026-12-01')
   })
 })
 
@@ -312,16 +314,23 @@ describe('the site build (IOS-026)', () => {
       }
     })
 
-    it('sends both download buttons through the counter, and keeps crawlers off it (US-169)', () => {
+    it('sends both download buttons and the download doc through the /dl counter, and keeps crawlers off it (US-169, US-194)', () => {
       const home = read('index.html')
-      expect(home).toContain('<a class="btn" href="/download/mac">Download for Mac</a>')
-      expect(home).toContain('<a class="btn" href="/download/windows">Download for Windows</a>')
+      expect(home).toContain('<a class="btn" href="https://murmurapp.app/dl/mac">Download for Mac</a>')
+      expect(home).toContain('<a class="btn" href="https://murmurapp.app/dl/windows">Download for Windows</a>')
+      expect(home).not.toContain('href="/download/')
       expect(home).not.toContain('href="https://github.com/lbwalton/murmur/releases/latest/download/')
+      const doc = read('docs/download/index.html')
+      expect(doc).toContain('href="https://murmurapp.app/dl/mac"')
+      expect(doc).toContain('href="https://murmurapp.app/dl/windows"')
+      expect(doc).not.toMatch(/href="[^"]*\.(dmg|exe)"/)
       // Machines read the files themselves, so they never count as a click.
       expect(read('llms.txt')).toContain('https://github.com/lbwalton/murmur/releases/latest/download/murmur-mac.dmg')
       expect(home).toContain('"downloadUrl":["https://github.com/lbwalton/murmur/releases/latest/download/murmur-mac.dmg"')
       const robots = read('robots.txt')
-      expect(robots.match(/^Disallow: \/download\/$/gm)).toHaveLength(robots.match(/^User-agent:/gm).length)
+      const agents = robots.match(/^User-agent:/gm).length
+      expect(robots.match(/^Disallow: \/download\/$/gm)).toHaveLength(agents)
+      expect(robots.match(/^Disallow: \/dl\/$/gm)).toHaveLength(agents)
     })
 
     it('forwards /pro and /pro/ to the Pro doc for good', () => {

@@ -3202,6 +3202,22 @@
       "passes": false,
       "needs_human": true,
       "notes": "Added 2026-11-24. Not started. Google Docs is a separate limit: its box shows accessibility 1 character (a non-breaking space), so Learn sees nothing there; that one is listed in the docs and is not this story's to fix."
+    },
+    {
+      "id": "US-194",
+      "title": "The download links go through the /dl counter, which keeps the site's privacy promises",
+      "description": "Decided by LB 2026-11-30. The home page buttons and the 2 installer links on /docs/download/ go to https://murmurapp.app/dl/mac and /dl/windows, a separate Cloudflare Worker (murmur-download-counter, outside this repo) that counts the click and forwards to the newest installer. The site adds no /dl page, route, or redirect. Before the switch the Worker was brought in line with what the privacy page says: it no longer sets a cookie on visitors (LB dropped its unique-people count for that), it keeps the ?ref= tag like the US-169 counter, and its Windows link serves the installer for every PC instead of the arm64-only one. It keeps the country, which the privacy page now names. The /download/ counter (US-169) stays for links already shared.",
+      "acceptance": [
+        "The home page Download for Mac and Download for Windows buttons link https://murmurapp.app/dl/mac and https://murmurapp.app/dl/windows; /docs/download/ links its Mac and Windows installers to the same 2 addresses; no page links /download/ or a GitHub .dmg or .exe any more, while llms.txt and the structured data keep naming the GitHub files",
+        "The site adds no /dl page, route, function, or redirect; the build link check skips /dl, /dl/mac and /dl/windows, and robots.txt disallows /dl/ for every listed crawler",
+        "The live /dl/mac forwards to murmur-mac.dmg and /dl/windows to murmur-windows.exe, the permanent names the download page and its checksum steps use (the Windows one installs on every PC), never an arm64-only or x64-only build",
+        "The Worker sets no cookie on a visitor's download, records the ?ref= of the link or of the same-site page the button was on, and keeps no IP address or user agent; its tests cover all 3 and the real v0.1.20 asset list",
+        "The privacy page (Cookies summary, Does this website track me?) and the security page (How is this website protected?) say what the /dl counter keeps, including the country, and their updated dates move; site/README.md documents the Worker and that the /download/ counter stays",
+        "Live after deploy: murmurapp.app and murmurapp.app/docs/download/ link /dl/mac and /dl/windows, robots.txt carries Disallow: /dl/, and a test click from a browser marked as ours (dl_me) is stored in the Worker's D1 with its ref"
+      ],
+      "passes": false,
+      "needs_human": false,
+      "notes": "Added 2026-11-30. Built 2026-12-01."
     }
   ]
 }

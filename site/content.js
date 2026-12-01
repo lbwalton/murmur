@@ -31,8 +31,9 @@ function content(site, { supportEmail = '', now = Date.now() } = {}) {
     site,
     repo: REPO,
     // US-063: permanent names that always serve the newest release. The
-    // buttons go through the counter at /download/<platform> instead
-    // (US-169); structured data and llms.txt name the files themselves.
+    // buttons go through the counter at /dl/<platform> instead (US-194,
+    // site/download.js); structured data and llms.txt name the files
+    // themselves.
     mac: TARGETS.mac,
     windows: TARGETS.windows,
     releases: `${REPO}/releases`,
@@ -179,21 +180,23 @@ const ask = (links, supportEmail) => (supportEmail ? { text: supportEmail, href:
 // desktop main process only the provider, GitHub's releases (src/main/
 // updater.ts), and the provider list on GitHub (src/main/catalog.ts); the
 // site's own policy allows nothing but its own files (site/headers.js),
-// and its download counter keeps only the day, the platform, and the ref,
-// and cookies only a browser that opens /download/me (site/download.js,
-// US-169).
+// and its download counters keep only the time, the platform, the country
+// and the ref, and set cookies only on a browser that opens /dl/me or
+// /download/me: the /dl Worker the buttons use since US-194 (not in this
+// repo; see the note in site/download.js) and site/download.js (US-169).
+// A change to what the Worker keeps needs a change here.
 function privacy(links, supportEmail) {
   return {
     title: 'Privacy: murmur collects nothing',
     description: 'The murmur apps have no server, no account, and no analytics. Your voice goes only to the provider you choose, with your own key. What leaves each device, and why.',
     h1: 'murmur collects nothing.',
     lede: 'murmur is made by Eze Media LLC, which runs no server for the apps and receives nothing from them on its own. Your voice goes only to the transcription provider you chose, under your own key. Here is what leaves your device, and why.',
-    updated: '2026-11-22',
+    updated: '2026-12-01',
     summary: [
       ['What murmur collects.', ['Nothing from the apps. Your voice and words go only to the provider you chose, under your own key.']],
       ['How long records are kept.', ['Your history stays on your device for as long as you set. Purchase records are kept 10 years, and support email 3 years. Every period is listed below.']],
       ['Your rights.', ['You can see, correct, and delete what Eze Media LLC holds about you. Nothing is sold or shared.']],
-      ['Cookies.', ['Visitors get none, so the site shows no cookie banner. The only cookie is 1 we set on our own browsers, so our own downloads are not counted.']]
+      ['Cookies.', ['Visitors get none, so the site shows no cookie banner. The only cookies are ones we set on our own browsers, so our own downloads stay out of the download numbers.']]
     ],
     items: [
       {
@@ -313,7 +316,7 @@ function privacy(links, supportEmail) {
       {
         q: 'Does this website track me?',
         a: [
-          'No. murmurapp.app counts clicks on its download buttons: how many, on which day, for Mac or Windows, and which link sent them (a tag like ?ref=reddit). It never records who: no IP address, no browser details, and no cookies on visitors. There is no analytics service and no script but its own. The only cookie is 1 we set on our own browsers, so our own downloads are left out. Cloudflare hosts the site and handles each request as any web host does.'
+          'No. murmurapp.app counts clicks on its download buttons: how many, when, for Mac or Windows, from which country, and which link sent them (a tag like ?ref=reddit). It never records who: no IP address, no browser details, and no cookies on visitors. There is no analytics service and no script but its own. The only cookies are ones we set on our own browsers, so our own downloads stay out of the download numbers. Cloudflare hosts the site and handles each request as any web host does.'
         ]
       },
       {
@@ -327,14 +330,15 @@ function privacy(links, supportEmail) {
 // The 1 page to send a security reviewer (US-124). It says what murmur
 // lacks as plainly as what it has. Claims were checked against the code
 // on the day in updated: src/main/updater.ts, src/main/license.ts,
-// src/renderer/audio/recorder.ts, site/headers.js, and site/download.js.
+// src/renderer/audio/recorder.ts, site/headers.js, and site/download.js
+// (with the /dl Worker it notes, US-194).
 function security(links, supportEmail) {
   return {
     title: 'Security: how murmur handles your data',
     description: 'For security reviewers: what leaves the device, who processes it, how keys and updates are protected, what is signed, what murmur does not have, and how to report a problem.',
     h1: 'Security at murmur.',
     lede: 'The murmur apps have no server and no accounts, so there is no database of people to breach. This page answers what a security review usually asks, including what murmur does not have.',
-    updated: '2026-11-15',
+    updated: '2026-12-01',
     items: [
       {
         q: 'What leaves the device, and where does it go?',
@@ -409,7 +413,7 @@ function security(links, supportEmail) {
       {
         q: 'How is this website protected?',
         a: [
-          'It is static apart from the download links, which count each click (the day, Mac or Windows, and which link sent it, never who) and forward to the file on GitHub. Visitors get no cookies, and there is no analytics service and no script but its own, under a strict content security policy. Checked 2026-11-05: A+ from Mozilla Observatory, Qualys SSL Labs, and securityheaders.com. A weekly check watches the live site.'
+          'It is static apart from the download links, which count each click (when, Mac or Windows, the country, and which link sent it, never who) and forward to the file on GitHub. Visitors get no cookies, and there is no analytics service and no script but its own, under a strict content security policy. Checked 2026-11-05: A+ from Mozilla Observatory, Qualys SSL Labs, and securityheaders.com. A weekly check watches the live site.'
         ]
       },
       {

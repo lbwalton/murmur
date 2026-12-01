@@ -9,7 +9,7 @@ Since US-092 the site also has:
 - **One header and footer** on every page, written by `build.js`. The header stays at the top while a page scrolls.
 - **A 404 page** with the same header.
 - **Short addresses.** `/pro` and `/pro/` forward for good (a 301) to `/docs/pro/` (LB, 2026-11-01). The list is `site/redirects.js`: the build checks each one lands on a page it built and writes them into `dist/_redirects`, which Pages applies, and the preview server answers the same way.
-- **The download counter** (US-169, LB, 2026-11-15). See its own section below.
+- **The download counters** (US-169, LB, 2026-11-15; US-194, LB, 2026-11-30). See their own section below.
 
 The build checks every link on every page: one that points at a page or a question that does not exist stops it.
 
@@ -58,9 +58,13 @@ The scripts, stylesheets, font, and film are kept in browsers for a year while t
 
 `site/headers.js` is the one list of security headers: the build writes it into `dist/_headers`, which Pages applies to every response, and the preview server sends the same list.
 
-## The download counter
+## The download counters
 
-The download buttons go through `/download/mac` and `/download/windows`, which count the click and forward (a 302) to the same GitHub release files the buttons always served (US-063's permanent names). Decided by LB 2026-11-15, so we can see how many people download murmur and which link sent them.
+Since US-194 (LB, 2026-11-30), the home page's download buttons and the 2 installer links on `/docs/download/` go to `https://murmurapp.app/dl/mac` and `https://murmurapp.app/dl/windows`. Those are answered by a separate Cloudflare Worker, `murmur-download-counter`, routed only on `murmurapp.app/dl` and `/dl/*` and kept outside this repo (LB's private projects repo, `daily-briefing/workers/download-counter`), so this site has no `/dl` page, route, or redirect; the build only skips the `/dl` links in its link check, and `robots.txt` keeps crawlers off `/dl/`. The Worker counts each click in a D1 database (the time, the platform, Cloudflare's country code, whether it was a person, our own browser, or a bot, and the `?ref=` tag, read the same way as below), never an IP address or user agent, sets no cookie on visitors (`/dl/me` sets 1, `dl_me`, on our own browsers), and forwards to the newest release's installer that runs on every Mac or every PC. The privacy page and FAQ in `content.js` describe exactly that: change one, change the other. A local preview links the live `/dl`, since it has none of its own.
+
+The older counter below stays deployed, so `/download/` links already shared keep working and keep counting; nothing on the site links it any more.
+
+The download buttons used to go through `/download/mac` and `/download/windows`, which count the click and forward (a 302) to the same GitHub release files the buttons always served (US-063's permanent names). Decided by LB 2026-11-15, so we can see how many people download murmur and which link sent them.
 
 - **What a count is.** The day (UTC), the platform, and the ref tag: the link's own `?ref=reddit`, or the `?ref=` of the page on this site the button was on (read from the Referer a browser sends for a same-site click, so `murmurapp.app/?ref=reddit` works with no script on the page). Nothing else: no IP address, no user agent, no cookie on visitors. The user agent is read only to skip crawlers, chat link previews, and scripts; prefetches and HEAD requests are skipped too, and `robots.txt` keeps crawlers off `/download/`.
 - **Our own clicks.** Opening `/download/me` sets 1 cookie, `murmur_owner` (HttpOnly, Secure, SameSite=Lax, sent only to `/download/`, 400 days, the most Chrome keeps one), and clicks from that browser are not counted. It is the only cookie the site ever sets, and only on a browser that opens that page.

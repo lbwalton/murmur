@@ -6,8 +6,8 @@ Short answers first, details after.
 
 Pick your computer:
 
-- **Mac:** [murmur-mac.dmg](https://github.com/lbwalton/murmur/releases/latest/download/murmur-mac.dmg)
-- **Windows:** [murmur-windows.exe](https://github.com/lbwalton/murmur/releases/latest/download/murmur-windows.exe)
+- **Mac:** [murmur-mac.dmg](https://murmurapp.app/dl/mac)
+- **Windows:** [murmur-windows.exe](https://murmurapp.app/dl/windows)
 - **iPhone:** on its way to the App Store; see below.
 
 The Mac and Windows links always serve the newest release, so they are safe to bookmark and share. murmur is free to download and open source (GPL-3.0). You bring your own transcription key; the setup wizard walks you through getting a free one. Every version, with its release notes, is also listed on the [releases page](https://github.com/lbwalton/murmur/releases).
