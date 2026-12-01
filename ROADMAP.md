@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (127/191 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (127/193 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -201,5 +201,7 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-190** Glass on Windows: the desktop shows through on Windows 11
 - [ ] **US-191** Behind the cards: Solid, a choice for everyone
 - [ ] **US-189** Fix a word: warn on shortcuts that edit text, open at once, paste only over the word
+- [ ] **US-192** Ember: flames that rise and lick upward
+- [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
