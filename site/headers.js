@@ -3,8 +3,11 @@
 // place: build.js writes them into Cloudflare Pages' _headers file,
 // serve.js sends them from the local preview, and the download counter
 // (download.js) sends them itself, since Pages never applies _headers to
-// a Function's responses (US-169). What is checked locally is what
-// ships. No unsafe-inline anywhere: the page has no inline script or
+// a Function's responses (US-169). The /dl Worker, outside this repo,
+// keeps a copy and its test compares the 2 (US-197): change both.
+// headers.test.js holds a fingerprint of this list as a reminder. What
+// is checked locally is what ships. No unsafe-inline anywhere: the page
+// has no inline script or
 // style attribute. blob: images are the visitor's own
 // poster, made in the browser. The whole .app ending is HSTS preloaded,
 // so murmurapp.app is HTTPS-only whatever this says; Strict-Transport-

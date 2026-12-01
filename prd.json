@@ -3234,6 +3234,34 @@
       "passes": true,
       "needs_human": false,
       "notes": "Added 2026-12-01. Read the numbers knowing the tag rides in addresses people can copy: a visitor who pastes a tagged page into a chat passes the tag on, so later downloads from that paste count for the same tag. Search engines index only the canonical address. The docs open installer links with rel=noreferrer, so with JavaScript off a download from /docs/download/ keeps no page tag; ref.js covers it with JavaScript on. Built and shipped 2026-12-01. Review gate: no blockers; fixed its should-fix (a number written as a word in site/README.md) and 2 nits (carry now always returns the full address, so a path starting with // can never read as another host; a test holds that ref.js uses no cookie, storage, beacon or fetch). Verified: npm run typecheck green; npm run test 130 files, 4572 passed, 5 skipped; site tests 77/77; Worker tests 28/28. Deployed the Worker (version ede15bd9) and the site from a worktree at 3ac4684 plus only the US-195 site files, because main already carried v0.1.21's version and unreleased Windows glass docs while that release was not yet published; the live footer stays 0.1.20 and the next release deploy carries ref.js from main. Live in Chrome: murmurapp.app/docs/?ref=us195-check tagged 249 of 253 links (GitHub left alone), including /docs/download/?ref=us195-check and /?ref=us195-check#download; /docs/download/?ref=us195-check links /dl/mac?ref=us195-check and /dl/windows?ref=us195-check. Every page loads /ref.js?v=2dfab9252d, served with a 1 year immutable cache. Live counter: /dl/mac?ref= with a Referer of murmurapp.app/?ref=us195-fallback and the dl_me cookie forwarded to murmur-mac.dmg (v0.1.20) and was stored as id 4, mac, me, US, us195-fallback. Posture check: A+ Observatory, no third-party scripts, no cookies; its 1 FAIL was hstspreload.org answering 502, not the site."
+    },
+    {
+      "id": "US-196",
+      "title": "cross-spawn moves to 7.1.2, closing Dependabot alert 23",
+      "description": "Found 2026-12-01 when US-195 was pushed: Dependabot alert 23 (critical, GHSA-ghv9-86vm-4v8m, CVE-2026-137199) reports command injection on Windows when cross-spawn runs a batch file, in versions 7.0.0 to 7.0.x. murmur gets cross-spawn 7.0.6 only as a development dependency, through electron-builder (builder-util and @electron/rebuild's @malept/cross-spawn-promise); it never ships inside the app. LB asked to look into it. Both parents allow ^7, so the lockfile moves to 7.1.2 with no override.",
+      "acceptance": [
+        "npm ls cross-spawn shows only 7.1.2 (7.1.0 or later), and package-lock.json changes only that package's version, resolved URL, and integrity; package.json is unchanged",
+        "Before taking it, the 7.0.6 to 7.1.2 code diff is read: the cmd.exe escaping and its docs, a file handle closed in readShebang, and PATHEXT read from the child's environment in resolveCommand, all of it Windows only; no new install script (its new prepare: husky runs only in its own checkout), network call, or dependency; and the advisory comes from the package's own repo",
+        "electron-builder still spawns on the Mac (builder-util's spawn runs a command), npm run typecheck and npm run test are green, and npm audit reports 0 vulnerabilities",
+        "After the push, Dependabot alert 23 is closed as fixed and CI on main is green on every platform it runs"
+      ],
+      "passes": false,
+      "needs_human": false,
+      "notes": "Added 2026-12-01."
+    },
+    {
+      "id": "US-197",
+      "title": "The /dl counter answers with the site's security headers",
+      "description": "Found by the US-194 review gate and asked for by LB 2026-12-01: the /dl Worker's 302s and its /dl/me page carried none of the security headers murmurapp.app's pages send, so a scanner checking /dl directly would grade them missing. The Worker (outside this repo) now sets the same 7 headers on every answer from its own copy of site/headers.js, and its test compares the 2.",
+      "acceptance": [
+        "Every Worker answer (the /dl/mac and /dl/windows 302s, HEAD, /dl/me, /dl/stats with and without the token, the 404, and the 405) carries the 7 headers in site/headers.js SECURITY_HEADERS with the same values; /dl/me still sets its cookie",
+        "The Worker's test compares its list with site/headers.js when this repo is at ~/Projects/murmur, and site/headers.test.js pins a fingerprint of SECURITY_HEADERS whose failure message names the Worker's copy, so a change on either side gets caught; site/headers.js and site/README.md say the copy exists",
+        "/dl/me drops its inline style, since the CSP allows none, and still says what it did",
+        "Live after deploy: curl -sI of murmurapp.app/dl/mac shows all 7 headers on the 302 and still forwards to the installer; /dl/me shows them too; the posture check stays at 0 real FAIL"
+      ],
+      "passes": false,
+      "needs_human": false,
+      "notes": "Added 2026-12-01."
     }
   ]
 }
