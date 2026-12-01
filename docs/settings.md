@@ -379,7 +379,7 @@ The color picker chooses the fill: vibrant orange (the default), your belt color
 
 That is murmur's look on a Mac since November 2026, and on Windows 11 (version 22H2 or newer) since murmur 0.1.21: the window is dark glass, and your desktop shows through it as blurred light and color. The cards, the sidebar, and the top bar are all the same darker glass. Gold marks what matters now: time back, the sidebar line you are on, and the header of that same day in your dictations.
 
-- **Is text still readable over a bright wallpaper or a white page?** Yes. Every piece of text keeps a contrast of at least 4.5 to 1, even with a white page behind the window. Grey and gold text always sit on a card, never on the bare glass.
+- **Is text still readable over a bright wallpaper or a white page?** Yes. Every piece of text keeps a contrast of at least 4.5 to 1, even with a white page behind the window. Grey and gold text always sit on a card, never on the bare glass. On Windows the window's dark sheet is a little thicker than on a Mac, so this holds over any wallpaper.
 - **My Mac is set to its light look. Why is murmur dark?** murmur is always dark. It tells macOS so, which keeps its title bar and its glass dark whatever your system is set to.
 - **Where did Hide words go when I hid the sidebar?** Beside the Home title. A gold brush loop is drawn around it for a moment so you can find it.
 - **How do I turn it off?** On a Mac, turn on System Settings, Accessibility, Display, **Reduce transparency**. On Windows, turn off Settings, Personalization, Colors, **Transparency effects**. murmur follows at once, with no restart. The window becomes solid, with a soft gold glow from the top.

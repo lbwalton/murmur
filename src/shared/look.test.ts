@@ -122,7 +122,7 @@ describe('reading colors', () => {
  *  Values written as a var() or as a color cut from another token
  *  (rgb(from var(--ink) r g b / 0.5), the panes) are resolved the way
  *  the browser does. */
-function tokens(theme?: string, level: GlassLevel = 'clear', wear = 0): Record<string, Rgba> {
+function tokens(theme?: string, level: GlassLevel = 'clear', wear = 0, os?: 'win'): Record<string, Rgba> {
   const css = src('renderer/tokens.css')
   const block = (start: string): string => {
     const from = css.indexOf(start)
@@ -134,6 +134,11 @@ function tokens(theme?: string, level: GlassLevel = 'clear', wear = 0): Record<s
   if (theme && theme !== 'ember') parts.push(block(`:root[data-theme='${theme}']`))
   if (level !== 'clear') parts.push(block(`:root[data-glass='${level}']`))
   if (theme && wear > 0) parts.push(block(`:root[data-theme='${theme}']:where([data-wear='${wear}'])`))
+  // Windows' own sheet (US-190) outranks the level and wear blocks.
+  if (os === 'win') {
+    parts.push(block(":root[data-os='win'][data-os]"))
+    if (level === 'soft') parts.push(block(":root[data-os='win'][data-glass='soft'][data-glass]"))
+  }
   const raw: Record<string, string> = {}
   for (const part of parts) {
     for (const [, name, value] of part.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) raw[name] = value.trim()
@@ -169,6 +174,7 @@ function wearSteps(theme: string): number[] {
 
 const FLOOR = 4.5
 const black = parseColor('#000000')
+const white = parseColor('#ffffff')
 /** What the Mac's dark floating-panel material (hud) shows of a white
  *  page behind the window: measured from a screenshot of the real
  *  window over a white browser page on macOS 26.6.2, 2026-11-12 (the
@@ -180,7 +186,8 @@ const MATERIAL_OVER_WHITE = parseColor('#b9bcbd')
  *  screenshots on Windows 11 Pro 24H2, 2026-11-30, in Moonlit at Clear
  *  with Behind the cards on Desktop: the bare window read 48, 51, 58,
  *  flat, in both, with the desktop around it black. Under Moonlit's 50%
- *  sheet (#0b111f) that is 85, 85, 85. */
+ *  sheet (#0b111f) that is 85, 85, 85. A screenshot cannot catch the
+ *  window in front, so Windows' sheet is held over pure white as well. */
 const WINDOWS_FLAT_FILL = parseColor('#555555')
 
 /** Every surface of the look over a ground, and the text that sits on
@@ -275,6 +282,16 @@ describe('text stays readable on the look, computed from the tokens (US-150)', (
       expect(th['glass-card'].a).toBe(0.62)
     })
 
+    it.skipIf(solid)('on Windows wears a thicker sheet at every level, Soft thicker than Clear, Clearest no thinner (US-190)', () => {
+      const sheet = (level: GlassLevel): number => tokens(id, level, 0, 'win')['glass-window'].a
+      expect(sheet('clear')).toBe(0.66)
+      expect(sheet('soft')).toBe(0.74)
+      expect(sheet('clearest')).toBe(sheet('clear'))
+      for (const level of GLASS_LEVELS) expect(sheet(level)).toBeGreaterThan(tokens(id, level)['glass-window'].a)
+      // The cards are the Mac's: only the sheet changes.
+      for (const level of GLASS_LEVELS) expect(tokens(id, level, 0, 'win')['glass-card'].a).toBe(tokens(id, level)['glass-card'].a)
+    })
+
     it.skipIf(solid)('thickens at Soft and lets a card show more at Clearest, never thinning the sheet', () => {
       expect(tokens(id, 'soft')['glass-window'].a).toBe(0.58)
       expect(tokens(id, 'soft')['glass-card'].a).toBe(0.74)
@@ -294,7 +311,14 @@ describe('text stays readable on the look, computed from the tokens (US-150)', (
           expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
         })
 
-        it.each(pairs(th, stack(WINDOWS_FLAT_FILL, th['glass-window'])))('glass on Windows, not in front: %s keeps 4.5 to 1', (_pair, text, ground) => {
+        // Windows wears its own sheet (US-190): held over pure white, the
+        // brightest the acrylic could show, and over its flat fill.
+        const win = tokens(id, level, wear, 'win')
+        it.each(pairs(win, stack(white, win['glass-window'])))('glass on Windows over a white page: %s keeps 4.5 to 1', (_pair, text, ground) => {
+          expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
+        })
+
+        it.each(pairs(win, stack(WINDOWS_FLAT_FILL, win['glass-window'])))('glass on Windows, not in front: %s keeps 4.5 to 1', (_pair, text, ground) => {
           expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
         })
 

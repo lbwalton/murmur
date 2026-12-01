@@ -1053,7 +1053,44 @@ app.whenReady().then(async () => {
     const back = await until(expected)
     // Ink behind a solid page, nothing behind a glass one.
     const ground = win.getBackgroundColor().toUpperCase().endsWith('0F0E11') === (expected === 'solid')
-    return rules && first && switched && back && ground
+    // Windows' own sheet (US-190): the page marks Windows, and the sheet it
+    // wears is read as the browser resolves it, then again with Windows
+    // marked at each glass level, so any machine proves the Windows blocks
+    // win: thicker than the Mac's, Soft thicker still, Clearest no thinner.
+    const sheet = JSON.parse(
+      (await win.webContents.executeJavaScript(`(() => {
+        const root = document.documentElement
+        const read = () => Number(getComputedStyle(root).getPropertyValue('--glass-window-a'))
+        const os = root.dataset.os ?? null
+        const glass = root.dataset.glass
+        const out = { os, worn: read(), mac: {}, win: {} }
+        for (const [mark, into] of [[null, out.mac], ['win', out.win]]) {
+          if (mark) root.dataset.os = mark
+          else delete root.dataset.os
+          for (const level of ['clear', 'soft', 'clearest']) {
+            if (level === 'clear') delete root.dataset.glass
+            else root.dataset.glass = level
+            into[level] = read()
+          }
+        }
+        if (os === null) delete root.dataset.os
+        else root.dataset.os = os
+        if (glass === undefined) delete root.dataset.glass
+        else root.dataset.glass = glass
+        return JSON.stringify(out)
+      })()`)) as string
+    ) as { os: string | null; worn: number; mac: Record<string, number>; win: Record<string, number> }
+    console.error(`smoke look: sheet ${JSON.stringify(sheet)}`)
+    const onWindows = process.platform === 'win32'
+    const sheetOk =
+      sheet.os === (onWindows ? 'win' : null) &&
+      sheet.worn === (onWindows ? sheet.win.clear : sheet.mac.clear) &&
+      sheet.mac.clear === 0.5 &&
+      sheet.win.clear > sheet.mac.clear &&
+      sheet.win.soft > sheet.win.clear &&
+      sheet.win.soft > sheet.mac.soft &&
+      sheet.win.clearest === sheet.win.clear
+    return rules && first && switched && back && ground && sheetOk
   })
 
   registerSmokeCheck('themeDefaults', async () => {
