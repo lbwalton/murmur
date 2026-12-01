@@ -3215,9 +3215,9 @@
         "The privacy page (Cookies summary, Does this website track me?) and the security page (How is this website protected?) say what the /dl counter keeps, including the country, and their updated dates move; site/README.md documents the Worker and that the /download/ counter stays",
         "Live after deploy: murmurapp.app and murmurapp.app/docs/download/ link /dl/mac and /dl/windows, robots.txt carries Disallow: /dl/, and a test click from a browser marked as ours (dl_me) is stored in the Worker's D1 with its ref"
       ],
-      "passes": false,
+      "passes": true,
       "needs_human": false,
-      "notes": "Added 2026-11-30. Built 2026-12-01."
+      "notes": "Added 2026-11-30. Built and shipped 2026-12-01 (48166a9; Worker in the private projects repo, dab49b0). Verified: site tests 67/67 (the full suite's only failure, the US-121 fingerprint build timing out at 5 s under load, fails the same on clean main); Worker tests 27/27 incl. the real v0.1.20 asset list. Live: murmurapp.app and /docs/download/ link https://murmurapp.app/dl/mac and /dl/windows and nothing else for installers; robots.txt has Disallow: /dl/ for all 8 agents; /dl/mac 302s to releases/download/v0.1.20/murmur-mac.dmg and /dl/windows to murmur-windows.exe; a GET marked dl_me with ?ref=US194-check got no Set-Cookie and landed in D1 as windows, me, US, us194-check; the privacy page shows the new wording; /download/mac still forwards. Deployed with DOCS_REF=main (docs on main differed from v0.1.20 only by this edit). posture-check: 0 FAIL, Observatory A+. Review gate: 1 finding fixed (the Worker served versioned file names the download page does not name; it now prefers murmur-mac.dmg and murmur-windows.exe), own-downloads wording made exact, /dl/me casing fixed; left for LB: an empty ?ref= does not fall back to the page, a ref survives only a click on the landing page itself, and the Worker's responses carry no security headers."
     }
   ]
 }

@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (127/194 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (128/194 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -131,6 +131,7 @@
 - [x] **US-177** Your level reads like your other numbers
 - [x] **US-178** Update now from the menu
 - [x] **US-186** Rice paper wears through the day
+- [x] **US-194** The download links go through the /dl counter, which keeps the site's privacy promises
 
 ## Built, awaiting live verification
 
@@ -205,4 +206,3 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
-- [ ] **US-194** The download links go through the /dl counter, which keeps the site's privacy promises
