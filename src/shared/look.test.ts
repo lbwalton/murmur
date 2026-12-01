@@ -175,6 +175,13 @@ const black = parseColor('#000000')
  *  window read 100, 101, 103 under the 50% sheet). The brightest ground
  *  the glass can have. */
 const MATERIAL_OVER_WHITE = parseColor('#b9bcbd')
+/** What Windows 11 shows under the sheet when the window is not in front:
+ *  a flat fill in place of the acrylic (US-190). Measured from 2
+ *  screenshots on Windows 11 Pro 24H2, 2026-11-30, in Moonlit at Clear
+ *  with Behind the cards on Desktop: the bare window read 48, 51, 58,
+ *  flat, in both, with the desktop around it black. Under Moonlit's 50%
+ *  sheet (#0b111f) that is 85, 85, 85. */
+const WINDOWS_FLAT_FILL = parseColor('#555555')
 
 /** Every surface of the look over a ground, and the text that sits on
  *  each, as styles.css lays them. */
@@ -284,6 +291,10 @@ describe('text stays readable on the look, computed from the tokens (US-150)', (
         })
 
         it.each(pairs(th, stack(black, th['glass-window'])))('glass over a black desktop: %s keeps 4.5 to 1', (_pair, text, ground) => {
+          expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
+        })
+
+        it.each(pairs(th, stack(WINDOWS_FLAT_FILL, th['glass-window'])))('glass on Windows, not in front: %s keeps 4.5 to 1', (_pair, text, ground) => {
           expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
         })
 
