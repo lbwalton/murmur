@@ -66,6 +66,9 @@ child.on('close', (code) => {
     process.exit(1)
   }
   const result = JSON.parse(line.slice('SMOKE_RESULT '.length))
+  // The window look each machine gets, pass or fail, so CI's Windows
+  // runner records it (US-190).
+  for (const l of output.split('\n')) if (l.startsWith('smoke look: ')) console.log(l)
   // A failed check's own explanation ("smoke <check>: ...") is the only
   // way to read a failure on a machine nobody can sit at (CI's Windows
   // runner); relay those lines and the failed progress lines.

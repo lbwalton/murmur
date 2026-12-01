@@ -148,6 +148,7 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-145** Hide words
 - [ ] **US-167** Every website purchase in the founders window makes a founding member, and the privacy page names purchase emails
 - [ ] **US-168** The website never names the founder
+- [ ] **US-190** Glass on Windows: the desktop shows through on Windows 11
 
 ## To do
 
@@ -199,7 +200,6 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-183** Import and export the dictionary
 - [ ] **US-184** Fix a word: select it, press a chord, type the spelling
 - [ ] **US-185** Learn from my fixes: murmur suggests the words you keep correcting
-- [ ] **US-190** Glass on Windows: the desktop shows through on Windows 11
 - [ ] **US-191** Behind the cards: Solid, a choice for everyone
 - [ ] **US-189** Fix a word: warn on shortcuts that edit text, open at once, paste only over the word
 - [ ] **US-192** Ember: flames that rise and lick upward

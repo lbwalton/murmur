@@ -527,3 +527,20 @@
   --red-glass: var(--red-glass-clearest);
   --ok: var(--ok-clearest);
 }
+
+/* Windows (US-190): Windows 11's acrylic lets a white page behind the
+   window through (LB saw it on his PC, 2026-11-30), and a screenshot
+   cannot catch the window in front: taking one turns it solid. So on
+   Windows the window's sheet is held against pure white, the brightest
+   anything behind could be, and every text keeps 4.5 to 1 over it at
+   every level. 66%, where 64% is the least that holds every theme (the
+   Mac's is 50%); Soft stays 8 points thicker, and Clearest still cannot
+   thin the sheet. The page marks Windows before its first paint
+   (main.tsx). A painting behind the cards keeps its own sheet. */
+:root[data-os='win'][data-os] {
+  --glass-window-a: 0.66;
+}
+
+:root[data-os='win'][data-glass='soft'][data-glass] {
+  --glass-window-a: 0.74;
+}

@@ -8,6 +8,10 @@ import { markScrollbars } from './scroller'
 import { wearFromAddress } from './themeWear'
 import './styles.css'
 
+// Windows holds the window's glass sheet against a white page (US-190,
+// tokens.css), so the page marks Windows before its first paint.
+if (navigator.platform.startsWith('Win')) document.documentElement.dataset.os = 'win'
+
 // The window's look (US-150) rides in the address, so the first paint
 // wears it; main is then asked for the truth and tells of any change (a
 // revived page keeps an old address).

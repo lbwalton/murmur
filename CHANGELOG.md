@@ -2,6 +2,10 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
+## 0.1.21 (unreleased)
+
+- Glass on Windows: on Windows 11, version 22H2 or newer, murmur's window is dark glass and your desktop shows through it, under a slightly darker sheet than on a Mac, so every word stays easy to read even over a bright white desktop. For the solid window with the gold glow, turn off Transparency effects in Windows Settings, Personalization, Colors, and murmur follows at once.
+
 ## 0.1.20 (2026-11-24)
 
 - Themes: choose a theme under Settings, Look. Night studio stays everyone's default, and your belts earn the rest: Rice paper comes with the white belt, Morning mist and Moonlit with blue, Great wave with purple, Ember with brown, and Red storm with black. A locked tile says what earns it, and each belt theme is yours once you earn that belt, with or without murmur Pro.
