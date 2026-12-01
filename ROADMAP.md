@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (129/197 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (131/197 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -133,6 +133,8 @@
 - [x] **US-186** Rice paper wears through the day
 - [x] **US-194** The download links go through the /dl counter, which keeps the site's privacy promises
 - [x] **US-195** A ?ref= tag travels with the visitor from page to page and onto the download buttons
+- [x] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
+- [x] **US-197** The /dl counter answers with the site's security headers
 
 ## Built, awaiting live verification
 
@@ -207,5 +209,3 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
-- [ ] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
-- [ ] **US-197** The /dl counter answers with the site's security headers

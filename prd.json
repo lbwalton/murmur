@@ -3245,9 +3245,9 @@
         "electron-builder still spawns on the Mac (builder-util's spawn runs a command), npm run typecheck and npm run test are green, and npm audit reports 0 vulnerabilities",
         "After the push, Dependabot alert 23 is closed as fixed and CI on main is green on every platform it runs"
       ],
-      "passes": false,
+      "passes": true,
       "needs_human": false,
-      "notes": "Added 2026-12-01."
+      "notes": "Added 2026-12-01. Built and verified 2026-12-01 (87614d4). npm update cross-spawn moved the lockfile 7.0.6 to 7.1.2 (version, resolved, integrity only; integrity matches the registry); npm ls shows a single 7.1.2 under builder-util (^7.0.6) and @malept/cross-spawn-promise (^7.0.1); npm audit 0 vulnerabilities. Package diff read before taking it: 6 files, Windows-only changes, no new install script, network code, or dependency; published by its long-time maintainer, gitHead matches the v7.1.2 tag; advisory hosted on its own repo. On the Mac parseNonShell returns before the new code, and builder-util's spawn ran a command. npm run typecheck green; npm run test 5515 passed with 1 timeout, the US-121 fingerprint test building the site under a load average near 30 (known flake, failed the same way on clean main 2026-11-30); site tests 77/77 with a 60 second limit. Review gate: no blockers; its wording nit is folded into criterion 2. After the push: Dependabot alert 23 state fixed at 2026-12-01T10:14:36Z; CI gates on macos-latest and windows-latest and CodeQL succeeded on 87614d4."
     },
     {
       "id": "US-197",
@@ -3259,9 +3259,9 @@
         "/dl/me drops its inline style, since the CSP allows none, and still says what it did",
         "Live after deploy: curl -sI of murmurapp.app/dl/mac shows all 7 headers on the 302 and still forwards to the installer; /dl/me shows them too; the posture check stays at 0 real FAIL"
       ],
-      "passes": false,
+      "passes": true,
       "needs_human": false,
-      "notes": "Added 2026-12-01."
+      "notes": "Added 2026-12-01. Built and verified 2026-12-01. The Worker (personal-assistant 6c1b274, deployed version 77661bf9) wraps every answer in secure(); its tests (30/30) check the 7 headers on the mac 302, a HEAD, /dl/me, /dl/stats with and without the token, the 404 and the 405, that Cache-Control no-store and the dl_me cookie survive, that /dl/me has no inline style, and that its list equals site/headers.js. site/headers.test.js pins the list's fingerprint with a message naming the Worker copy (the review gate's should-fix). Live: curl -I of murmurapp.app/dl/mac and /dl/windows shows all 7 headers on the 302 with no-store, forwarding to murmur-mac.dmg and murmur-windows.exe (v0.1.21); /dl/me shows all 7. Posture check after deploy: 0 FAIL, Observatory A+."
     }
   ]
 }
