@@ -47,6 +47,7 @@ const FINGERPRINTED_PATHS = [
   '/pill.css',
   '/pages.css',
   '/app.js',
+  '/ref.js',
   '/hero.js',
   '/brush.js',
   '/fonts/*',

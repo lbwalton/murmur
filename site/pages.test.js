@@ -46,6 +46,12 @@ describe('fingerprinted files (US-121)', () => {
     expect(unstamped).toEqual([])
     expect(readFileSync(join(dist, 'index.html'), 'utf8')).toMatch(/app\.js\?v=[0-9a-f]{10}/)
     expect(readFileSync(join(dist, 'hero.js'), 'utf8')).toMatch(/brush\.js\?v=[0-9a-f]{10}/)
+    // Every page carries a ?ref= tag on to the next one (US-195).
+    const withoutRef = pages
+      .filter((file) => file.endsWith('.html'))
+      .filter((file) => !/<script src="\/ref\.js\?v=[0-9a-f]{10}" defer><\/script>/.test(readFileSync(file, 'utf8')))
+    expect(withoutRef).toEqual([])
+    expect(readFileSync(join(dist, 'ref.js'), 'utf8')).toContain('cleanRef')
   })
 })
 

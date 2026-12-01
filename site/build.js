@@ -524,6 +524,7 @@ function subpage({ path, pageTitle, pageDescription, current, body, data, font }
     <link rel="stylesheet" href="/fonts.css" />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/pages.css" />
+    <script src="/ref.js" defer></script>
     ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}
   </head>
   <body>
@@ -984,13 +985,14 @@ function fingerprint() {
     'styles.css',
     'pill.css',
     'app.js',
+    'ref.js',
     'hero.js',
     'fonts/bricolage-grotesque-display.woff2',
     'film/one-drop.mp4',
     'film/one-drop-poster.png'
   ])
   for (const file of subpageFiles) {
-    stamp(file, ['tokens.css', 'fonts.css', 'styles.css', 'pages.css', 'fonts/bricolage-grotesque-display.woff2'])
+    stamp(file, ['tokens.css', 'fonts.css', 'styles.css', 'pages.css', 'ref.js', 'fonts/bricolage-grotesque-display.woff2'])
   }
 }
 
@@ -1030,6 +1032,7 @@ async function main() {
   copyFileSync(join(src, 'styles.css'), join(out, 'styles.css'))
   copyFileSync(join(src, 'pages.css'), join(out, 'pages.css'))
   copyFileSync(join(src, 'app.js'), join(out, 'app.js'))
+  copyFileSync(join(src, 'ref.js'), join(out, 'ref.js'))
   copyFileSync(join(src, 'hero.js'), join(out, 'hero.js'))
   writeFileSync(join(out, 'brush.js'), brushJs())
   writeFileSync(join(out, 'paint.css'), paintCss())
