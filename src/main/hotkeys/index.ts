@@ -10,12 +10,14 @@ import { isSmoke, registerSmokeCheck } from '../smoke'
 import {
   type KeyEventLike,
   type ParsedBinding,
+  type TextKeyUse,
   buildKeyMap,
   chordRefusal,
   isPlainPress,
   isSafeBinding,
   matchesEvent,
-  parseBinding
+  parseBinding,
+  textKeyUse
 } from './binding'
 import { HotkeyDispatcher, type ModifierCodes } from './dispatch'
 import {
@@ -282,6 +284,18 @@ export interface HotkeysStatus {
   transformBindingValid: boolean
   /** Same truth for the fix a word chord. */
   fixBindingValid: boolean
+  /** What the saved transform chord already does in the app in front
+   *  (US-189), or null: a warning on its rows, never a refusal. */
+  transformTextKey: TextKeyUse | null
+  /** Same for the fix a word chord. */
+  fixTextKey: TextKeyUse | null
+}
+
+/** A saved chord's text-key use on this computer, read from the setting
+ *  itself so a chord that is disarmed for another reason still says it. */
+function savedTextKey(bindingString: string): TextKeyUse | null {
+  const parsed = bindingString === '' ? null : parseBinding(bindingString, keyMap)
+  return parsed ? textKeyUse(parsed, process.platform) : null
 }
 
 function pasteBindingValid(): boolean {
@@ -462,11 +476,20 @@ export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
         pasteBindingProblem('Ctrl+Shift+F15') === 'collides' &&
         transformBindingProblem('Ctrl+Shift+F15') === 'collides'
       const problem = fixBindingProblem('Ctrl+Shift+F16') === 'collides' && fixBindingProblem('Ctrl+Shift+F14') === null
+      // A chord a text box also answers (US-189) still arms, and the
+      // status names what it does there; a safe chord names nothing.
+      const safeKey = status().fixTextKey === null
+      updateSettings({ learn: { fixBinding: process.platform === 'darwin' ? 'Ctrl+F' : 'Ctrl+K' } })
+      const textKey =
+        fixBinding !== null &&
+        fixBindingValid() &&
+        fixBindingProblem(getSettings().learn.fixBinding) === null &&
+        status().fixTextKey === (process.platform === 'darwin' ? 'moves' : process.platform === 'win32' ? 'app' : null)
       updateSettings({ learn: { fixBinding: 'Ctrl+Shift+F18' } })
       const refused = fixBinding === null && !fixBindingValid() && noteBinding !== null
       updateSettings({ learn: { fixBinding: '' } })
       const cleared = fixBinding === null && fixBindingValid()
-      return armed && once && guarded && problem && refused && cleared
+      return armed && once && guarded && problem && safeKey && textKey && refused && cleared
     } finally {
       callbacks.fixWord = fired
       updateSettings({
@@ -488,7 +511,9 @@ function status(): HotkeysStatus {
     pasteBindingValid: pasteBindingValid(),
     noteBindingValid: noteBindingValid(),
     transformBindingValid: transformBindingValid(),
-    fixBindingValid: fixBindingValid()
+    fixBindingValid: fixBindingValid(),
+    transformTextKey: savedTextKey(getSettings().transform.binding),
+    fixTextKey: savedTextKey(getSettings().learn.fixBinding)
   }
 }
 

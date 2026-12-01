@@ -3983,6 +3983,15 @@ textarea.well-multiline {
   color: var(--text-dim);
 }
 
+/* A shortcut that text boxes also answer (US-189): said on its rows,
+   and the person may keep it. */
+.row-warn {
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--brand);
+}
+
 .row-also .link-btn {
   color: var(--brand);
 }

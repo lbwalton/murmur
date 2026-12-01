@@ -7,6 +7,7 @@ import type { HotkeysStatus, KeyStatus, SettingsApi } from '../../preload/settin
 import type { ProviderCatalog } from '../../shared/catalog'
 import type { Settings } from '../../shared/settings'
 import { ConnectionRows } from './ConnectionRows'
+import { textKeyWarning } from './Shortcuts'
 import { AlsoInShortcuts, Group, Row, Section, Switch } from './controls'
 
 const bridge = (): SettingsApi => window.murmur
@@ -64,6 +65,7 @@ export function TransformPanel(props: {
           label="Transform chord"
           anchor="row-transform-chord"
           also={<AlsoInShortcuts slug="transform" label="Transform" />}
+          warn={textKeyWarning(transform.binding, props.hotkeys?.transformTextKey ?? null) ?? undefined}
           keywords="rewrite edit selection chord hotkey shortcut keyboard"
           desc={
             captureNote ??

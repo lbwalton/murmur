@@ -23,6 +23,9 @@ export interface Shortcut {
   binding: string
   /** Saved but not listening: it clashes with another, or no longer parses. */
   disarmed: boolean
+  /** A saved Fix a word or Transform chord that text boxes also answer
+   *  (US-189): what to say on its row, or null. */
+  warn: string | null
   /** The row in its own section, and that section's name. */
   home: { anchor: string; name: string }
 }
@@ -38,6 +41,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: settings.hotkey.mode === 'hold' ? 'Hold it and speak.' : 'Tap it to start, tap again to stop.',
       binding: settings.hotkey.binding,
       disarmed: off(settings.hotkey.binding, hotkeys?.bindingValid),
+      warn: null,
       home: { anchor: 'row-hotkey', name: 'Dictation' }
     },
     {
@@ -47,6 +51,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Pastes your newest dictation again, wherever your cursor is.',
       binding: settings.hotkey.pasteLastBinding,
       disarmed: off(settings.hotkey.pasteLastBinding, hotkeys?.pasteBindingValid),
+      warn: null,
       home: { anchor: 'row-paste-last-dictation', name: 'Dictation' }
     },
     {
@@ -56,6 +61,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Hold it and speak: the words go to your notes folder instead of your cursor.',
       binding: settings.notes.binding,
       disarmed: off(settings.notes.binding, hotkeys?.noteBindingValid),
+      warn: null,
       home: { anchor: 'row-note-chord', name: 'Notes' }
     },
     {
@@ -65,6 +71,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Select text in any app, hold it, and say what to do.',
       binding: settings.transform.binding,
       disarmed: off(settings.transform.binding, hotkeys?.transformBindingValid),
+      warn: textKeyWarning(settings.transform.binding, hotkeys?.transformTextKey ?? null),
       home: { anchor: 'row-transform-chord', name: 'Transform' }
     },
     {
@@ -74,9 +81,36 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Select a word murmur got wrong, press it, and type how it should be written.',
       binding: settings.learn.fixBinding,
       disarmed: off(settings.learn.fixBinding, hotkeys?.fixBindingValid),
+      warn: textKeyWarning(settings.learn.fixBinding, hotkeys?.fixTextKey ?? null),
       home: { anchor: 'row-fix-word-chord', name: 'Dictionary' }
     }
   ]
+}
+
+type TextKeyUse = NonNullable<HotkeysStatus['fixTextKey']>
+
+/** What a text-key chord also does in the app in front (US-189). */
+const TEXT_KEY_DOES: Record<TextKeyUse, string> = {
+  moves: 'also moves the cursor in a text box',
+  selects: 'also changes the selection in a text box',
+  deletes: 'also deletes text in a text box',
+  edits: 'also edits text in a text box',
+  scrolls: 'also scrolls a text box',
+  menu: 'is also a menu key in most apps',
+  app: 'is also a key most apps use, like find or select all'
+}
+
+/**
+ * The warning on a Fix a word or Transform chord that a text box also
+ * answers (US-189), or null. murmur only listens to keys, so the app in
+ * front gets the chord as well. Only Windows chords come back as `app`,
+ * so that is how the safer chord is picked: F12 opens developer tools
+ * in Chrome and Edge and Save As in Office on Windows.
+ */
+export function textKeyWarning(binding: string, use: TextKeyUse | null): string | null {
+  if (binding === '' || use === null) return null
+  const safer = use === 'app' ? 'Ctrl+Shift+F9' : 'Ctrl+Shift+F9 or F12'
+  return `${binding} ${TEXT_KEY_DOES[use]}, so the app in front acts on it too and can drop your selection before murmur reads it. ${safer} is safer; you can keep it if it works for you.`
 }
 
 /** What to say when a capture is turned down. */
@@ -145,6 +179,7 @@ export function ShortcutsSection(props: {
                       ? 'Not listening: it clashes with another shortcut here, or no longer parses. Capture a new one.'
                       : s.desc)}
                 </div>
+                {s.warn && <div className="row-warn">{s.warn}</div>}
                 <div className="row-also">
                   also under{' '}
                   <button

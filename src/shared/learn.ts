@@ -412,10 +412,18 @@ export const FIX_HINTS = {
  * word in the app, then what happened to the pair. `inserted` means
  * murmur pressed paste; `copied` means the spelling waits on the
  * clipboard (copy only mode, or the paste key could not be pressed);
- * `error` means neither. `failed` is a pair that could not be saved.
+ * `unselected` means the word was no longer selected when the spelling
+ * was ready, so nothing was pasted and the spelling waits on the
+ * clipboard (US-189); `error` means neither. `failed` is a pair that
+ * could not be saved.
  */
-export function fixHint(outcome: 'inserted' | 'copied' | 'error', taught: Taught | 'failed'): string {
+export function fixHint(outcome: 'inserted' | 'copied' | 'unselected' | 'error', taught: Taught | 'failed'): string {
   const saved = taught === 'added' || taught === 'changed'
+  if (outcome === 'unselected') {
+    if (saved) return 'not selected, saved, paste to fix'
+    if (taught === 'same') return 'not selected, paste to fix'
+    return taught === 'full' ? 'not selected, dictionary is full' : 'not selected, could not save'
+  }
   if (outcome === 'inserted') {
     if (saved) return 'fixed and saved'
     if (taught === 'same') return 'fixed'

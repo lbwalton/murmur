@@ -3,9 +3,11 @@ import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
+import type { HotkeysStatus } from '../../preload/settings'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { AlsoInShortcuts, Row } from './controls'
-import { ShortcutsSection, captureProblem, clearedShortcut, shortcutsOf } from './Shortcuts'
+import { ShortcutsSection, captureProblem, clearedShortcut, shortcutsOf, textKeyWarning } from './Shortcuts'
+import { TransformPanel } from './TransformPanel'
 
 const read = (name: string): string => readFileSync(join(__dirname, name), 'utf8')
 const base: Settings = {
@@ -20,8 +22,10 @@ const allGood = {
   pasteBindingValid: true,
   noteBindingValid: true,
   transformBindingValid: true,
-  fixBindingValid: true
-}
+  fixBindingValid: true,
+  transformTextKey: null,
+  fixTextKey: null
+} as HotkeysStatus
 const draw = (settings: Settings, hotkeys = allGood): string =>
   renderToStaticMarkup(
     <ShortcutsSection settings={settings} hotkeys={hotkeys} onUpdate={async () => undefined} onRefresh={async () => undefined} />
@@ -151,5 +155,70 @@ describe('Shortcuts: every key combo in 1 place (US-164)', () => {
   it('names no one and keeps murmur lowercase', () => {
     const html = draw(base)
     expect(html).not.toMatch(/La[B]roi|Wal[t]on|\bLB\b|Murmur/)
+  })
+})
+
+describe('a shortcut text boxes also answer (US-189)', () => {
+  const uses = ['moves', 'selects', 'deletes', 'edits', 'scrolls', 'menu', 'app'] as const
+  const textKeys = { ...allGood, transformTextKey: 'edits', fixTextKey: 'moves' } as HotkeysStatus
+  const set: Settings = {
+    ...base,
+    transform: { ...base.transform, binding: 'Ctrl+T' },
+    learn: { ...base.learn, fixBinding: 'Ctrl+F' }
+  }
+
+  it('says what the key does, suggests a safer chord for the platform, and leaves it the person\'s to keep', () => {
+    const mac = textKeyWarning('Ctrl+F', 'moves')!
+    expect(mac).toBe(
+      'Ctrl+F also moves the cursor in a text box, so the app in front acts on it too and can drop your selection before murmur reads it. Ctrl+Shift+F9 or F12 is safer; you can keep it if it works for you.'
+    )
+    // Windows: F12 is developer tools in Chrome and Edge, Save As in Office.
+    const windows = textKeyWarning('Ctrl+K', 'app')!
+    expect(windows).toContain('Ctrl+K is also a key most apps use')
+    expect(windows).toContain('Ctrl+Shift+F9 is safer')
+    expect(windows).not.toContain('F12')
+    expect(textKeyWarning('Cmd+F', 'menu')).toContain('Cmd+F is also a menu key in most apps')
+    expect(textKeyWarning('', 'moves')).toBeNull()
+    expect(textKeyWarning('Ctrl+Shift+F9', null)).toBeNull()
+    for (const use of uses) {
+      const said = textKeyWarning('Ctrl+X', use)!
+      expect(said).not.toMatch(/[\u2014\u2013]| - |--/)
+      expect(said).not.toMatch(/\b(one|two|three)\b/i)
+      expect(said).not.toMatch(/Murmur|MURMUR/)
+    }
+  })
+
+  it('shows on both rows under Shortcuts for a saved chord, and on no other row', () => {
+    const list = shortcutsOf(set, textKeys)
+    expect(list.filter((s) => s.warn !== null).map((s) => s.kind)).toEqual(['transform', 'fix'])
+    // The warning never disarms: the chord still says what it does.
+    expect(list.every((s) => !s.disarmed)).toBe(true)
+    const html = draw(set, textKeys)
+    expect(html.match(/class="row-warn"/g)).toHaveLength(2)
+    expect(html).toMatch(/id="row-shortcut-transform"[\s\S]*?Ctrl\+T also edits text in a text box[\s\S]*?id="row-shortcut-fix-word"/)
+    expect(html).toMatch(/id="row-shortcut-fix-word"[\s\S]*?Ctrl\+F also moves the cursor in a text box/)
+    // Safe chords, or chords not set, say nothing.
+    expect(draw(set, allGood)).not.toContain('row-warn')
+    expect(draw(base, textKeys)).not.toContain('row-warn')
+  })
+
+  it('shows on the Transform card under the chord, a saved Ctrl+T included', () => {
+    const card = (hotkeys: HotkeysStatus | null): string =>
+      renderToStaticMarkup(
+        <TransformPanel
+          settings={set}
+          catalog={null}
+          hotkeys={hotkeys}
+          onUpdate={async () => undefined}
+          onRefresh={async () => undefined}
+          onKeysChanged={() => undefined}
+        />
+      )
+    const html = card(textKeys)
+    const row = html.slice(html.indexOf('id="row-transform-chord"'), html.indexOf('id="row-transform-keep"'))
+    expect(row).toContain('<div class="row-warn">Ctrl+T also edits text in a text box')
+    expect(html.match(/class="row-warn"/g)).toHaveLength(1)
+    expect(card(allGood)).not.toContain('row-warn')
+    expect(card(null)).not.toContain('row-warn')
   })
 })

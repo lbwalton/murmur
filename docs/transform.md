@@ -4,7 +4,7 @@ murmur can rewrite text you have selected, in any app, from a sentence you speak
 
 ## How do I transform selected text?
 
-Set a transform chord under Settings, Transform: click the field and press a combo (a modifier plus an F-key, like Ctrl+F10, is the safest shape). Then, in any app:
+Set a transform chord under Settings, Transform: click the field and press a combo (a modifier plus an F-key, like Ctrl+F10, is the safest shape). Avoid keys text boxes already use, like Ctrl with a letter: the app in front gets the chord too and can change your selection before murmur reads it. The row warns you if you set one ([which keys and why](./settings.md#how-do-i-rewrite-selected-text-by-speaking)). Then, in any app:
 
 1. Select the text you want changed.
 2. Hold the transform chord and say the instruction.

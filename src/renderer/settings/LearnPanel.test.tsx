@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import type { HotkeysStatus } from '../../preload/settings'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { KeepCurrentRows, LEARN_DESC, LEARN_KEEPS_NOTHING, LEARN_MAC_ONLY, Suggestions, hiddenSuggestions } from './LearnPanel'
 
@@ -20,6 +21,38 @@ const rows = (settings: Settings): string =>
   renderToStaticMarkup(
     <KeepCurrentRows settings={settings} hotkeys={null} onUpdate={async () => undefined} onRefresh={async () => undefined} />
   )
+
+describe('a Fix a word chord text boxes also answer (US-189)', () => {
+  it('says so under the chord, and says nothing for a safe chord', () => {
+    const hotkeys: HotkeysStatus = {
+      hookStarted: true,
+      bindingValid: true,
+      pasteBindingValid: true,
+      noteBindingValid: true,
+      transformBindingValid: true,
+      fixBindingValid: true,
+      transformTextKey: null,
+      fixTextKey: 'moves'
+    }
+    const draw = (fixBinding: string, status: HotkeysStatus | null): string =>
+      renderToStaticMarkup(
+        <KeepCurrentRows
+          settings={{ ...DEFAULT_SETTINGS, learn: { watch: false, fixBinding } }}
+          hotkeys={status}
+          onUpdate={async () => undefined}
+          onRefresh={async () => undefined}
+        />
+      )
+    const html = draw('Ctrl+F', hotkeys)
+    const row = html.slice(html.indexOf('id="row-fix-word-chord"'), html.indexOf('id="row-learn-fixes"'))
+    expect(row).toContain('<div class="row-warn">Ctrl+F also moves the cursor in a text box')
+    expect(row).toContain('Ctrl+Shift+F9 or F12 is safer')
+    // The chord stays set, with its Clear.
+    expect(row).toContain('>Ctrl+F<')
+    expect(draw('Ctrl+Shift+F9', { ...hotkeys, fixTextKey: null })).not.toContain('row-warn')
+    expect(draw('Ctrl+F', null)).not.toContain('row-warn')
+  })
+})
 
 describe('Keep it current, under Custom words', () => {
   it('is its own group between Custom words and Expansions, where settings search finds both rows', () => {

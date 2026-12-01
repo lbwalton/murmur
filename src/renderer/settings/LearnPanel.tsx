@@ -9,7 +9,7 @@ import { useEffect, useState } from 'react'
 import type { HotkeysStatus, LearnState, SettingsApi } from '../../preload/settings'
 import { LEARN_REPEATS, LEARN_WATCH_SECONDS, pairText, seenLine } from '../../shared/learn'
 import type { Settings } from '../../shared/settings'
-import { captureProblem } from './Shortcuts'
+import { captureProblem, textKeyWarning } from './Shortcuts'
 import { AlsoInShortcuts, Row, Switch } from './controls'
 
 const bridge = (): SettingsApi => window.murmur
@@ -143,6 +143,7 @@ export function KeepCurrentRows(props: {
         label="Fix a word"
         anchor="row-fix-word-chord"
         also={<AlsoInShortcuts slug="fix-word" label="Fix a word" />}
+        warn={textKeyWarning(learn.fixBinding, props.hotkeys?.fixTextKey ?? null) ?? undefined}
         keywords="correct correction spelling misheard wrong word teach chord hotkey shortcut keyboard"
         desc={
           captureNote ??
