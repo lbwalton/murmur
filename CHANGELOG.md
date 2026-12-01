@@ -2,7 +2,7 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
-## 0.1.21 (unreleased)
+## 0.1.21 (2026-12-01)
 
 - Glass on Windows: on Windows 11, version 22H2 or newer, murmur's window is dark glass and your desktop shows through it, under a slightly darker sheet than on a Mac, so every word stays easy to read even over a bright white desktop. For the solid window with the gold glow, turn off Transparency effects in Windows Settings, Personalization, Colors, and murmur follows at once.
 
