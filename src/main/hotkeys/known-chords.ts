@@ -233,7 +233,15 @@ export function saferChords(kind: ChordKind, platform: string): string[] {
   return []
 }
 
-export function chordWarning(binding: ParsedBinding, kind: ChordKind, platform: string): ChordWarning | null {
+/** The warning for a chord, with only the suggestions this person's
+ *  other shortcuts leave free: a modifier-only dictation hotkey like
+ *  Ctrl+Alt would turn Ctrl+Alt+Shift+W down. */
+export function chordWarning(
+  binding: ParsedBinding,
+  kind: ChordKind,
+  platform: string,
+  refused: (chord: string) => boolean = () => false
+): ChordWarning | null {
   const clash = chordClash(binding, platform)
-  return clash === null ? null : { ...clash, safer: saferChords(kind, platform) }
+  return clash === null ? null : { ...clash, safer: saferChords(kind, platform).filter((chord) => !refused(chord)) }
 }

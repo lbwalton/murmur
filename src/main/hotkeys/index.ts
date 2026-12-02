@@ -295,7 +295,10 @@ export interface HotkeysStatus {
  *  setting itself so a chord disarmed for another reason still says it. */
 function savedTextKey(bindingString: string, kind: ChordKind): ChordWarning | null {
   const parsed = bindingString === '' ? null : parseBinding(bindingString, keyMap)
-  return parsed ? chordWarning(parsed, kind, process.platform) : null
+  // A suggestion the dictation hotkey or another chord would turn down is left out.
+  const refused = (chord: string): boolean =>
+    (kind === 'fix' ? fixBindingProblem(chord) : transformBindingProblem(chord)) !== null
+  return parsed ? chordWarning(parsed, kind, process.platform, refused) : null
 }
 
 /** The suggested chords themselves warn about nothing and arm. */

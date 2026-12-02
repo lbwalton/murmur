@@ -102,9 +102,9 @@ export function textKeyWarning(binding: string, warning: ChordWarning | null, ta
   const free = warning.safer.filter((b) => !busy.has(b.toLowerCase()))
   const safer = free.length > 0 ? `${free.join(' or ')} is safer` : 'A modifier plus an F-key is safer'
   const effect = warning.types
-    ? 'so the app in front would type over the text you selected'
-    : 'so the app in front acts on it too and can drop your selection before murmur reads it'
-  return `${binding} ${warning.does}, ${effect}. ${safer}; you can keep it if it works for you.`
+    ? 'it can type over the text you selected'
+    : 'that happens too and can drop your selection before murmur reads it'
+  return `${binding} ${warning.does}. murmur cannot hold the key back, so ${effect}. ${safer}; you can keep it if it works for you.`
 }
 
 /** The combos the other shortcuts hold, for the chord of this kind. */

@@ -37,8 +37,8 @@ describe('chordClash (US-189): what a chord already does in the app in front', (
     expect(clash('Cmd+Shift+Z', 'darwin')?.does).toBe('is also Redo in most apps')
     expect(clash('Cmd+Shift+T', 'darwin')?.does).toBe('also makes the line a title in Notes and reopens a closed tab in Chrome')
     expect(clash('Cmd+Shift+E', 'darwin')).toBeNull()
-    expect(clash('Cmd+Alt+F', 'darwin')).toBeNull()
-    expect(clash('Ctrl+Cmd+F', 'darwin')).toBeNull()
+    expect(warned('Cmd+Alt+', 'darwin')).toBe('')
+    expect(warned('Ctrl+Cmd+', 'darwin')).toBe('')
   })
 
   it('names every Ctrl letter on Windows, and Ctrl+Shift only where Microsoft or Chrome lists it', () => {
@@ -47,8 +47,8 @@ describe('chordClash (US-189): what a chord already does in the app in front', (
     expect(warned('Ctrl+Shift+', 'win32')).toBe('abdefghjklmnoqrstuvw')
     expect(clash('Ctrl+Shift+T', 'win32')?.does).toBe('also reopens a closed tab in Chrome')
     expect(clash('Ctrl+Shift+Z', 'win32')).toBeNull()
-    expect(clash('Cmd+F', 'win32')).toBeNull()
-    expect(clash('Alt+F', 'win32')).toBeNull()
+    // The Windows key is Cmd here: Windows owns those combos, not a text box.
+    for (const binding of ['Cmd+F', 'Ctrl+Cmd+F', 'Cmd+Shift+F', 'Alt+F']) expect(clash(binding, 'win32'), binding).toBeNull()
   })
 
   it('says when the key types over the selection', () => {
@@ -111,6 +111,14 @@ describe('saferChords: what murmur suggests instead', () => {
       safer: ['Ctrl+Alt+Shift+T']
     })
     expect(chordWarning(parse('Ctrl+Alt+Shift+W'), 'fix', 'darwin')).toBeNull()
+  })
+
+  it('leaves out a suggestion the person\'s other shortcuts would turn down', () => {
+    // A modifier-only dictation hotkey (Ctrl+Alt) is contained in the suggestion.
+    const dictation = parse('Ctrl+Alt')
+    const refused = (chord: string): boolean => chordRefusal(parse(chord), dictation, []) !== null
+    expect(chordWarning(parse('Ctrl+F'), 'fix', 'darwin', refused)?.safer).toEqual([])
+    expect(chordWarning(parse('Ctrl+F'), 'fix', 'darwin', () => false)?.safer).toEqual(['Ctrl+Alt+Shift+W'])
   })
 })
 

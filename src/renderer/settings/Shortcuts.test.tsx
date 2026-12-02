@@ -179,14 +179,14 @@ describe('a shortcut text boxes also answer (US-189)', () => {
 
   it('says what the key does, suggests a safer chord, and leaves it the person\'s to keep', () => {
     expect(textKeyWarning('Ctrl+F', forward)).toBe(
-      'Ctrl+F also moves the cursor forward a character in a text box, so the app in front acts on it too and can drop your selection before murmur reads it. Ctrl+Alt+Shift+W is safer; you can keep it if it works for you.'
+      'Ctrl+F also moves the cursor forward a character in a text box. murmur cannot hold the key back, so that happens too and can drop your selection before murmur reads it. Ctrl+Alt+Shift+W is safer; you can keep it if it works for you.'
     )
     // A key that types lands on the selection itself.
     expect(textKeyWarning('Alt+W', { does: 'types a special character in a text box', types: true, safer: ['Ctrl+Alt+Shift+W'] })).toBe(
-      'Alt+W types a special character in a text box, so the app in front would type over the text you selected. Ctrl+Alt+Shift+W is safer; you can keep it if it works for you.'
+      'Alt+W types a special character in a text box. murmur cannot hold the key back, so it can type over the text you selected. Ctrl+Alt+Shift+W is safer; you can keep it if it works for you.'
     )
     const windows = textKeyWarning('Ctrl+K', { does: 'also adds a link in Word and searches in Chrome', types: false, safer: ['Ctrl+Alt+Shift+F8'] })!
-    expect(windows).toContain('Ctrl+K also adds a link in Word and searches in Chrome, so')
+    expect(windows).toContain('Ctrl+K also adds a link in Word and searches in Chrome. murmur')
     expect(windows).toContain('Ctrl+Alt+Shift+F8 is safer;')
     expect(textKeyWarning('', forward)).toBeNull()
     expect(textKeyWarning('Ctrl+Alt+Shift+W', null)).toBeNull()
