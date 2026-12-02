@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (131/197 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (132/198 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -135,6 +135,7 @@
 - [x] **US-195** A ?ref= tag travels with the visitor from page to page and onto the download buttons
 - [x] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
 - [x] **US-197** The /dl counter answers with the site's security headers
+- [x] **US-198** A broken /dl counter setting still downloads
 
 ## Built, awaiting live verification
 

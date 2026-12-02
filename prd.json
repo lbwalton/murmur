@@ -3262,6 +3262,21 @@
       "passes": true,
       "needs_human": false,
       "notes": "Added 2026-12-01. Built and verified 2026-12-01. The Worker (personal-assistant 6c1b274, deployed version 77661bf9) wraps every answer in secure(); its tests (30/30) check the 7 headers on the mac 302, a HEAD, /dl/me, /dl/stats with and without the token, the 404 and the 405, that Cache-Control no-store and the dl_me cookie survive, that /dl/me has no inline style, and that its list equals site/headers.js. site/headers.test.js pins the list's fingerprint with a message naming the Worker copy (the review gate's should-fix). Live: curl -I of murmurapp.app/dl/mac and /dl/windows shows all 7 headers on the 302 with no-store, forwarding to murmur-mac.dmg and murmur-windows.exe (v0.1.21); /dl/me shows all 7. Posture check after deploy: 0 FAIL, Observatory A+."
+    },
+    {
+      "id": "US-198",
+      "title": "A broken /dl counter setting still downloads",
+      "description": "Found by the US-194 review gate, asked for by LB 2026-12-01: if the /dl Worker's settings were ever broken (no database bound, an installer pattern that is not a valid regex, no REPO), a download click showed an error page instead of downloading. The Worker (outside this repo) now fails open: the visitor still gets the installer, or else the GitHub release page.",
+      "acceptance": [
+        "With no database bound, or a write that fails, /dl/mac and /dl/windows still answer 302 to the installer, with the 7 security headers and no-store; the failure is logged",
+        "A MAC_ASSET or WINDOWS_ASSET that is not a valid regex sends the click to the release page and the click still counts; with no REPO set the release page is still github.com/lbwalton/murmur/releases/latest",
+        "Anything else that throws on a download path (GET or HEAD) ends at the release page through the security headers; /dl/stats and /dl/me answer a plain 500 with the headers, never a redirect",
+        "The Worker's tests cover each case and fail on the old code; its README says what happens",
+        "Live after deploy, on the real settings only: curl -sI of murmurapp.app/dl/mac and /dl/windows still answer 302 to murmur-mac.dmg and murmur-windows.exe with the 7 headers and no-store. The broken cases are proven by tests, never by breaking the live settings"
+      ],
+      "passes": true,
+      "needs_human": false,
+      "notes": "Added 2026-12-01. Built and verified 2026-12-01. The Worker (personal-assistant a420297, deployed version 991ad323) records each click in an async record() that catches and logs any failure, a missing DB binding included; pickAsset returns null for an installer pattern that is not a valid regex; a missing REPO falls back to lbwalton/murmur; an unreadable GitHub answer goes to the release page and still counts; a last-resort catch in the default export sends any other failure on the 4 download paths (GET or HEAD) to the release page, and /dl/stats or /dl/me to a plain 500, all through secure(). Its tests (39/39) cover no DB, a failed write, a bad regex, no REPO, an unreadable GitHub answer, the last resort on GET and HEAD, a HEAD on a broken setup recording nothing, and stats never redirecting; 7 of the new cases fail on the old code. Review gate: nothing must-fix; its 3 nits (a comment, counting the unreadable-answer click, a last-resort test for HEAD) were applied. Live on the real settings only: curl -I of murmurapp.app/dl/mac and /dl/windows answer 302 to v0.1.21 murmur-mac.dmg and murmur-windows.exe with no-store and all 7 headers. The broken cases are proven by tests, never by breaking the live settings."
     }
   ]
 }
