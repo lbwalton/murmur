@@ -7,6 +7,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { SessionEvent } from '../shared/history'
 import type { Settings } from '../shared/settings'
+import type { LookState } from '../shared/look'
 
 export interface KeyStatus {
   present: boolean
@@ -282,10 +283,11 @@ const api = {
     ipcRenderer.on('settings:pushed', handler)
     return () => ipcRenderer.removeListener('settings:pushed', handler)
   },
-  /** The window's look (US-150): glass over the desktop, or solid. */
-  getLook: (): Promise<'glass' | 'solid'> => ipcRenderer.invoke('look:get'),
-  onLookChanged: (cb: (look: 'glass' | 'solid') => void): (() => void) => {
-    const handler = (_e: unknown, look: 'glass' | 'solid'): void => cb(look)
+  /** The window's look (US-150): glass over the desktop, or solid; with
+   *  the system's own look and why it is solid (US-191). */
+  getLook: (): Promise<LookState> => ipcRenderer.invoke('look:get'),
+  onLookChanged: (cb: (state: LookState) => void): (() => void) => {
+    const handler = (_e: unknown, state: LookState): void => cb(state)
     ipcRenderer.on('look:changed', handler)
     return () => ipcRenderer.removeListener('look:changed', handler)
   },

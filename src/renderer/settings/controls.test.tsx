@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { Segmented } from './controls'
+import { Segmented, stepOption } from './controls'
 
 const options = [
   { value: 'same', label: 'Same as speech' },
@@ -29,6 +29,25 @@ describe('Segmented', () => {
 
   it('keeps the check out of what a screen reader hears', () => {
     expect(render('same')).toMatch(/<svg class="seg-check"[^>]*aria-hidden="true"/)
+  })
+
+  it('greys out 1 option on its own, and the arrow keys step over it (US-191)', () => {
+    const ground = [
+      { value: 'scene', label: 'Painting' },
+      { value: 'desktop', label: 'Desktop', disabled: true },
+      { value: 'solid', label: 'Solid' }
+    ] as const
+    const html = renderToStaticMarkup(<Segmented label="Behind the cards" value="solid" options={ground} onChange={() => undefined} />)
+    expect(html.match(/disabled=""/g)).toHaveLength(1)
+    expect(html).toMatch(/disabled=""[^>]*>.*?Desktop<\/span>/)
+    expect(stepOption(ground, 0, 1)).toBe(2)
+    expect(stepOption(ground, 2, -1)).toBe(0)
+    expect(stepOption(ground, 2, 1)).toBe(0)
+    // Nowhere else to go: the only other option is greyed.
+    expect(stepOption([{ label: 'a', disabled: true }, { label: 'b' }], 1, 1)).toBeNull()
+    // Nothing greyed: the same steps as before.
+    expect(stepOption(options, 0, 1)).toBe(1)
+    expect(stepOption(options, -1, -1)).toBe(1)
   })
 })
 

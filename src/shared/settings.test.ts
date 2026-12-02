@@ -107,6 +107,8 @@ describe('mergeSettings', () => {
       motion: 'normal'
     })
     expect(at({ uiTheme: 7 }).uiTheme).toBe('ember')
+    // Solid behind the cards is kept as saved (US-191).
+    expect(at({ ground: 'solid' }).ground).toBe('solid')
   })
 
   it('ships the loop level at 20 and snaps it to steps of 5 within 10 to 100', () => {

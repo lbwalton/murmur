@@ -120,8 +120,9 @@ export interface Settings {
     accent: string
     /** The window's theme, an id in shared/themes.json (US-151). */
     uiTheme: string
-    /** Behind the cards when the theme has a painting: the painting, or
-     *  the desktop through the glass with the theme's colors. */
+    /** Behind the cards: the theme's painting, the desktop through the
+     *  glass, or solid ink with the gold glow (US-191). 1 choice shared by
+     *  every theme; on a theme with no painting, Painting reads as Desktop. */
     ground: Ground
     /** How much the glass lets through; murmur Pro. Clear for everyone. */
     glass: GlassLevel

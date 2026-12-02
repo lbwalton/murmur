@@ -13,17 +13,15 @@ import './styles.css'
 if (navigator.platform.startsWith('Win')) document.documentElement.dataset.os = 'win'
 
 // The window's look (US-150) rides in the address, so the first paint
-// wears it; main is then asked for the truth and tells of any change (a
-// revived page keeps an old address).
-const wear = (look: unknown): void => {
-  const known = asLook(look)
-  if (known) document.documentElement.dataset.look = known
-}
-wear(new URLSearchParams(window.location.search).get('look'))
+// wears it. From then on App is its 1 writer (US-191): it asks main for
+// the truth (a revived page keeps an old address), hears every change,
+// and puts the look on in the same pass as the painting, so a switch
+// between Painting, Desktop and Solid never shows a frame of either
+// without the other.
+const known = asLook(new URLSearchParams(window.location.search).get('look'))
+if (known) document.documentElement.dataset.look = known
 // The theme (US-151) rides along, so the first paint is in it too.
 wearFromAddress(window.location.search)
-void window.murmur?.getLook?.()?.then(wear)
-window.murmur?.onLookChanged?.(wear)
 
 // A system that always shows scroll bars (a mouse, or the setting) gives
 // the page a gutter that paints as its own solid strip beside the glass.
