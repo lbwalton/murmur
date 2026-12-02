@@ -2,6 +2,10 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
+## 0.1.22 (unreleased)
+
+- Solid behind the cards: Settings, Look, Behind the cards now offers Solid on every theme except Rice paper, next to Desktop and, on painted themes, Painting. Solid fills murmur's window with your theme's own ink and a soft gold glow, at once, with no system settings to change. Where your desktop can't show through (Reduce transparency on a Mac, Transparency effects off on Windows, or Windows older than 11 version 22H2), Desktop is greyed out with a line saying why, and it comes back by itself once it can show again.
+
 ## 0.1.21 (2026-12-01)
 
 - Glass on Windows: on Windows 11, version 22H2 or newer, murmur's window is dark glass and your desktop shows through it, under a slightly darker sheet than on a Mac, so every word stays easy to read even over a bright white desktop. For the solid window with the gold glow, turn off Transparency effects in Windows Settings, Personalization, Colors, and murmur follows at once.
