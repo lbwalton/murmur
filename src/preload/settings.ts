@@ -52,8 +52,8 @@ export interface HotkeysStatus {
   transformBindingValid: boolean
   fixBindingValid: boolean
   /** What the saved chord already does in a text box (US-189), or null. */
-  transformTextKey: import('../main/hotkeys/binding').TextKeyUse | null
-  fixTextKey: import('../main/hotkeys/binding').TextKeyUse | null
+  transformTextKey: import('../main/hotkeys/known-chords').ChordWarning | null
+  fixTextKey: import('../main/hotkeys/known-chords').ChordWarning | null
 }
 
 export type LearnState = import('../main/learn').LearnState

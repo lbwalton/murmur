@@ -87,34 +87,24 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
   ]
 }
 
-type TextKeyUse = NonNullable<HotkeysStatus['fixTextKey']>
-
-/** What a text-key chord also does in the app in front (US-189). */
-const TEXT_KEY_DOES: Record<TextKeyUse, string> = {
-  moves: 'also moves the cursor in a text box',
-  selects: 'also changes the selection in a text box',
-  deletes: 'also deletes text in a text box',
-  edits: 'also edits text in a text box',
-  scrolls: 'also scrolls a text box',
-  menu: 'is also a menu key in most apps',
-  app: 'is also a key most apps use, like find or select all'
-}
+type ChordWarning = NonNullable<HotkeysStatus['fixTextKey']>
 
 /**
- * The warning on a Fix a word or Transform chord that a text box also
- * answers (US-189), or null. murmur only listens to keys, so the app in
- * front gets the chord as well. Only Windows chords come back as `app`,
- * so that is how the safer chord is picked: F12 opens developer tools
- * in Chrome and Edge and Save As in Office on Windows.
+ * The warning on a Fix a word or Transform chord the app in front also
+ * answers (US-189), or null. murmur only listens to keys, so the app
+ * gets the chord as well; main says what the key does there and which
+ * chord it suggests instead. A suggestion another shortcut already has
+ * would be turned down, so it is left out.
  */
-export function textKeyWarning(binding: string, use: TextKeyUse | null, taken: readonly string[] = []): string | null {
-  if (binding === '' || use === null) return null
-  // A chord another shortcut already has would be turned down, so it
-  // is never the one suggested.
+export function textKeyWarning(binding: string, warning: ChordWarning | null, taken: readonly string[] = []): string | null {
+  if (binding === '' || warning === null) return null
   const busy = new Set(taken.map((b) => b.toLowerCase()))
-  const free = (use === 'app' ? ['Ctrl+Shift+F9'] : ['Ctrl+Shift+F9', 'F12']).filter((b) => !busy.has(b.toLowerCase()))
+  const free = warning.safer.filter((b) => !busy.has(b.toLowerCase()))
   const safer = free.length > 0 ? `${free.join(' or ')} is safer` : 'A modifier plus an F-key is safer'
-  return `${binding} ${TEXT_KEY_DOES[use]}, so the app in front acts on it too and can drop your selection before murmur reads it. ${safer}; you can keep it if it works for you.`
+  const effect = warning.types
+    ? 'so the app in front would type over the text you selected'
+    : 'so the app in front acts on it too and can drop your selection before murmur reads it'
+  return `${binding} ${warning.does}, ${effect}. ${safer}; you can keep it if it works for you.`
 }
 
 /** The combos the other shortcuts hold, for the chord of this kind. */

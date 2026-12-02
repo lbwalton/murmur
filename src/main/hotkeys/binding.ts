@@ -120,59 +120,6 @@ export function chordRefusal(
   return null
 }
 
-/**
- * What a chord already does in the app in front (US-189). The hook only
- * listens, so the app gets the key too: a Fix a word or Transform chord
- * that a text box answers can move the cursor or drop the selection
- * before murmur's copy reads it (Ctrl+F on a Mac, 2026-11-25). This is
- * a warning, never a refusal: the chord stays armed and the person may
- * keep it.
- */
-export type TextKeyUse = 'moves' | 'selects' | 'deletes' | 'edits' | 'scrolls' | 'menu' | 'app'
-
-/** The Ctrl keys in AppKit's StandardKeyBinding.dict, by what each does:
- *  moveToBeginningOfParagraph (A), moveBackward (B), deleteForward (D),
- *  moveToEndOfParagraph (E), moveForward (F), deleteBackward (H),
- *  deleteToEndOfParagraph (K), centerSelectionInVisibleArea (L),
- *  moveDown (N), insertNewlineIgnoringFieldEditor (O), moveUp (P),
- *  transpose (T), pageDown (V), yank (Y). */
-const MAC_CTRL: Record<string, TextKeyUse> = {
-  a: 'moves',
-  b: 'moves',
-  d: 'deletes',
-  e: 'moves',
-  f: 'moves',
-  h: 'deletes',
-  k: 'deletes',
-  l: 'scrolls',
-  n: 'moves',
-  o: 'edits',
-  p: 'moves',
-  t: 'edits',
-  v: 'moves',
-  y: 'edits'
-}
-/** Ctrl+Shift in the same file: the same moves, growing the selection. */
-const MAC_CTRL_SHIFT = new Set(['a', 'b', 'e', 'f', 'n', 'p', 'v'])
-/** Ctrl+Option: a word back or forward (B, F), with Shift selecting. */
-const MAC_CTRL_OPTION = new Set(['b', 'f'])
-
-export function textKeyUse(binding: ParsedBinding, platform: string): TextKeyUse | null {
-  const letter = binding.keyName !== null && /^[a-z]$/.test(binding.keyName) ? binding.keyName : null
-  if (letter === null) return null
-  const { ctrl, alt, shift, meta } = binding
-  if (platform === 'darwin') {
-    if (meta && !ctrl && !alt && !shift) return 'menu'
-    if (!ctrl || meta) return null
-    if (!alt && !shift) return MAC_CTRL[letter] ?? null
-    if (!alt && shift) return MAC_CTRL_SHIFT.has(letter) ? 'selects' : null
-    if (alt && MAC_CTRL_OPTION.has(letter)) return shift ? 'selects' : 'moves'
-    return null
-  }
-  if (platform === 'win32') return ctrl && !alt && !shift && !meta ? 'app' : null
-  return null
-}
-
 /** Exact match for keyed bindings: the bound key with exactly the bound modifiers. */
 export function matchesEvent(binding: ParsedBinding, event: KeyEventLike): boolean {
   return (

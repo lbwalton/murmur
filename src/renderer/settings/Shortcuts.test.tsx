@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { renderToStaticMarkup } from 'react-dom/server'
 import type { HotkeysStatus } from '../../preload/settings'
+import { KNOWN_CHORD_PHRASES, type ChordWarning } from '../../main/hotkeys/known-chords'
 import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { AlsoInShortcuts, Row } from './controls'
 import { ShortcutsSection, captureProblem, clearedShortcut, shortcutsOf, textKeyWarning } from './Shortcuts'
@@ -159,37 +160,46 @@ describe('Shortcuts: every key combo in 1 place (US-164)', () => {
 })
 
 describe('a shortcut text boxes also answer (US-189)', () => {
-  const uses = ['moves', 'selects', 'deletes', 'edits', 'scrolls', 'menu', 'app'] as const
-  const textKeys = { ...allGood, transformTextKey: 'edits', fixTextKey: 'moves' } as HotkeysStatus
+  const swap: ChordWarning = {
+    does: 'also swaps the characters beside the cursor in a text box',
+    types: false,
+    safer: ['Ctrl+Alt+Shift+T']
+  }
+  const forward: ChordWarning = {
+    does: 'also moves the cursor forward a character in a text box',
+    types: false,
+    safer: ['Ctrl+Alt+Shift+W']
+  }
+  const textKeys = { ...allGood, transformTextKey: swap, fixTextKey: forward } as HotkeysStatus
   const set: Settings = {
     ...base,
     transform: { ...base.transform, binding: 'Ctrl+T' },
     learn: { ...base.learn, fixBinding: 'Ctrl+F' }
   }
 
-  it('says what the key does, suggests a safer chord for the platform, and leaves it the person\'s to keep', () => {
-    const mac = textKeyWarning('Ctrl+F', 'moves')!
-    expect(mac).toBe(
-      'Ctrl+F also moves the cursor in a text box, so the app in front acts on it too and can drop your selection before murmur reads it. Ctrl+Shift+F9 or F12 is safer; you can keep it if it works for you.'
+  it('says what the key does, suggests a safer chord, and leaves it the person\'s to keep', () => {
+    expect(textKeyWarning('Ctrl+F', forward)).toBe(
+      'Ctrl+F also moves the cursor forward a character in a text box, so the app in front acts on it too and can drop your selection before murmur reads it. Ctrl+Alt+Shift+W is safer; you can keep it if it works for you.'
     )
-    // Windows: F12 is developer tools in Chrome and Edge, Save As in Office.
-    const windows = textKeyWarning('Ctrl+K', 'app')!
-    expect(windows).toContain('Ctrl+K is also a key most apps use')
-    expect(windows).toContain('Ctrl+Shift+F9 is safer')
-    expect(windows).not.toContain('F12')
-    expect(textKeyWarning('Cmd+F', 'menu')).toContain('Cmd+F is also a menu key in most apps')
-    expect(textKeyWarning('', 'moves')).toBeNull()
+    // A key that types lands on the selection itself.
+    expect(textKeyWarning('Alt+W', { does: 'types a special character in a text box', types: true, safer: ['Ctrl+Alt+Shift+W'] })).toBe(
+      'Alt+W types a special character in a text box, so the app in front would type over the text you selected. Ctrl+Alt+Shift+W is safer; you can keep it if it works for you.'
+    )
+    const windows = textKeyWarning('Ctrl+K', { does: 'also adds a link in Word and searches in Chrome', types: false, safer: ['Ctrl+Alt+Shift+F8'] })!
+    expect(windows).toContain('Ctrl+K also adds a link in Word and searches in Chrome, so')
+    expect(windows).toContain('Ctrl+Alt+Shift+F8 is safer;')
+    expect(textKeyWarning('', forward)).toBeNull()
+    expect(textKeyWarning('Ctrl+Alt+Shift+W', null)).toBeNull()
     // Never a chord another shortcut already has: it would be turned down.
-    expect(textKeyWarning('Ctrl+T', 'edits', ['f12'])).toContain('Ctrl+Shift+F9 is safer;')
-    expect(textKeyWarning('Ctrl+T', 'edits', ['Ctrl+Shift+F9'])).toContain('F12 is safer;')
-    expect(textKeyWarning('Ctrl+T', 'edits', ['Ctrl+Shift+F9', 'F12'])).toContain('A modifier plus an F-key is safer;')
-    expect(textKeyWarning('Ctrl+K', 'app', ['Ctrl+Shift+F9'])).toContain('A modifier plus an F-key is safer;')
-    expect(textKeyWarning('Ctrl+Shift+F9', null)).toBeNull()
-    for (const use of uses) {
-      const said = textKeyWarning('Ctrl+X', use)!
-      expect(said).not.toMatch(/[\u2014\u2013]| - |--/)
-      expect(said).not.toMatch(/\b(one|two|three)\b/i)
-      expect(said).not.toMatch(/Murmur|MURMUR/)
+    expect(textKeyWarning('Ctrl+F', forward, ['ctrl+alt+shift+w'])).toContain('A modifier plus an F-key is safer;')
+    expect(textKeyWarning('Ctrl+F', { ...forward, safer: [] })).toContain('A modifier plus an F-key is safer;')
+    for (const does of KNOWN_CHORD_PHRASES) {
+      for (const types of [false, true]) {
+        const said = textKeyWarning('Ctrl+X', { does, types, safer: ['Ctrl+Alt+Shift+W'] })!
+        expect(said).not.toMatch(/[\u2014\u2013]| - |--/)
+        expect(said).not.toMatch(/\b(one|two|three)\b/i)
+        expect(said).not.toMatch(/Murmur|MURMUR|versus|LaBroi|Walton/)
+      }
     }
   })
 
@@ -202,11 +212,11 @@ describe('a shortcut text boxes also answer (US-189)', () => {
     expect(html.match(/class="row-warn"/g)).toHaveLength(2)
     expect(html).toContain('aria-describedby="row-shortcut-transform-warn"')
     expect(html).toContain('id="row-shortcut-fix-word-warn"')
-    // With Fix a word on F12, Transform is never pointed at F12.
-    const f12 = shortcutsOf({ ...set, learn: { ...set.learn, fixBinding: 'F12' } }, textKeys)
-    expect(f12.find((s) => s.kind === 'transform')?.warn).toContain('Ctrl+Shift+F9 is safer;')
-    expect(html).toMatch(/id="row-shortcut-transform"[\s\S]*?Ctrl\+T also edits text in a text box[\s\S]*?id="row-shortcut-fix-word"/)
-    expect(html).toMatch(/id="row-shortcut-fix-word"[\s\S]*?Ctrl\+F also moves the cursor in a text box/)
+    // With Fix a word on the chord Transform would suggest, it suggests another kind.
+    const taken = shortcutsOf({ ...set, learn: { ...set.learn, fixBinding: 'Ctrl+Alt+Shift+T' } }, textKeys)
+    expect(taken.find((s) => s.kind === 'transform')?.warn).toContain('A modifier plus an F-key is safer;')
+    expect(html).toMatch(/id="row-shortcut-transform"[\s\S]*?Ctrl\+T also swaps the characters beside the cursor in a text box[\s\S]*?id="row-shortcut-fix-word"/)
+    expect(html).toMatch(/id="row-shortcut-fix-word"[\s\S]*?Ctrl\+F also moves the cursor forward a character in a text box/)
     // Safe chords, or chords not set, say nothing.
     expect(draw(set, allGood)).not.toContain('row-warn')
     expect(draw(base, textKeys)).not.toContain('row-warn')
@@ -226,7 +236,7 @@ describe('a shortcut text boxes also answer (US-189)', () => {
       )
     const html = card(textKeys)
     const row = html.slice(html.indexOf('id="row-transform-chord"'), html.indexOf('id="row-transform-keep"'))
-    expect(row).toContain('<div class="row-warn" id="row-transform-chord-warn">Ctrl+T also edits text in a text box')
+    expect(row).toContain('<div class="row-warn" id="row-transform-chord-warn">Ctrl+T also swaps the characters beside the cursor in a text box')
     expect(row).toContain('aria-describedby="row-transform-chord-warn"')
     expect(html.match(/class="row-warn"/g)).toHaveLength(1)
     expect(card(allGood)).not.toContain('row-warn')
