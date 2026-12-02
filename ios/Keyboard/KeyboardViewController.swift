@@ -13,12 +13,27 @@
 // next take a note, saved in murmur instead of typed (IOS-023). With text
 // selected, Transform in the menu starts a take that says how to change
 // it; the rewrite goes in its place, and Insert last brings back the
-// original (IOS-024).
+// original (IOS-024). The keyboard opens on letters with the pill on top,
+// and types with or without Full Access; a key beside 123 switches to
+// the pad, the big pill alone, and the keyboard keeps your pick (IOS-034,
+// App Review 4.4.1).
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
     private let pad = PadView()
+    private let letters = LettersView()
+    /// Both faces, kept current; one is on screen.
+    private var faces: [any KeyboardFace] { [pad, letters] }
     private let memory = UserDefaults.standard
+    private lazy var mode = Typing.Mode.load(from: memory)
+    private var page = Typing.Page.letters
+    private var shift = Typing.Shift.off
+    private var lastShift: Date?
+    private var lastSpace: Date?
+    /// The field's keyboard type, so a move to a number field turns to
+    /// numbers.
+    private var fieldType: UIKeyboardType?
+    private var height: NSLayoutConstraint?
     private var listener: SignalListener?
     /// The take this keyboard is waiting on, kept across keyboards.
     private var waiting: Pad.Waiting? {
@@ -49,28 +64,30 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        pad.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(pad)
-        let height = view.heightAnchor.constraint(equalToConstant: PadView.height)
+        let height = view.heightAnchor.constraint(equalToConstant: LettersView.height)
         height.priority = .defaultHigh
-        NSLayoutConstraint.activate([
-            height,
-            pad.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            pad.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            pad.topAnchor.constraint(equalTo: view.topAnchor),
-            pad.bottomAnchor.constraint(equalTo: view.bottomAnchor)
-        ])
-        pad.globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
-        pad.pill.addTarget(self, action: #selector(tapPill), for: .touchUpInside)
-        pad.space.addTarget(self, action: #selector(tapSpace), for: .touchUpInside)
-        pad.returnKey.addTarget(self, action: #selector(tapReturn), for: .touchUpInside)
-        pad.insertLast.addTarget(self, action: #selector(tapInsertLast), for: .touchUpInside)
-        pad.openNote.addTarget(self, action: #selector(tapOpenNote), for: .touchUpInside)
-        pad.delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
-        pad.delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
-        pad.pill.addTarget(self, action: #selector(pillDown), for: .touchDown)
-        pad.wave.level = { LevelFile.shared.read()?.level ?? 0 }
-        pad.status.text = Pad.idleHint
+        height.isActive = true
+        self.height = height
+        for face in faces {
+            face.translatesAutoresizingMaskIntoConstraints = false
+            face.globe.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
+            face.pill.addTarget(self, action: #selector(tapPill), for: .touchUpInside)
+            face.space.addTarget(self, action: #selector(tapSpace), for: .touchUpInside)
+            face.returnKey.addTarget(self, action: #selector(tapReturn), for: .touchUpInside)
+            face.insertLast.addTarget(self, action: #selector(tapInsertLast), for: .touchUpInside)
+            face.openNote.addTarget(self, action: #selector(tapOpenNote), for: .touchUpInside)
+            face.delete.addTarget(self, action: #selector(deleteDown), for: .touchDown)
+            face.delete.addTarget(self, action: #selector(deleteUp), for: [.touchUpInside, .touchUpOutside, .touchCancel])
+            face.pill.addTarget(self, action: #selector(pillDown), for: .touchDown)
+            face.wave.level = { LevelFile.shared.read()?.level ?? 0 }
+            face.status.text = Pad.idleHint
+        }
+        pad.letters.addTarget(self, action: #selector(showLetters), for: .touchUpInside)
+        letters.padKey.addTarget(self, action: #selector(showPad), for: .touchUpInside)
+        letters.keys.characterTapped = { [weak self] character in self?.type(character) }
+        letters.keys.pageTapped = { [weak self] page in self?.turn(to: page) }
+        letters.keys.shiftTapped = { [weak self] in self?.tapShift() }
+        show()
         listener = SignalListener([.changed, .busy]) { [weak self] signal in
             signal == .busy ? self?.heardBusy() : self?.refresh()
         }
@@ -79,7 +96,12 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         visible = true
-        pad.setFullAccess(hasFullAccess)
+        for face in faces { face.setFullAccess(hasFullAccess) }
+        fieldType = textDocumentProxy.keyboardType
+        page = Typing.startPage(fieldType)
+        shift = .off
+        show()
+        capitalize()
         // Tells first run the keyboard is added with Full Access (IOS-011);
         // without Full Access it cannot write, which says the same.
         if hasFullAccess { KeyboardReport(fullAccess: true, at: .now).write() }
@@ -115,6 +137,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         super.viewWillLayoutSubviews()
         pad.globe.isHidden = !needsInputModeSwitchKey
+        letters.keys.showsGlobe = needsInputModeSwitchKey
         setReturnTitle()
     }
 
@@ -122,6 +145,12 @@ final class KeyboardViewController: UIInputViewController {
         super.textDidChange(textInput)
         setReturnTitle()
         noteSelection()
+        let type = textDocumentProxy.keyboardType
+        if type != fieldType {
+            fieldType = type
+            turn(to: Typing.startPage(type))
+        }
+        capitalize()
     }
 
     override func selectionDidChange(_ textInput: (any UITextInput)?) {
@@ -144,8 +173,10 @@ final class KeyboardViewController: UIInputViewController {
     /// The pill's style and accent, from the app group (IOS-020).
     private func applyLook() {
         let look = PillLook.read()
-        pad.wave.style = look.style
-        pad.wave.palette = look.palette
+        for face in faces {
+            face.wave.style = look.style
+            face.wave.palette = look.palette
+        }
     }
 
     @objc private func tapPill() {
@@ -179,7 +210,7 @@ final class KeyboardViewController: UIInputViewController {
         let copied = mark.copiedSince(pasteboard.changeCount) && pasteboard.hasStrings ? pasteboard.string : nil
         let original = Pad.isWhole(selected) ? selected : Pad.whole(selected, clipboard: copied)
         guard let original else {
-            pad.status.text = Pad.copyFirst
+            say(Pad.copyFirst)
             return
         }
         begin(note: false, original: original, selected: selected)
@@ -193,15 +224,15 @@ final class KeyboardViewController: UIInputViewController {
         haptic.impactOccurred()
         rest?.invalidate()
         // The last take's ending gives way to the new take at once.
-        pad.setStage(.idle)
+        setStage(.idle)
         mailbox.ask(take, note: note, selection: original)
-        pad.offer(nil)
+        offer(nil)
         noteLink = nil
         phase = nil
         lookedAgain = false
         if SessionState.read().isOn() {
             waiting = Pad.Waiting(take: take, opened: false, field: textDocumentProxy.documentIdentifier, at: .now, original: original, selected: selected)
-            pad.status.text = "Starting"
+            say("Starting")
             Signal.start.post()
             // A running session answers within a moment; when it does not,
             // murmur was closed, so open it with the same take. A late
@@ -223,7 +254,7 @@ final class KeyboardViewController: UIInputViewController {
             return
         }
         waiting = Pad.Waiting(take: take, opened: true, field: nil, at: .now, original: original, selected: selected)
-        pad.status.text = Pad.opening
+        say(Pad.opening)
         scene.open(url, options: nil) { [weak self] opened in
             MainActor.assumeIsolated {
                 if !opened, self?.waiting?.take == take { self?.end(Pad.openRefused) }
@@ -266,20 +297,119 @@ final class KeyboardViewController: UIInputViewController {
 
     private func showOpenNote(_ link: URL?) {
         noteLink = link
-        pad.offer(link == nil ? nil : .openNote)
+        offer(link == nil ? nil : .openNote)
     }
 
     @objc private func tapInsertLast() {
         if let words = Mailbox.shared?.claim() { insert(words) }
-        pad.offer(nil)
+        offer(nil)
     }
 
-    @objc private func tapSpace() { textDocumentProxy.insertText(" ") }
-    @objc private func tapReturn() { textDocumentProxy.insertText("\n") }
+    /// Space, or a period after a word when it follows a space at once, as
+    /// on iOS's own keyboard.
+    @objc private func tapSpace() {
+        let now = Date.now
+        if let last = lastSpace, now.timeIntervalSince(last) < Typing.doubleSpace,
+           Typing.makesPeriod(before: textDocumentProxy.documentContextBeforeInput) {
+            textDocumentProxy.deleteBackward()
+            textDocumentProxy.insertText(". ")
+            lastSpace = nil
+        } else {
+            textDocumentProxy.insertText(" ")
+            lastSpace = now
+        }
+        capitalize()
+    }
+
+    @objc private func tapReturn() {
+        textDocumentProxy.insertText("\n")
+        lastSpace = nil
+        capitalize()
+    }
+
+    /// A letter, number, or symbol, a capital while shift is on.
+    private func type(_ character: String) {
+        textDocumentProxy.insertText(Typing.typed(character, page: page, shift: shift))
+        lastSpace = nil
+        shift = Typing.afterTyping(shift)
+        letters.keys.show(page: page, shift: shift)
+        capitalize()
+    }
+
+    private func tapShift() {
+        let now = Date.now
+        let quick = lastShift.map { now.timeIntervalSince($0) < Typing.quickTap } ?? false
+        shift = Typing.tapShift(shift, quickSecondTap: quick)
+        lastShift = shift == .locked ? nil : now
+        letters.keys.show(page: page, shift: shift)
+    }
+
+    private func turn(to page: Typing.Page) {
+        self.page = page
+        lastSpace = nil
+        if page == .letters, shift != .locked { shift = .off }
+        letters.keys.show(page: page, shift: shift)
+        capitalize()
+    }
+
+    /// A capital at the start of a sentence, as the field asks, unless
+    /// caps lock is on.
+    private func capitalize() {
+        guard shift != .locked else { return }
+        // An app that will not say what is before the cursor gets a capital
+        // only in an empty field.
+        let before = textDocumentProxy.documentContextBeforeInput ?? (textDocumentProxy.hasText ? nil : "")
+        let capital = page == .letters && Typing.capitalizes(before: before, type: textDocumentProxy.autocapitalizationType ?? .sentences)
+        shift = capital ? .once : .off
+        letters.keys.show(page: page, shift: shift)
+    }
+
+    @objc private func showPad() {
+        mode = .pad
+        mode.save(to: memory)
+        show()
+    }
+
+    @objc private func showLetters() {
+        mode = .letters
+        mode.save(to: memory)
+        show()
+    }
+
+    /// Puts the face for the mode on screen and takes the other away, so
+    /// only one pill moves.
+    private func show() {
+        let shown: any KeyboardFace = Typing.shown(mode, fullAccess: hasFullAccess) == .pad ? pad : letters
+        height?.constant = shown === pad ? PadView.height : LettersView.height
+        guard shown.superview == nil else { return }
+        for face in faces where face !== shown { face.removeFromSuperview() }
+        view.addSubview(shown)
+        NSLayoutConstraint.activate([
+            shown.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            shown.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            shown.topAnchor.constraint(equalTo: view.topAnchor),
+            shown.bottomAnchor.constraint(equalTo: view.bottomAnchor)
+        ])
+        letters.keys.show(page: page, shift: shift)
+    }
+
+    private func say(_ line: String) {
+        pad.status.text = line
+        letters.status.text = Typing.barLine(line)
+    }
+
+    private func setStage(_ stage: PillStage) {
+        for face in faces { face.setStage(stage) }
+    }
+
+    private func offer(_ offer: PadView.Offer?) {
+        for face in faces { face.offer(offer) }
+    }
 
     /// Delete repeats while held, after a short pause.
     @objc private func deleteDown() {
         textDocumentProxy.deleteBackward()
+        lastSpace = nil
         deleteRepeat?.invalidate()
         deleteRepeat = Timer.scheduledTimer(withTimeInterval: 0.45, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -291,12 +421,15 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func deleteUp() {
+        let held = deleteRepeat != nil
         deleteRepeat?.invalidate()
         deleteRepeat = nil
+        if held { capitalize() }
     }
 
     private func setReturnTitle() {
         let title = Pad.returnTitle(textDocumentProxy.returnKeyType ?? .default)
+        letters.keys.returnTitle = title
         guard pad.returnKey.configuration?.title != title else { return }
         var look = pad.returnKey.configuration
         look?.title = title
@@ -328,14 +461,15 @@ final class KeyboardViewController: UIInputViewController {
             Self.action(Pad.noteItem(armed: armed)) { [weak self] in
                 guard let self else { return }
                 self.noteNext = !armed
-                if self.waiting == nil { self.pad.status.text = self.noteNext ? Pad.noteNext : Pad.idleHint }
+                if self.waiting == nil { self.say(self.noteNext ? Pad.noteNext : Pad.idleHint) }
                 self.setPillMenu()
             }
         ]
         if SessionState.read().isOn() {
             items.append(UIAction(title: "End session", image: UIImage(systemName: "stop.circle")) { _ in Signal.end.post() })
         }
-        pad.pill.menu = UIMenu(children: items)
+        let menu = UIMenu(children: items)
+        for face in faces { face.pill.menu = menu }
     }
 
     /// A menu item, checked while it is on.
@@ -358,8 +492,8 @@ final class KeyboardViewController: UIInputViewController {
         if let stage = Pad.stage(waiting: waiting != nil, phase: phase, ending: rest?.isValid == true) {
             // A keyboard that comes back with no take rests its pill, and the
             // old stage's line goes with it.
-            if stage == .idle, waiting == nil, pad.wave.stage != .idle { pad.status.text = noteNext ? Pad.noteNext : Pad.idleHint }
-            pad.setStage(stage)
+            if stage == .idle, waiting == nil, pad.wave.stage != .idle { say(noteNext ? Pad.noteNext : Pad.idleHint) }
+            setStage(stage)
         }
         let sameField = waiting?.sameField(as: textDocumentProxy.documentIdentifier) ?? false
         switch Pad.react(to: entry, mine: waiting?.take, sameField: sameField, visible: visible) {
@@ -372,7 +506,7 @@ final class KeyboardViewController: UIInputViewController {
                 textDocumentProxy.insertText(words)
                 mark.typed(count: UIPasteboard.general.changeCount)
                 end(Pad.rewritten, showing: .inserted)
-                pad.offer(.insertLast)
+                offer(.insertLast)
             case .lookAgain:
                 lookedAgain = true
                 lookAgain?.invalidate()
@@ -382,17 +516,17 @@ final class KeyboardViewController: UIInputViewController {
             case .offer:
                 mailbox.offer(take)
                 end(Pad.selectionMoved)
-                pad.offer(.insertLast)
+                offer(.insertLast)
             }
         case .insert(let take):
             if let words = mailbox.claim(take) { insert(words) }
             end(nil, showing: .inserted)
         case .offerInsertLast:
-            pad.offer(.insertLast)
+            offer(.insertLast)
             if let take = entry?.take { mailbox.offer(take) }
             if entry?.take == waiting?.take { end(nil) }
         case .status(let line):
-            pad.status.text = line
+            say(line)
             if phase == .nothing { end(line, showing: .noSpeech) }
             if phase == .failed { end(line, showing: .error) }
             if phase == .noted {
@@ -418,14 +552,14 @@ final class KeyboardViewController: UIInputViewController {
         noAnswer?.invalidate()
         lookAgain?.invalidate()
         lookedAgain = false
-        pad.setStage(stage)
-        pad.status.text = line ?? (noteNext ? Pad.noteNext : Pad.idleHint)
+        setStage(stage)
+        say(line ?? (noteNext ? Pad.noteNext : Pad.idleHint))
         rest?.invalidate()
         guard stage != .idle else { return }
         rest = Timer.scheduledTimer(withTimeInterval: 2.5, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
                 guard let self, self.waiting == nil else { return }
-                self.pad.setStage(.idle)
+                self.setStage(.idle)
             }
         }
     }

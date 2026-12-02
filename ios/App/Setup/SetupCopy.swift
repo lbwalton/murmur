@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // What first run says (ios/prd.json IOS-011): each step's name, one
-// sentence on why murmur needs it, and the exact taps in Settings.
+// sentence on why murmur needs it, and the exact taps in Settings. The
+// microphone step names no permission on its button and, until iOS has
+// asked, says iOS asks next (App Review 5.1.1(iv), IOS-034).
 import Foundation
 
 enum SetupCopy {
     static func title(_ step: Setup.Step) -> String {
         switch step {
-        case .microphone: "Allow the microphone"
+        case .microphone: "Your microphone"
         case .keyboard: "Add the murmur keyboard"
         case .key: "Add your key"
         case .practice: "Try your first take"
@@ -15,8 +17,8 @@ enum SetupCopy {
 
     static func why(_ step: Setup.Step) -> String {
         switch step {
-        case .microphone: "murmur needs the microphone to hear your takes, and it keeps nothing it hears between them."
-        case .keyboard: "The murmur keyboard puts the pill in every app, and Full Access lets it hand your take to murmur; the keyboard sends nothing anywhere and only types the words you dictate."
+        case .microphone: "murmur uses the microphone to hear your takes, and it keeps nothing it hears between them."
+        case .keyboard: "The murmur keyboard puts the pill in every app, and Full Access lets it hand your take to murmur; the keyboard itself sends nothing anywhere."
         case .key: "murmur sends each take to the transcription provider you choose, with your own key."
         case .practice: "Try a take here first, with the real pill, before you use it in other apps."
         }
@@ -38,11 +40,15 @@ enum SetupCopy {
     static let practiceDone = "Your words landed. When no session is running, your first tap in another app opens murmur, and this is the way back:"
     static let done = "Done"
     static let skip = "Skip for now"
+    /// Leads to iOS's own microphone request, the only way on from the
+    /// microphone's message until iOS has asked (App Review 5.1.1(iv)).
+    static let proceed = "Continue"
+    /// Under the microphone's sentence until iOS has asked.
+    static let asksNext = "Tap Continue, and iOS asks whether murmur may use the microphone."
     static let later = "Finish later"
     static let next = "Next"
     static let finish = "Finish"
     static let openSettings = "Open Settings"
-    static let allow = "Allow the microphone"
     static let addKey = "Add your key"
     static let closeKey = "Done"
     static let homeTitle = "Finish setting up"

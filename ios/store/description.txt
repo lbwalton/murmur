@@ -3,7 +3,7 @@ murmur is a keyboard you talk to. Tap the pill, say what you mean, tap again, an
 It is free and open source (GPLv3), with no account. murmur runs on your own API key: paste a free Groq key once, and you pay your provider directly, usually cents a month. Your voice goes from your iPhone to the provider you pick, and nowhere else. murmur collects nothing.
 
 What it does
-- The murmur keyboard: a dictation pad in every app. It types only the words you dictate and makes no network requests of its own.
+- The murmur keyboard: letters with the pill on top in every app, or the pill alone if you prefer. It makes no network requests of its own.
 - Cleanup you choose: Off, Light, or Full. Full adds spoken punctuation, scratch that, numbers, and a polish pass by a cleanup model. If polish fails, chats, or replies to what you said, murmur types your words instead.
 - Lists and corrections when you want them: turn on Smart lists, say first, then, and then, and get a numbered list. Turn on Apply corrections, say Tuesday, oh wait, I mean Wednesday, and only Wednesday is typed.
 - Notes by voice: keep a take as a note instead of typing it, in murmur or in your notes vault. Turn on sorting and murmur files your tasks and ideas, with reminders for tasks.

@@ -240,7 +240,9 @@ import Testing
 enum StoreKitTesting {
     static var works: Bool {
         let version = ProcessInfo.processInfo.operatingSystemVersion
-        return version.majorVersion != 26 || version.minorVersion < 3
+        // Still hangs on the iOS 27 simulator (checked 2026-12-01): a
+        // purchase never settles, so the whole run stops there.
+        return version.majorVersion < 26 || (version.majorVersion == 26 && version.minorVersion < 3)
     }
 }
 
@@ -249,7 +251,7 @@ enum StoreKitTesting {
 /// one StoreKit test environment, and each step waits for StoreKit to
 /// settle: a purchase, a refund, a founders code, a restore, and a desktop
 /// buyer's code.
-@MainActor @Suite(.serialized, .enabled(if: StoreKitTesting.works, "StoreKit testing is broken on iOS 26.3 to 26.x simulators (Apple FB22237318)"))
+@MainActor @Suite(.serialized, .enabled(if: StoreKitTesting.works, "StoreKit testing is broken on iOS 26.3 and later simulators (Apple FB22237318)"))
 struct ProStoreKitTests {
     let product = ProRules.productId
 

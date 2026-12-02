@@ -64,7 +64,7 @@ function listingProblems(listing) {
 // runs in the background, and where the review key goes; the key itself is
 // pasted only into App Store Connect, never here.
 const NOTES_BYTES = 4000
-const NOTES_MUST_SAY = ['Full Access', 'no network requests', 'orange dot', 'UIBackgroundModes', 'never charged', 'REVIEW_KEY_HERE']
+const NOTES_MUST_SAY = ['Full Access', 'letters, numbers, and symbols', 'no network requests', 'orange dot', 'UIBackgroundModes', 'never charged', 'REVIEW_KEY_HERE']
 // Groq, OpenAI, OpenRouter, and Cerebras keys by their prefixes, and a bare
 // run of 32 or more letters and digits with a digit in it, as Mistral's
 // keys are.

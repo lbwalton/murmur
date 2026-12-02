@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // First run (ios/prd.json IOS-011): one screen and one action per step, in
 // order. A step done in Settings checks itself when you come back, and
-// moves on by itself; any step can be skipped, and Finish later leaves the
-// rest on Home.
+// moves on by itself; any step but the microphone's message can be skipped,
+// and Finish later leaves the rest on Home. The microphone's message leads
+// only to iOS's own request (App Review 5.1.1(iv), IOS-034).
 import SwiftUI
 import UIKit
 
@@ -25,9 +26,14 @@ struct FirstRunScreen: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(Tokens.textDim)
                 Spacer()
-                Button(SetupCopy.later) { close() }
-                    .buttonStyle(TapTargetStyle())
-                    .foregroundStyle(Tokens.brand)
+                if offered.later {
+                    Button(SetupCopy.later) { close() }
+                        .buttonStyle(TapTargetStyle())
+                        .foregroundStyle(Tokens.brand)
+                } else {
+                    // Holds the row's height, so the page never jumps.
+                    Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+                }
             }
             .padding(.horizontal, 24)
             StepDots(step: step, setup: setup)
@@ -107,6 +113,11 @@ struct FirstRunScreen: View {
             Text(SetupCopy.why(step))
                 .font(.title3)
                 .foregroundStyle(Tokens.text)
+            if offered.primary == .askMicrophone {
+                Text(SetupCopy.asksNext)
+                    .font(.body)
+                    .foregroundStyle(Tokens.textDim)
+            }
             let taps = SetupCopy.taps(step)
             if !taps.isEmpty, setup.status(step) != .done || step == .practice {
                 VStack(alignment: .leading, spacing: 12) {
@@ -148,23 +159,21 @@ struct FirstRunScreen: View {
         }
     }
 
+    private var offered: StepActions { StepActions.of(step, setup.status(step)) }
+
     @ViewBuilder private var actions: some View {
-        let status = setup.status(step)
+        let offered = offered
         VStack(spacing: 4) {
-            if status == .done {
-                Primary(title: step == .practice ? SetupCopy.finish : SetupCopy.next) { advance() }
-            } else {
-                switch step {
-                case .microphone where status == .denied, .keyboard:
-                    Primary(title: SetupCopy.openSettings) { openSettings() }
-                case .microphone:
-                    Primary(title: SetupCopy.allow) { Task { await setup.allowMicrophone() } }
-                case .key:
-                    Primary(title: SetupCopy.addKey) { addingKey = true }
-                case .practice:
-                    EmptyView()
-                }
-                Secondary(title: SetupCopy.skip) {
+            switch offered.primary {
+            case .next: Primary(title: SetupCopy.next) { advance() }
+            case .finish: Primary(title: SetupCopy.finish) { advance() }
+            case .openSettings: Primary(title: SetupCopy.openSettings) { openSettings() }
+            case .askMicrophone: Primary(title: SetupCopy.proceed) { Task { await setup.allowMicrophone() } }
+            case .addKey: Primary(title: SetupCopy.addKey) { addingKey = true }
+            case nil: EmptyView()
+            }
+            if let skip = offered.skip {
+                Secondary(title: skip) {
                     setup.skip(step)
                     advance()
                 }
@@ -205,6 +214,31 @@ struct FirstRunScreen: View {
         case .keyboard: "keyboard"
         case .key: "key"
         case .practice: "waveform"
+        }
+    }
+}
+
+/// What a step offers at the bottom, and whether Finish later shows. The
+/// microphone's message leads only to iOS's own request until iOS has
+/// asked: no Skip for now and no Finish later, and its button names no
+/// permission (App Review 5.1.1(iv), IOS-034). Once iOS has asked and you
+/// said no, Open Settings is the way to turn it on, and Next moves on.
+struct StepActions: Equatable {
+    enum Primary: Equatable { case next, finish, openSettings, askMicrophone, addKey }
+
+    var primary: Primary?
+    /// The quiet button that moves on without the step, and its words.
+    var skip: String?
+    var later: Bool
+
+    static func of(_ step: Setup.Step, _ status: Setup.Status) -> StepActions {
+        if status == .done { return StepActions(primary: step == .practice ? .finish : .next, skip: nil, later: true) }
+        switch step {
+        case .microphone where status == .denied: return StepActions(primary: .openSettings, skip: SetupCopy.next, later: true)
+        case .microphone: return StepActions(primary: .askMicrophone, skip: nil, later: false)
+        case .key: return StepActions(primary: .addKey, skip: SetupCopy.skip, later: true)
+        case .keyboard: return StepActions(primary: .openSettings, skip: SetupCopy.skip, later: true)
+        case .practice: return StepActions(primary: nil, skip: SetupCopy.skip, later: true)
         }
     }
 }

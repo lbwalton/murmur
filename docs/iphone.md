@@ -115,13 +115,24 @@ Add it once in Settings, turn on Full Access, then pick it with the globe key.
 3. Tap murmur in the list, and turn on Allow Full Access.
 4. In any text field, hold the globe key and pick murmur. In murmur, the gear at the top right, then Keyboard, has a box to try it in.
 
-The keyboard is a dictation pad: the pill to talk, and globe, space, delete, and return. Tap the pill, speak, and tap it again; your words land where the cursor is. Typing letters stays with your other keyboards. In password and phone number fields, iOS always shows its own keyboard instead.
+The keyboard opens on letters, with the pill in the bar on top. Type as you would on any keyboard, or tap the pill, speak, and tap it again; your words land where the cursor is. In password and phone number fields, iOS always shows its own keyboard instead.
 
 The first tap opens murmur, which starts a listening session; after that, taps start takes without leaving your app. The answers below explain how.
 
+## Can I type with the murmur keyboard?
+
+Yes. It has letters, numbers, and symbols, with or without Full Access.
+
+- Tap 123 for numbers and punctuation, then #+= for more symbols. ABC brings the letters back. Number fields open on numbers.
+- Shift gives 1 capital; 2 quick taps lock capitals, and 1 more tap lets them go. A sentence starts with a capital when the field asks for one.
+- 2 quick spaces after a word make a period and a space.
+- Hold delete to keep deleting.
+
+Prefer the pill alone? Tap the pill shape beside 123, at the bottom left, to switch to the pad: a big pill with globe, ABC, space, delete, and return. ABC brings the letters back, and the keyboard remembers which one you used last. The pad needs Full Access, so without it the keyboard always shows letters.
+
 ## Why does murmur need Full Access?
 
-Full Access lets the keyboard and the murmur app share a small drawer. The keyboard leaves a note saying start or stop, and the app leaves your words for the keyboard to type. Without Full Access, iOS walls the keyboard off from the app, so the pill cannot work; the keyboard says so and shows the steps to turn it on.
+Full Access lets the keyboard and the murmur app share a small drawer. The keyboard leaves a note saying start or stop, and the app leaves your words for the keyboard to type. Without Full Access, iOS walls the keyboard off from the app, so the pill cannot work: the keyboard still types letters, numbers, and symbols, and the bar on top says how to turn Full Access on.
 
 The keyboard itself never connects to the internet. A test checks that every time murmur is built. Only the app talks to your provider, and only your newest take's words pass through the drawer, cleared as soon as they are typed or when you delete that take in murmur.
 
@@ -209,11 +220,11 @@ Every waveform follows these stages; an error is always plain red, never paint. 
 
 ## How do I set up murmur on iPhone?
 
-Open murmur once; it walks you through three steps and a practice take. Each step says why murmur needs it, and any step can be skipped. What you skip waits on murmur's home screen under Finish setting up.
+Open murmur once; it walks you through 3 steps and a practice take. Each step says why murmur needs it. The microphone step leads straight to iOS's own question; after that, any step can be skipped, and what you skip waits on murmur's home screen under Finish setting up.
 
-1. **Allow the microphone.** Tap Allow the microphone, then Allow. If you said no before, tap Open Settings and turn on Microphone.
+1. **Your microphone.** Tap Continue, and iOS asks whether murmur may use the microphone. If you said no, tap Open Settings and turn on Microphone, or tap Next to go on without it.
 2. **Add your key.** Pick who transcribes, paste your key, and tap Done; Done saves a pasted key. See How do I add my API key on iPhone?
-3. **Add the murmur keyboard.** Tap Open Settings, tap Keyboards, turn on murmur, then turn on Allow Full Access and tap Allow; both switches are on the same page. Come back, tap the box, and pick murmur with the globe key: the keyboard tells murmur it is ready, and the step checks itself. murmur needs Full Access to get your take from the keyboard, so the step waits until it is on. The keyboard sends nothing anywhere and only types the words you dictate.
+3. **Add the murmur keyboard.** Tap Open Settings, tap Keyboards, turn on murmur, then turn on Allow Full Access and tap Allow; both switches are on the same page. Come back, tap the box, and pick murmur with the globe key: the keyboard tells murmur it is ready, and the step checks itself. murmur needs Full Access to get your take from the keyboard, so the step waits until it is on. The keyboard itself sends nothing anywhere.
 4. **Try your first take.** Tap the box, pick murmur with the globe key, tap the pill, say a sentence, and tap the pill again. Your words land in the box.
 
 In other apps, when no session is running, your first tap opens murmur. Swipe right along the bottom edge to go back, and keep talking.

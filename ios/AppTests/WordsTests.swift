@@ -108,7 +108,7 @@ import Testing
         #expect(WordsCopy.addWordLabel == "Add a word")
         #expect(WordsCopy.addExpansionLabel == "Add an expansion")
         #expect(WordsCopy.fields(.word).map(\.label) == ["When murmur hears", "Write it as"])
-        #expect(WordsCopy.fields(.word).map(\.example) == ["la broy", "LaBroi"])
+        #expect(WordsCopy.fields(.word).map(\.example) == ["shiv on", "Siobhan"])
         #expect(WordsCopy.fields(.expansion).map(\.label) == ["When you say", "Write"])
         #expect(WordsCopy.fields(.expansion).map(\.example) == ["my address", "1 Main Street, Springfield"])
     }

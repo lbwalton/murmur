@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The dictation pad's keys (ios/prd.json IOS-008): the pill in the middle,
 // drawn by the one pill module (IOS-010),
-// with globe, space, delete, and return around it, Insert last when a
+// with globe, ABC (back to letters, IOS-034), space, delete, and return around it, Insert last when a
 // take landed after you left its field, and Open note when a note landed. Kept in Shared so the app can
 // preview it; only the keyboard wires it to a text field.
 import UIKit
@@ -21,6 +21,8 @@ final class PadView: UIView {
     let space = UIButton(type: .system)
     let delete = UIButton(type: .system)
     let returnKey = UIButton(type: .system)
+    /// Back to letters (IOS-034).
+    let letters = UIButton(type: .system)
     let fullAccess = UILabel()
 
     override init(frame: CGRect) {
@@ -64,6 +66,9 @@ final class PadView: UIView {
         key(space, title: "space", label: "Space")
         key(delete, image: "delete.left", label: "Delete")
         key(returnKey, title: "Return", label: "Return")
+        key(letters, title: "ABC", label: Typing.lettersKeyLabel)
+        // ABC keeps its 3 letters at the largest text the row takes.
+        letters.configuration?.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4)
 
         let top = UIStackView(arrangedSubviews: [insertLast, openNote, pill, status, fullAccess])
         top.axis = .vertical
@@ -74,7 +79,7 @@ final class PadView: UIView {
         // above the keys, however tall that space is.
         let middle = UIView()
         middle.addSubview(top)
-        let bottom = UIStackView(arrangedSubviews: [globe, space, delete, returnKey])
+        let bottom = UIStackView(arrangedSubviews: [globe, letters, space, delete, returnKey])
         bottom.spacing = 6
         let column = UIStackView(arrangedSubviews: [middle, bottom])
         column.axis = .vertical
@@ -101,6 +106,7 @@ final class PadView: UIView {
             openNote.heightAnchor.constraint(greaterThanOrEqualToConstant: 44),
             pill.widthAnchor.constraint(greaterThanOrEqualToConstant: 176),
             globe.widthAnchor.constraint(equalToConstant: 48),
+            letters.widthAnchor.constraint(equalToConstant: 60),
             delete.widthAnchor.constraint(equalToConstant: 56),
             returnKey.widthAnchor.constraint(greaterThanOrEqualToConstant: 88),
             bottom.heightAnchor.constraint(equalToConstant: 48)

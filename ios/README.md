@@ -1,6 +1,6 @@
 # murmur for iPhone
 
-The iPhone app: a keyboard that is a dictation pad around the waveform pill, backed by the murmur app, which holds the microphone, your key, the cleanup, and your history. The plan is [prd.json](prd.json); progress is [ROADMAP.md](ROADMAP.md). It is not on the App Store yet.
+The iPhone app: a keyboard with letters and the waveform pill on top (or the pill alone), backed by the murmur app, which holds the microphone, your key, the cleanup, and your history. The plan is [prd.json](prd.json); progress is [ROADMAP.md](ROADMAP.md). It is not on the App Store yet.
 
 ## What do I need to build it?
 

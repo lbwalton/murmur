@@ -5,7 +5,7 @@
 #if DEBUG
 import SwiftUI
 
-#Preview("Allow the microphone") { FirstRunPreview(.microphone) }
+#Preview("Your microphone") { FirstRunPreview(.microphone) }
 #Preview("Microphone refused") { FirstRunPreview(.microphoneRefused) }
 #Preview("Add your key") { FirstRunPreview(.key) }
 #Preview("Add the murmur keyboard") { FirstRunPreview(.keyboard) }

@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import Testing
+import UIKit
+@testable import murmur
+
+/// The keyboard's letters in their states at the largest text they take
+/// (ios/prd.json conventions.design, IOS-034): the bar's pieces stay in the
+/// bar, none over another, every key is a tap target at least 44 points
+/// tall, and with MURMUR_SHOTS set, each saves a picture to read.
+@MainActor @Suite struct KeyboardRenderTests {
+    let shots = FirstRunRenderTests()
+
+    @Test(arguments: LettersPreview.Moment.allCases)
+    func theLettersFitTheirHeightAtTheLargestText(_ moment: LettersPreview.Moment) async throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        let letters = LettersView(frame: CGRect(x: 0, y: 0, width: 375, height: LettersPreview.height))
+        window.addSubview(letters)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        LettersPreview.stage(letters, moment)
+        try await Task.sleep(for: .seconds(0.2))
+        letters.layoutIfNeeded()
+        letters.keys.layoutIfNeeded()
+        let bar = CGRect(x: 0, y: 0, width: letters.bounds.width, height: LettersView.barHeight)
+        let shown = [letters.pill, letters.status, letters.insertLast, letters.openNote, letters.fullAccess].filter { !$0.isHidden }
+        #expect(!shown.isEmpty)
+        let frames = shown.map { $0.convert($0.bounds, to: letters) }
+        for (view, frame) in zip(shown, frames) {
+            #expect(bar.insetBy(dx: -0.5, dy: -0.5).contains(frame), "\(type(of: view)) at \(frame) is outside the bar")
+        }
+        for (index, frame) in frames.enumerated() {
+            for other in frames.dropFirst(index + 1) {
+                #expect(!frame.intersects(other), "\(frame) overlaps \(other)")
+            }
+        }
+        let padPlaced = letters.keys.placed.contains { $0.key == .pad }
+        if moment == .noFullAccess {
+            #expect(letters.pill.isHidden && letters.padKey.isHidden && !padPlaced && !letters.fullAccess.isHidden)
+        } else {
+            #expect(padPlaced && !letters.padKey.isHidden)
+            #expect(letters.padKey.bounds.height >= 44 && letters.padKey.bounds.width >= 44)
+        }
+        if moment == .insertLast {
+            // The line keeps its say beside Insert last.
+            #expect(letters.insertLast.bounds.height >= 44 && !letters.status.isHidden)
+            #expect(letters.status.bounds.width >= 80, "the line is \(letters.status.bounds.width) wide")
+        }
+        // A key on no page here is hidden, so VoiceOver never finds it.
+        for button in [letters.keys.shift, letters.keys.rowPage] where !letters.keys.placed.contains(where: { $0.button === button }) {
+            #expect(button.isHidden)
+        }
+        for (key, button) in letters.keys.placed {
+            let frame = button.convert(button.bounds, to: letters)
+            #expect(!button.isHidden, "\(key) is hidden")
+            #expect(frame.height >= 44, "\(key) is \(frame.height) tall")
+            #expect(frame.minY >= LettersView.barHeight - 0.5 && frame.maxY <= letters.bounds.maxY + 0.5, "\(key) at \(frame)")
+        }
+        let image = UIGraphicsImageRenderer(bounds: letters.bounds).image { letters.layer.render(in: $0.cgContext) }
+        try shots.save(image, "letters-\(moment)-largest")
+        #expect(try shots.inked(image) > 0.02)
+    }
+}

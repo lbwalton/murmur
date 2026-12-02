@@ -147,8 +147,7 @@ import Testing
     @Test func theKeyboardStepSaysItSendsNothing() {
         let why = SetupCopy.why(.keyboard)
         #expect(why.contains("Full Access lets it hand your take to murmur"))
-        #expect(why.contains("the keyboard sends nothing anywhere"))
-        #expect(why.contains("only types the words you dictate"))
+        #expect(why.contains("the keyboard itself sends nothing anywhere"))
     }
 
     /// Steps done in Settings show the exact taps.
@@ -159,9 +158,34 @@ import Testing
         #expect(SetupCopy.progress(.keyboard) == "Step 3 of 4")
     }
 
+    /// App Review 5.1.1(iv) (IOS-034): the microphone's message leads only
+    /// to iOS's own request, under a button that names no permission, with
+    /// no Skip for now and no Finish later until iOS has asked.
+    @Test func theMicrophoneMessageLeadsOnlyToTheRequest() {
+        for status in [Setup.Status.todo, .skipped] {
+            #expect(StepActions.of(.microphone, status) == StepActions(primary: .askMicrophone, skip: nil, later: false))
+        }
+        #expect(SetupCopy.proceed == "Continue")
+        #expect(!SetupCopy.title(.microphone).localizedCaseInsensitiveContains("allow"))
+        #expect(SetupCopy.asksNext.contains("Continue") && SetupCopy.asksNext.contains("iOS asks"))
+        // The sentence also shows after a refusal, when iOS will not ask again.
+        #expect(!SetupCopy.why(.microphone).contains("iOS"))
+    }
+
+    /// Once iOS has asked and you said no, Open Settings turns it on and
+    /// Next moves on; the other steps can wait for later.
+    @Test func afterTheRequestEveryStepCanWait() {
+        #expect(StepActions.of(.microphone, .denied) == StepActions(primary: .openSettings, skip: "Next", later: true))
+        #expect(StepActions.of(.microphone, .done) == StepActions(primary: .next, skip: nil, later: true))
+        #expect(StepActions.of(.key, .todo) == StepActions(primary: .addKey, skip: "Skip for now", later: true))
+        #expect(StepActions.of(.keyboard, .skipped) == StepActions(primary: .openSettings, skip: "Skip for now", later: true))
+        #expect(StepActions.of(.practice, .todo) == StepActions(primary: nil, skip: "Skip for now", later: true))
+        #expect(StepActions.of(.practice, .done) == StepActions(primary: .finish, skip: nil, later: true))
+    }
+
     @Test func everyLineFollowsTheWritingRules() {
         let lines = Setup.Step.allCases.flatMap { [SetupCopy.title($0), SetupCopy.why($0)] + SetupCopy.taps($0) } + [
-            SetupCopy.micDenied, SetupCopy.checkBox, SetupCopy.practiceBox, SetupCopy.practiceDone, SetupCopy.homeTitle, SetupCopy.homeFooter
+            SetupCopy.micDenied, SetupCopy.asksNext, SetupCopy.checkBox, SetupCopy.practiceBox, SetupCopy.practiceDone, SetupCopy.homeTitle, SetupCopy.homeFooter
         ]
         for line in lines {
             #expect(!line.contains("Murmur"))
