@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { type Rgba, contrast, over, parseColor, stack } from './contrast'
 import { type GlassLevel, GLASS_LEVELS, THEMES } from './themes'
-import { CLEAR_BACKGROUND, SOLID_BACKGROUND, THEME_SOURCE, asLook, pageBackground, startsWithoutMaterial, windowLook, windowOptions, windowsBuild } from './look'
+import { CLEAR_BACKGROUND, SOLID_BACKGROUND, THEME_SOURCE, asLook, asLookState, pageBackground, startsWithoutMaterial, systemLook, windowLook, windowOptions, windowsBuild } from './look'
 
 const src = (path: string): string => readFileSync(join(__dirname, '..', path), 'utf8')
 
@@ -48,6 +48,59 @@ describe('which look the window gets (US-150)', () => {
   it('is solid whenever the system asks for less transparency', () => {
     expect(windowLook({ ...mac, reducedTransparency: true })).toBe('solid')
     expect(windowLook({ ...win11, reducedTransparency: true })).toBe('solid')
+  })
+
+  it('is solid wherever Solid is picked under Behind the cards, and the system look ignores the pick (US-191)', () => {
+    for (const facts of [mac, win11, { ...mac, reducedTransparency: true }, { ...mac, platform: 'linux' }]) {
+      expect(windowLook({ ...facts, solidPicked: true })).toBe('solid')
+      expect(systemLook({ ...facts, solidPicked: true })).toBe(windowLook(facts))
+    }
+    expect(windowLook({ ...mac, solidPicked: false })).toBe('glass')
+    expect(systemLook(win11)).toBe('glass')
+    expect(systemLook({ ...win11, systemVersion: '10.0.19045' })).toBe('solid')
+  })
+
+  it('trusts only a whole look state from a message (US-191)', () => {
+    expect(asLookState({ look: 'solid', system: 'glass', reason: null })).toEqual({ look: 'solid', system: 'glass', reason: null })
+    expect(asLookState({ look: 'solid', system: 'solid', reason: 'Reduce transparency is on' })?.reason).toBe('Reduce transparency is on')
+    expect(asLookState({ look: 'solid', system: 'solid', reason: 'x'.repeat(201) })?.reason).toBeNull()
+    expect(asLookState({ look: 'solid' })).toBeNull()
+    expect(asLookState('solid')).toBeNull()
+    expect(asLookState(null)).toBeNull()
+  })
+
+  it('follows Solid picked live in main, and tells the page the system look and why (US-191)', () => {
+    const main = src('main/index.ts')
+    expect(main).toContain("solidPicked: solidPicked()")
+    expect(main).toContain("return getSettings().cosmetics.ground === 'solid'")
+    // A change of ground follows at once; other settings changes do not.
+    expect(main).toMatch(/if \(s\.cosmetics\.ground === pickedGround\) return\s*pickedGround = s\.cosmetics\.ground\s*followLook\('pick'\)/)
+    // With the look unchanged, a system change still reaches the page, so
+    // Desktop greys out or comes back live.
+    expect(main).toContain('else if (currentSystemLook() !== toldSystem) tellLook(settingsWindow)')
+    expect(main).toContain("ipc.handle('look:get', () => lookState())")
+    expect(main).toContain("win.webContents.send('look:changed', state)")
+    // A report names the pick, with the system's reason first when both hold.
+    expect(main).toContain("return system ? `${system}, and Solid is picked` : 'Solid is picked'")
+    // The address carries the system look and the pick for the first paint.
+    expect(main).toContain('system: currentSystemLook(),')
+    expect(main).toContain("solid: cosmetics.ground === 'solid' ? '1' : '0',")
+  })
+
+  it('has 1 writer of the look on the page after the first paint, in the same pass as the painting (US-191)', () => {
+    const app = src('renderer/settings/App.tsx')
+    const first = src('renderer/settings/main.tsx')
+    expect(first).not.toContain('onLookChanged')
+    expect(first).not.toContain('getLook')
+    expect(app).toMatch(/if \(worn\) wearTheme\(worn, paperWear\)\s*if \(windowLook\) document\.documentElement\.dataset\.look = windowLook/)
+    expect(app).toContain("const windowLook: WindowLook | null = solidPicked ? 'solid' : look.look")
+    // The row is groundRow's (groundRow.test holds its behavior), and a
+    // click on the choice already shown saves nothing.
+    expect(app).toContain("const row = groundRow(Boolean(wornTheme.scene), settings.cosmetics.ground, look.system ?? 'glass')")
+    expect(app).toMatch(/const ground = groundToSave\(clicked, row\)\s*if \(ground\) void update/)
+    // Search finds the row by these words.
+    const keywords = app.match(/anchor="row-ground"\s*keywords="([^"]*)"/)?.[1].split(' ') ?? []
+    for (const word of ['solid', 'plain', 'background', 'gradient', 'transparency']) expect(keywords, word).toContain(word)
   })
 
   it('reads the Windows build number', () => {

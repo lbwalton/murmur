@@ -67,10 +67,12 @@ import {
   WIN_MATERIAL,
   WIN_MATERIAL_BUILD,
   type LookFacts,
+  type LookState,
   type WindowLook,
   asLook,
   pageBackground,
   startsWithoutMaterial,
+  systemLook,
   windowLook,
   windowOptions,
   windowsBuild
@@ -190,12 +192,32 @@ function captureSize(): { width: number; height: number } | undefined {
 
 /** The look the settings window should have right now (US-150): glass
  *  where the system can show the desktop through it, solid with a glow
- *  where it cannot or Reduce transparency is on. MURMUR_LOOK=glass or
- *  solid picks one for a capture (isolated runs only), so both can be
- *  shot on 1 machine. */
+ *  where it cannot, Reduce transparency is on, or Solid is picked
+ *  (US-191). MURMUR_LOOK=glass or solid picks one for a capture
+ *  (isolated runs only), so both can be shot on 1 machine. */
 function currentLook(): WindowLook {
-  const forced = isolatedRun && !isSmoke ? asLook(process.env.MURMUR_LOOK) : null
-  return forced ?? windowLook(lookFacts())
+  return forcedLook() ?? windowLook(lookFacts())
+}
+
+/** The look the system can give, whatever is picked (US-191). A
+ *  capture's MURMUR_LOOK leaves it alone, so a shot of the solid look
+ *  shows Behind the cards as this system has it. */
+function currentSystemLook(): WindowLook {
+  return systemLook(lookFacts())
+}
+
+function forcedLook(): WindowLook | null {
+  return isolatedRun && !isSmoke ? asLook(process.env.MURMUR_LOOK) : null
+}
+
+/** Solid picked under Behind the cards (US-191). Settings not read yet
+ *  counts as not picked. */
+function solidPicked(): boolean {
+  try {
+    return getSettings().cosmetics.ground === 'solid'
+  } catch {
+    return false
+  }
 }
 
 /** What the look rules are told about this system. On Windows,
@@ -205,7 +227,8 @@ function lookFacts(): LookFacts {
     platform: process.platform,
     systemVersion: process.getSystemVersion(),
     reducedTransparency: nativeTheme.prefersReducedTransparency,
-    windowsGlass: process.env.MURMUR_WINDOWS_GLASS !== '0'
+    windowsGlass: process.env.MURMUR_WINDOWS_GLASS !== '0',
+    solidPicked: solidPicked()
   }
 }
 
@@ -215,15 +238,31 @@ nativeTheme.themeSource = THEME_SOURCE
 
 /** The look the window has, which the page asks for and is told about. */
 let shownLook: WindowLook = 'solid'
+/** The system's look the page was last told (US-191). */
+let toldSystem: WindowLook = 'solid'
+
+/** What the page is told: its look, the system's, and why the system's is
+ *  solid, so Behind the cards can grey out Desktop and say why. */
+function lookState(): LookState {
+  const system = currentSystemLook()
+  return { look: shownLook, system, reason: system === 'solid' ? systemSolidReason() : null }
+}
+
+function tellLook(win: BrowserWindow): void {
+  const state = lookState()
+  toldSystem = state.system
+  win.webContents.send('look:changed', state)
+}
 
 /** Moves a live window to a look and tells its page, so turning Reduce
- *  transparency on or off takes effect without a restart. */
+ *  transparency on or off, or picking Solid, takes effect without a
+ *  restart. */
 function applyLook(win: BrowserWindow, look: WindowLook): void {
   shownLook = look
   if (process.platform === 'darwin') win.setVibrancy(look === 'glass' ? MAC_VIBRANCY : null)
   if (process.platform === 'win32') win.setBackgroundMaterial(look === 'glass' ? WIN_MATERIAL : 'none')
   win.setBackgroundColor(pageBackground(look, process.platform))
-  win.webContents.send('look:changed', look)
+  tellLook(win)
 }
 
 /** The settings window's address: its look, and the theme, glass, and
@@ -238,7 +277,14 @@ async function addressFor(look: WindowLook): Promise<Record<string, string>> {
     const cosmetics = getSettings().cosmetics
     const earned = (await cosmeticsReport()).uiThemes.filter((t) => t.unlocked).map((t) => t.id)
     const worn = wornLook(cosmetics, earned, readLicenseStatus().pro)
-    const address: Record<string, string> = { look, theme: worn.theme, glass: worn.glass, ground: worn.scene ? 'scene' : 'desktop' }
+    const address: Record<string, string> = {
+      look,
+      system: currentSystemLook(),
+      solid: cosmetics.ground === 'solid' ? '1' : '0',
+      theme: worn.theme,
+      glass: worn.glass,
+      ground: worn.scene ? 'scene' : 'desktop'
+    }
     if (themeById(worn.theme)?.wears) {
       const { paperWearToday } = await import('./paintings')
       const wear = paperWearToday()
@@ -250,9 +296,18 @@ async function addressFor(look: WindowLook): Promise<Record<string, string>> {
   }
 }
 
-/** Why the window is solid, in words a report can carry (US-182). */
+/** Why the window is solid, in words a report can carry (US-182), with
+ *  Solid picked under Behind the cards named too (US-191). */
 function solidReason(): string | null {
-  if (isolatedRun && !isSmoke && asLook(process.env.MURMUR_LOOK) === 'solid') return 'picked for a capture'
+  if (forcedLook() === 'solid') return 'picked for a capture'
+  const system = systemSolidReason()
+  if (!solidPicked()) return system
+  return system ? `${system}, and Solid is picked` : 'Solid is picked'
+}
+
+/** Why the system cannot show the desktop through the window, or null
+ *  where it can. The page shows it beside a greyed Desktop (US-191). */
+function systemSolidReason(): string | null {
   // On Windows the build comes first: on Windows 10 no switch brings the
   // glass. prefersReducedTransparency there is the Transparency effects
   // switch (Chromium reads its EnableTransparency registry value and
@@ -268,6 +323,7 @@ function solidReason(): string | null {
 
 function createSettingsWindow(): BrowserWindow {
   shownLook = currentLook()
+  toldSystem = currentSystemLook()
   const win = new BrowserWindow({
     width: 920,
     height: 640,
@@ -612,15 +668,26 @@ app.whenReady().then(async () => {
   })
 
   ipc.handle('app:version', () => app.getVersion())
-  ipc.handle('look:get', () => shownLook)
+  ipc.handle('look:get', () => lookState())
   // Reduce transparency, switched in the system's settings while murmur
-  // runs, moves the window between glass and solid at once (US-150).
+  // runs, moves the window between glass and solid at once (US-150), and
+  // so does Solid picked under Behind the cards (US-191). With Solid
+  // picked the window stays solid, but the page still hears the system's
+  // look change, so Desktop greys out or comes back live.
   const followLook = (heard: string): void => {
     const look = currentLook()
     // 1 line per notice, so the log settles what the system told murmur.
-    crashLog.write(`[look] heard=${heard} reducedTransparency=${nativeTheme.prefersReducedTransparency} look=${look} shown=${shownLook}`)
-    if (look !== shownLook && settingsWindow && !settingsWindow.isDestroyed()) applyLook(settingsWindow, look)
+    crashLog.write(`[look] heard=${heard} reducedTransparency=${nativeTheme.prefersReducedTransparency} solidPicked=${solidPicked()} look=${look} shown=${shownLook}`)
+    if (!settingsWindow || settingsWindow.isDestroyed()) return
+    if (look !== shownLook) applyLook(settingsWindow, look)
+    else if (currentSystemLook() !== toldSystem) tellLook(settingsWindow)
   }
+  let pickedGround = getSettings().cosmetics.ground
+  onSettingsChanged((s) => {
+    if (s.cosmetics.ground === pickedGround) return
+    pickedGround = s.cosmetics.ground
+    followLook('pick')
+  })
   nativeTheme.on('updated', () => followLook('theme'))
   // On a Mac the window did not follow Reduce transparency through the
   // theme alone (live check, 2026-11-12), so the system's own notice is
@@ -1091,6 +1158,93 @@ app.whenReady().then(async () => {
       sheet.win.soft > sheet.mac.soft &&
       sheet.win.clearest === sheet.win.clear
     return rules && first && switched && back && ground && sheetOk
+  })
+
+  registerSmokeCheck('solidPick', async () => {
+    // Solid under Behind the cards (US-191), clicked in the page so the
+    // real path runs: the row offers Desktop and Solid on night studio,
+    // greys Desktop only where the desktop cannot show through, saves
+    // nothing for a click on the choice shown as picked, and a click on
+    // Solid turns the window solid live with no reload, greys Glass, and
+    // a report names it. Desktop brings back the system's look. Where the
+    // system is solid already (a CI runner with Reduce transparency on),
+    // the pick is made from main and only its reason is checked. Restored
+    // however it ends, since later checks assume the default ground.
+    const win = settingsWindow
+    if (!win || win.isDestroyed()) return false
+    const saved = getSettings().cosmetics.ground
+    const system = currentSystemLook()
+    const page = <T>(script: string): Promise<T> => win.webContents.executeJavaScript(script) as Promise<T>
+    const row = (): Promise<{ options: Record<string, { checked: boolean; disabled: boolean }>; glass: boolean; look?: string; ground?: string }> =>
+      page(`(() => {
+        const options = {}
+        for (const b of document.querySelectorAll('#row-ground [role=radio]')) {
+          options[b.textContent.trim()] = { checked: b.getAttribute('aria-checked') === 'true', disabled: b.disabled }
+        }
+        const glass = [...document.querySelectorAll('#row-glass [role=radio]')].every((b) => b.disabled)
+        return { options, glass, look: document.documentElement.dataset.look, ground: document.documentElement.dataset.ground }
+      })()`)
+    const click = (label: string): Promise<boolean> =>
+      page(`(() => {
+        const b = [...document.querySelectorAll('#row-ground [role=radio]')].find((x) => x.textContent.trim() === ${JSON.stringify(label)})
+        if (!b || b.disabled) return false
+        b.click()
+        return true
+      })()`)
+    const until = async (test: () => Promise<boolean>): Promise<boolean> => {
+      for (let i = 0; i < 60; i++) {
+        if (await test()) return true
+        await new Promise((resolve) => setTimeout(resolve, 50))
+      }
+      return false
+    }
+    const loads = { count: 0 }
+    const counted = (): void => {
+      loads.count++
+    }
+    win.webContents.on('did-start-loading', counted)
+    try {
+      await page(`[...document.querySelectorAll('.nav-btn')].find((b) => b.textContent === 'settings')?.click()`)
+      const shown = await until(async () => Object.keys((await row()).options).length > 0)
+      const first = await row()
+      const offered = Object.keys(first.options).join(',') === 'Desktop,Solid'
+      const greyed = first.options.Desktop?.disabled === (system === 'solid')
+      // The choice shown as picked: Desktop on glass (Painting saved reads
+      // as Desktop on night studio), Solid where the desktop cannot show.
+      const showing = system === 'glass' ? 'Desktop' : 'Solid'
+      await click(showing)
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      const kept = first.options[showing]?.checked === true && getSettings().cosmetics.ground === saved
+      let solid = true
+      let back = true
+      if (system === 'glass') {
+        solid =
+          (await click('Solid')) &&
+          (await until(async () => {
+            const r = await row()
+            return r.look === 'solid' && r.options.Solid?.checked === true && r.glass
+          })) &&
+          shownLook === 'solid' &&
+          getSettings().cosmetics.ground === 'solid'
+      } else {
+        updateSettings({ cosmetics: { ...getSettings().cosmetics, ground: 'solid' } })
+      }
+      const reason = solidReason() ?? ''
+      const named = system === 'glass' ? reason === 'Solid is picked' : reason.endsWith(', and Solid is picked')
+      if (system === 'glass') {
+        back =
+          (await click('Desktop')) &&
+          (await until(async () => (await row()).look === 'glass')) &&
+          shownLook === 'glass' &&
+          getSettings().cosmetics.ground === 'desktop'
+      }
+      console.error(`smoke look: solid pick ${JSON.stringify({ system, shown, offered, greyed, kept, solid, reason, back, reloads: loads.count })}`)
+      return shown && offered && greyed && kept && solid && named && back && loads.count === 0
+    } finally {
+      win.webContents.off('did-start-loading', counted)
+      const settings = updateSettings({ cosmetics: { ...getSettings().cosmetics, ground: saved } })
+      if (!win.isDestroyed()) win.webContents.send('settings:pushed', settings)
+    }
   })
 
   registerSmokeCheck('themeDefaults', async () => {

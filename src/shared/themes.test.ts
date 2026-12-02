@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import ranks from '../../shared/ranks.json'
-import { DEFAULT_THEME, THEMES, motionSpeed, needsPro, sceneMoves, themeById, wornLook } from './themes'
+import { DEFAULT_THEME, GROUNDS, THEMES, groundShown, motionSpeed, needsPro, normalizeGround, sceneMoves, themeById, wornLook } from './themes'
 
 const tokensCss = readFileSync(join(__dirname, '..', 'renderer', 'tokens.css'), 'utf8')
 const rankIds = new Set((ranks as unknown as { ranks: Array<{ id: string }> }).ranks.map((r) => r.id))
@@ -69,6 +69,32 @@ describe('what the window wears', () => {
 
   it('wears the desktop instead of the painting when that is the pick', () => {
     expect(wornLook({ ...choices, ground: 'desktop' }, ['moonlit'], true).scene).toBeNull()
+  })
+
+  it('wears no painting when Solid is picked (US-191), and rice paper keeps its paper', () => {
+    expect(wornLook({ ...choices, ground: 'solid' }, ['moonlit'], true).scene).toBeNull()
+    const paper = { uiTheme: 'rice', ground: 'solid', glass: 'clear', motion: 'normal' } as const
+    expect(wornLook(paper, ['rice'], true).scene).toBe('rice')
+  })
+
+  it('shows Behind the cards as the window wears it, never rewriting the saved choice (US-191)', () => {
+    // A theme with a painting shows what is saved where the desktop shows.
+    expect(groundShown('scene', true, 'glass')).toBe('scene')
+    expect(groundShown('desktop', true, 'glass')).toBe('desktop')
+    expect(groundShown('solid', true, 'glass')).toBe('solid')
+    // No painting: a saved Painting reads as Desktop, as it is worn.
+    expect(groundShown('scene', false, 'glass')).toBe('desktop')
+    // Where the desktop cannot show, Desktop reads as Solid; Painting stays.
+    expect(groundShown('desktop', true, 'solid')).toBe('solid')
+    expect(groundShown('scene', false, 'solid')).toBe('solid')
+    expect(groundShown('scene', true, 'solid')).toBe('scene')
+  })
+
+  it('keeps every saved ground, Solid included, and reads anything else as Painting', () => {
+    expect(GROUNDS).toEqual(['scene', 'desktop', 'solid'])
+    for (const ground of GROUNDS) expect(normalizeGround(ground)).toBe(ground)
+    expect(normalizeGround('plain')).toBe('scene')
+    expect(normalizeGround(undefined)).toBe('scene')
   })
 
   it('wears night studio for a theme not earned, and no painting', () => {
