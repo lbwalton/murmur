@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (133/200 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (134/200 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -136,6 +136,7 @@
 - [x] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
 - [x] **US-197** The /dl counter answers with the site's security headers
 - [x] **US-198** A broken /dl counter setting still downloads
+- [x] **US-199** minimatch moves to 11.0.10, closing Dependabot alert 25
 - [x] **US-200** The release steps end with a site deploy
 
 ## Built, awaiting live verification
@@ -211,4 +212,3 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
-- [ ] **US-199** minimatch moves to 11.0.10, closing Dependabot alert 25
