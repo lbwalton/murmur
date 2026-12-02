@@ -131,6 +131,21 @@ import UIKit
         }
     }
 
+    /// Before iOS gives the keyboard its size, every frame is still a
+    /// number: a frame that is not one stops the keyboard from opening.
+    @Test func noSizeYetStillMakesNumbers() {
+        let sizes = [CGRect.zero, CGRect(x: 0, y: 0, width: 0, height: 212), CGRect(x: 0, y: 0, width: 375, height: 0)]
+        for bounds in sizes {
+            for page in [Typing.Page.letters, .numbers, .symbols] {
+                let cells = Typing.frames(page, globe: true, pad: true, returnWidth: 60, in: bounds)
+                for frame in cells.map(\.1) + Typing.touchFrames(cells, in: bounds) {
+                    let finite = [frame.origin.x, frame.origin.y, frame.size.width, frame.size.height].allSatisfy { $0.isFinite }
+                    #expect(finite, "\(frame) in \(bounds)")
+                }
+            }
+        }
+    }
+
     @Test func keysSayWhatTheyAre() {
         #expect(Typing.label(.character("a"), page: .letters, shift: .once, returnTitle: "Send") == "A")
         #expect(Typing.label(.shift, page: .letters, shift: .locked, returnTitle: "Send") == "Caps lock")

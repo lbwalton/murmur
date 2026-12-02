@@ -224,7 +224,7 @@ Open murmur once; it walks you through 3 steps and a practice take. Each step sa
 
 1. **Your microphone.** Tap Continue, and iOS asks whether murmur may use the microphone. If you said no, tap Open Settings and turn on Microphone, or tap Next to go on without it.
 2. **Add your key.** Pick who transcribes, paste your key, and tap Done; Done saves a pasted key. See How do I add my API key on iPhone?
-3. **Add the murmur keyboard.** Tap Open Settings, tap Keyboards, turn on murmur, then turn on Allow Full Access and tap Allow; both switches are on the same page. Come back, tap the box, and pick murmur with the globe key: the keyboard tells murmur it is ready, and the step checks itself. murmur needs Full Access to get your take from the keyboard, so the step waits until it is on. The keyboard itself sends nothing anywhere.
+3. **Add the murmur keyboard.** Tap Open Settings (if iOS shows a list of apps, tap murmur), tap Keyboards, turn on murmur, then turn on Allow Full Access and tap Allow; both switches are on the same page. Come back, tap the box, and pick murmur with the globe key: the keyboard tells murmur it is ready, and the step checks itself. murmur needs Full Access to get your take from the keyboard, so the step waits until it is on. The keyboard itself sends nothing anywhere.
 4. **Try your first take.** Tap the box, pick murmur with the globe key, tap the pill, say a sentence, and tap the pill again. Your words land in the box.
 
 In other apps, when no session is running, your first tap opens murmur. Swipe right along the bottom edge to go back, and keep talking.

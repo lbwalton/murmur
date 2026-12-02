@@ -152,7 +152,7 @@ import Testing
 
     /// Steps done in Settings show the exact taps.
     @Test func settingsStepsShowTheTaps() {
-        #expect(SetupCopy.taps(.keyboard).first == "Tap Open Settings.")
+        #expect(SetupCopy.taps(.keyboard).first == "Tap Open Settings. If you see a list of apps, tap murmur.")
         #expect(SetupCopy.taps(.keyboard).contains { $0.contains("Turn on murmur") && $0.contains("Allow Full Access") })
         #expect(SetupCopy.progress(.key) == "Step 2 of 4")
         #expect(SetupCopy.progress(.keyboard) == "Step 3 of 4")

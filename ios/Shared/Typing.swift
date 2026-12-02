@@ -172,7 +172,10 @@ enum Typing {
         for (index, line) in lines.enumerated() {
             let y = bounds.minY + CGFloat(index) * rowHeight
             if index == lines.count - 1 {
-                let returnUnits = max(units(.returnKey, page: page), returnWidth / unit)
+                // iOS lays the keyboard out once before it has a width; with
+                // no width there is nothing to divide by, and a frame that is
+                // not a number stops the keyboard from opening (build 639).
+                let returnUnits = max(units(.returnKey, page: page), unit > 0 ? returnWidth / unit : 0)
                 let fixed = line.filter { $0 != .space }.reduce(CGFloat(0)) { $0 + ($1 == .returnKey ? returnUnits : units($1, page: page)) }
                 var x = bounds.minX
                 for key in line {

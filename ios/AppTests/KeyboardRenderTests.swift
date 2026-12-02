@@ -61,4 +61,31 @@ import UIKit
         try shots.save(image, "letters-\(moment)-largest")
         #expect(try shots.inked(image) > 0.02)
     }
+
+    /// iOS lays a keyboard out before it has its width; every key's frame
+    /// stays a number then, and the keys land in place once the width comes
+    /// (LB, 2026-12-02: the keyboard would not open on build 639).
+    @Test func theKeysLayOutBeforeTheKeyboardHasAWidth() throws {
+        let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        let letters = LettersView(frame: .zero)
+        window.addSubview(letters)
+        window.isHidden = false
+        defer { window.isHidden = true }
+        for size in [CGSize.zero, CGSize(width: 0, height: LettersView.height), CGSize(width: 375, height: LettersView.height)] {
+            letters.frame = CGRect(origin: .zero, size: size)
+            letters.layoutIfNeeded()
+            letters.keys.layoutIfNeeded()
+            for (key, button) in letters.keys.placed {
+                let frame = button.frame
+                let finite = [frame.minX, frame.minY, frame.width, frame.height].allSatisfy { $0.isFinite }
+                #expect(finite, "\(key) at \(frame) with \(size)")
+                let insets = button.configuration?.background.backgroundInsets
+                let insetsFinite = [insets?.leading, insets?.trailing].allSatisfy { $0?.isFinite == true }
+                #expect(insetsFinite, "\(key) insets \(String(describing: insets))")
+            }
+        }
+        let landed = letters.keys.placed.allSatisfy { $0.button.bounds.width > 0 }
+        #expect(landed)
+    }
 }

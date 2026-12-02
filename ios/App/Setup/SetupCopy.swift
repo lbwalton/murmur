@@ -25,10 +25,12 @@ enum SetupCopy {
     }
 
     /// The exact taps, for the steps done in Settings. Open Settings goes
-    /// to murmur's own page, the closest place iOS allows.
+    /// to murmur's own page, the closest place iOS allows; the first time
+    /// after an install, iOS can show its list of apps instead (LB,
+    /// 2026-12-02), so the first tap says what to do then.
     static func taps(_ step: Setup.Step) -> [String] {
         switch step {
-        case .keyboard: ["Tap Open Settings.", "Tap Keyboards.", "Turn on murmur, then turn on Allow Full Access and tap Allow.", "Come back, tap the box below, and pick murmur with the globe key."]
+        case .keyboard: ["Tap Open Settings. If you see a list of apps, tap murmur.", "Tap Keyboards.", "Turn on murmur, then turn on Allow Full Access and tap Allow.", "Come back, tap the box below, and pick murmur with the globe key."]
         case .practice: ["Tap the box below.", "Hold the globe key and pick murmur.", "Tap the pill, say a sentence, and tap the pill again."]
         case .microphone, .key: []
         }
