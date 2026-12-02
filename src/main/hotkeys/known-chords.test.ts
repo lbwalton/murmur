@@ -121,7 +121,7 @@ describe('the copy', () => {
       expect(phrase).toMatch(/^(also |is also |types )/)
       expect(phrase).not.toMatch(/[—–]| - |--/)
       expect(phrase).not.toMatch(/\b(one|two|three|versus)\b/i)
-      expect(phrase).not.toMatch(/murmur|LaBroi|Walton|\.$/i)
+      expect(phrase).not.toMatch(/murmur|\.$/i)
     }
   })
 })

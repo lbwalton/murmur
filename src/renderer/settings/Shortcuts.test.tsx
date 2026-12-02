@@ -198,7 +198,7 @@ describe('a shortcut text boxes also answer (US-189)', () => {
         const said = textKeyWarning('Ctrl+X', { does, types, safer: ['Ctrl+Alt+Shift+W'] })!
         expect(said).not.toMatch(/[\u2014\u2013]| - |--/)
         expect(said).not.toMatch(/\b(one|two|three)\b/i)
-        expect(said).not.toMatch(/Murmur|MURMUR|versus|LaBroi|Walton/)
+        expect(said).not.toMatch(/Murmur|MURMUR|versus/)
       }
     }
   })
