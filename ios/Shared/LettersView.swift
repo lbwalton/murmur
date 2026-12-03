@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The murmur keyboard's letters (ios/prd.json IOS-034): a bar on top with
-// the pill and the line beside it, then letters, numbers, and symbols with
+// the pill in the middle, its line on the left and Insert last or Open note
+// on the right, then letters, numbers, and symbols with
 // shift, delete, globe, the pad key, space, and return, laid out by Typing.
 // Without Full Access the bar says how to turn dictation on, and the
 // letters type all the same (App Review 4.4.1). Kept in Shared so the app
@@ -71,7 +72,8 @@ final class LettersView: UIView, KeyboardFace {
             label.adjustsFontSizeToFitWidth = true
             label.minimumScaleFactor = 0.6
         }
-        status.textAlignment = .natural
+        // The line ends against the pill, beside it.
+        status.textAlignment = .right
         // The line shares the bar with the pill and an offer, so it stops
         // growing sooner than the pad's, as a keyboard's own text does.
         status.maximumContentSizeCategory = .extraLarge
@@ -93,41 +95,59 @@ final class LettersView: UIView, KeyboardFace {
         offerLook.title = Pad.openNote
         openNote.configuration = offerLook
         for button in [insertLast, openNote] {
+            // Each offer has half the bar beside the pill, so it stops
+            // growing where the line does.
+            button.maximumContentSizeCategory = .extraLarge
             button.isHidden = true
             button.setContentHuggingPriority(.required, for: .horizontal)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
         }
 
-        // The line beside the pill keeps its say when Insert last or Open
-        // note shows: the button sits at the end of the bar, the line gives
-        // way and shrinks.
-        let bar = UIStackView(arrangedSubviews: [pill, status, insertLast, openNote])
-        bar.axis = .horizontal
-        bar.alignment = .center
-        bar.spacing = 8
-        for view in [bar, fullAccess, keys] as [UIView] {
+        // The pill sits in the middle of the bar, where a thumb reaches it
+        // from either side (LB, 2026-12-03). Its line sits on one side of it
+        // and Insert last or Open note on the other, so the line keeps its
+        // say when an offer shows.
+        let bar = UILayoutGuide()
+        addLayoutGuide(bar)
+        let offers = UIStackView(arrangedSubviews: [insertLast, openNote])
+        offers.axis = .horizontal
+        offers.alignment = .center
+        for view in [pill, status, offers, fullAccess, keys] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
-        NSLayoutConstraint.activate([
-            bar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            bar.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
+        // Before iOS gives the keyboard its width the sides have no room;
+        // these give way quietly then.
+        let toEdges = [
+            status.leadingAnchor.constraint(equalTo: bar.leadingAnchor, constant: 12),
+            offers.trailingAnchor.constraint(lessThanOrEqualTo: bar.trailingAnchor, constant: -6)
+        ]
+        for constraint in toEdges { constraint.priority = .required - 1 }
+        NSLayoutConstraint.activate(toEdges + [
+            bar.leadingAnchor.constraint(equalTo: leadingAnchor),
+            bar.trailingAnchor.constraint(equalTo: trailingAnchor),
             bar.topAnchor.constraint(equalTo: topAnchor),
             bar.heightAnchor.constraint(equalToConstant: Self.barHeight),
-            fullAccess.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            fullAccess.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            fullAccess.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
-            fullAccess.heightAnchor.constraint(lessThanOrEqualToConstant: Self.barHeight),
+            pill.centerXAnchor.constraint(equalTo: bar.centerXAnchor),
+            pill.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
             pill.widthAnchor.constraint(equalToConstant: 132),
             pill.heightAnchor.constraint(equalToConstant: 40),
             wave.leadingAnchor.constraint(equalTo: pill.leadingAnchor, constant: 20),
             wave.trailingAnchor.constraint(equalTo: pill.trailingAnchor, constant: -20),
             wave.topAnchor.constraint(equalTo: pill.topAnchor, constant: 10),
             wave.bottomAnchor.constraint(equalTo: pill.bottomAnchor, constant: -10),
+            status.trailingAnchor.constraint(equalTo: pill.leadingAnchor, constant: -8),
+            status.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
             // The line shrinks to fit the bar rather than spill onto the keys.
             status.heightAnchor.constraint(lessThanOrEqualToConstant: Self.barHeight),
+            offers.leadingAnchor.constraint(equalTo: pill.trailingAnchor, constant: 4),
+            offers.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
             insertLast.heightAnchor.constraint(equalToConstant: 44),
             openNote.heightAnchor.constraint(equalToConstant: 44),
+            fullAccess.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            fullAccess.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            fullAccess.centerYAnchor.constraint(equalTo: bar.centerYAnchor),
+            fullAccess.heightAnchor.constraint(lessThanOrEqualToConstant: Self.barHeight),
             keys.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 3),
             keys.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -3),
             keys.topAnchor.constraint(equalTo: bar.bottomAnchor),

@@ -115,7 +115,7 @@ Add it once in Settings, turn on Full Access, then pick it with the globe key.
 3. Tap murmur in the list, and turn on Allow Full Access.
 4. In any text field, hold the globe key and pick murmur. In murmur, the gear at the top right, then Keyboard, has a box to try it in.
 
-The keyboard opens on letters, with the pill in the bar on top. Type as you would on any keyboard, or tap the pill, speak, and tap it again; your words land where the cursor is. In password and phone number fields, iOS always shows its own keyboard instead.
+The keyboard opens on letters, with the pill in the middle of the bar on top, where your thumb reaches it from either side. Type as you would on any keyboard, or tap the pill, speak, and tap it again; your words land where the cursor is. In password and phone number fields, iOS always shows its own keyboard instead.
 
 The first tap opens murmur, which starts a listening session; after that, taps start takes without leaving your app. The answers below explain how.
 

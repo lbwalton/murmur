@@ -56,7 +56,7 @@ struct PadPreview: UIViewRepresentable {
 }
 
 struct LettersPreview: UIViewRepresentable {
-    enum Moment: CaseIterable { case rest, noFullAccess, insertLast, numbers, capsLock }
+    enum Moment: CaseIterable { case rest, noFullAccess, insertLast, noted, longLine, numbers, capsLock }
 
     static let height = LettersView.height
 
@@ -88,6 +88,12 @@ struct LettersPreview: UIViewRepresentable {
             // The longest line that sits beside Insert last.
             letters.status.text = Typing.barLine(Pad.selectionMoved)
             letters.offer(.insertLast)
+        case .noted:
+            letters.status.text = Pad.noted("inbox")
+            letters.offer(.openNote)
+        case .longLine:
+            // The longest line the bar says, beside the pill alone.
+            letters.status.text = Pad.copyFirst
         case .numbers:
             letters.keys.show(page: .numbers, shift: .off)
         case .capsLock:

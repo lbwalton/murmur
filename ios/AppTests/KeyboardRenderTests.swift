@@ -10,11 +10,11 @@ import UIKit
 @MainActor @Suite struct KeyboardRenderTests {
     let shots = FirstRunRenderTests()
 
-    @Test(arguments: LettersPreview.Moment.allCases)
-    func theLettersFitTheirHeightAtTheLargestText(_ moment: LettersPreview.Moment) async throws {
+    @Test(arguments: LettersPreview.Moment.allCases, [UIContentSizeCategory.large, .accessibilityExtraExtraExtraLarge])
+    func theLettersFitTheirHeightAtTheLargestText(_ moment: LettersPreview.Moment, _ size: UIContentSizeCategory) async throws {
         let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
         let window = UIWindow(windowScene: scene)
-        window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        window.traitOverrides.preferredContentSizeCategory = size
         let letters = LettersView(frame: CGRect(x: 0, y: 0, width: 375, height: LettersPreview.height))
         window.addSubview(letters)
         window.isHidden = false
@@ -35,6 +35,12 @@ import UIKit
                 #expect(!frame.intersects(other), "\(frame) overlaps \(other)")
             }
         }
+        // The pill sits in the middle of the bar, where a thumb reaches it,
+        // and its line always ends on its left.
+        if !letters.pill.isHidden {
+            #expect(abs(letters.pill.frame.midX - letters.bounds.midX) < 0.5, "the pill's middle is at \(letters.pill.frame.midX)")
+            #expect(letters.status.isHidden || letters.status.convert(letters.status.bounds, to: letters).maxX <= letters.pill.frame.minX)
+        }
         let padPlaced = letters.keys.placed.contains { $0.key == .pad }
         if moment == .noFullAccess {
             #expect(letters.pill.isHidden && letters.padKey.isHidden && !padPlaced && !letters.fullAccess.isHidden)
@@ -42,10 +48,14 @@ import UIKit
             #expect(padPlaced && !letters.padKey.isHidden)
             #expect(letters.padKey.bounds.height >= 44 && letters.padKey.bounds.width >= 44)
         }
-        if moment == .insertLast {
-            // The line keeps its say beside Insert last.
-            #expect(letters.insertLast.bounds.height >= 44 && !letters.status.isHidden)
+        if moment == .insertLast || moment == .noted {
+            // The line keeps its say on the pill's left, and the offer sits
+            // on its right, nearer a right thumb (LB's pick A, 2026-12-03).
+            let offer = moment == .insertLast ? letters.insertLast : letters.openNote
+            let pill = letters.pill.convert(letters.pill.bounds, to: letters)
+            #expect(offer.bounds.height >= 44 && !offer.isHidden && !letters.status.isHidden)
             #expect(letters.status.bounds.width >= 80, "the line is \(letters.status.bounds.width) wide")
+            #expect(offer.convert(offer.bounds, to: letters).minX >= pill.maxX)
         }
         // A key on no page here is hidden, so VoiceOver never finds it.
         for button in [letters.keys.shift, letters.keys.rowPage] where !letters.keys.placed.contains(where: { $0.button === button }) {
@@ -58,7 +68,7 @@ import UIKit
             #expect(frame.minY >= LettersView.barHeight - 0.5 && frame.maxY <= letters.bounds.maxY + 0.5, "\(key) at \(frame)")
         }
         let image = UIGraphicsImageRenderer(bounds: letters.bounds).image { letters.layer.render(in: $0.cgContext) }
-        try shots.save(image, "letters-\(moment)-largest")
+        try shots.save(image, "letters-\(moment)-\(size == .large ? "default" : "largest")")
         #expect(try shots.inked(image) > 0.02)
     }
 
