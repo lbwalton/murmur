@@ -18,6 +18,7 @@ import { DEFAULT_SETTINGS, type Settings } from '../../shared/settings'
 import { type OverlayLook, normalizeOverlayLook } from '../../shared/overlay-state'
 import { MAX_TYPING_WPM, MIN_TYPING_WPM } from '../../shared/timeback'
 import { type GlassLevel, type Ground, type Motion, themeById, wornLook } from '../../shared/themes'
+import { type LookState, type WindowLook, asLook, asLookState } from '../../shared/look'
 import { AnalyticsView } from './AnalyticsView'
 import { ApiKeys, pasteHint } from './ApiKeys'
 import { HomeView } from './HomeView'
@@ -49,6 +50,7 @@ import { SceneBackdrop } from './ScenePainting'
 import { usePaperWear } from './usePaperWear'
 import { WEAR_STEPS } from '../../shared/paperWear'
 import { paintingWears, wearTheme } from './themeWear'
+import { groundDesc, groundRow, groundToSave } from './groundRow'
 import { LoopLevelSlider } from './LoopLevelRow'
 import { Insignia, TabStroke } from './HeaderMarks'
 import { HeaderProMark, ProMark } from './ProMark'
@@ -479,13 +481,31 @@ export function App(): React.JSX.Element {
   // for a Pro theme, the license) allows it, else night studio; glass
   // other than Clear needs Pro. Until both are known the saved pick is
   // trusted, as the first paint wore it from the address.
-  // The window's look (glass or solid), for the Glass row: levels only
-  // change anything where the desktop shows through.
-  const [windowLook, setWindowLook] = useState<string | undefined>(() => document.documentElement.dataset.look)
+  // The window's look from main (glass or solid), the look the system can
+  // give, and why it is solid (US-191). The first paint wore the look
+  // from the address; main is asked for the truth, since a revived page
+  // keeps an old address, and tells of every change.
+  const [look, setLook] = useState<{ look: WindowLook | null; system: WindowLook | null; reason: string | null }>(() => {
+    const q = new URLSearchParams(window.location.search)
+    const first = asLook(document.documentElement.dataset.look)
+    return { look: first, system: asLook(q.get('system')) ?? first, reason: null }
+  })
   useEffect(() => {
-    const off = bridge().onLookChanged((look) => setWindowLook(look))
-    return off
+    const take = (state: LookState): void => {
+      const known = asLookState(state)
+      if (known) setLook(known)
+    }
+    void bridge().getLook().then(take)
+    return bridge().onLookChanged(take)
   }, [])
+  // Solid picked under Behind the cards (US-191). Until settings arrive,
+  // the address says.
+  const solidPicked = settings
+    ? settings.cosmetics.ground === 'solid'
+    : new URLSearchParams(window.location.search).get('solid') === '1'
+  // The look the page wears. Solid picked wears solid at once, whichever
+  // of main's look and the saved pick lands first; otherwise main's word.
+  const windowLook: WindowLook | null = solidPicked ? 'solid' : look.look
   const worn = settings
     ? wornLook(
         settings.cosmetics,
@@ -495,9 +515,13 @@ export function App(): React.JSX.Element {
     : null
   // A paper theme wears through the day (US-186), with today's painting.
   const paperWear = usePaperWear(paintingWears(worn?.scene))
+  // The look and the painting go on in the same pass (US-191): App is the
+  // only writer of data-look after the first paint (main.tsx), so a
+  // switch never shows the bare desktop for a frame.
   useLayoutEffect(() => {
     if (worn) wearTheme(worn, paperWear)
-  }, [worn?.theme, worn?.glass, worn?.scene, paperWear])
+    if (windowLook) document.documentElement.dataset.look = windowLook
+  }, [worn?.theme, worn?.glass, worn?.scene, paperWear, windowLook])
   const wornTheme = themeById(worn?.theme ?? '')
 
   // A base URL change resets what no longer holds: the sticky Custom
@@ -1672,24 +1696,27 @@ export function App(): React.JSX.Element {
                 />
               </Row>
 
-              {wornTheme?.scene && !wornTheme.solid && (
-                <Row
-                  label="Behind the cards"
-                  anchor="row-ground"
-                  keywords="ground scene painting desktop glass background"
-                  desc="The theme's painting, or the plain window in the theme's colors: your desktop through the glass where it shows through, otherwise solid with the gold glow."
-                >
-                  <Segmented<Ground>
+              {wornTheme && !wornTheme.solid && (() => {
+                const row = groundRow(Boolean(wornTheme.scene), settings.cosmetics.ground, look.system ?? 'glass')
+                return (
+                  <Row
                     label="Behind the cards"
-                    value={settings.cosmetics.ground}
-                    options={[
-                      { value: 'scene', label: 'Painting' },
-                      { value: 'desktop', label: 'Desktop' }
-                    ]}
-                    onChange={(ground) => void update({ cosmetics: { ...settings.cosmetics, ground } })}
-                  />
-                </Row>
-              )}
+                    anchor="row-ground"
+                    keywords="ground scene painting desktop solid plain background gradient glow glass transparency see through"
+                    desc={groundDesc(Boolean(wornTheme.scene), look.system === 'solid' ? (look.reason ?? '') : null)}
+                  >
+                    <Segmented<Ground>
+                      label="Behind the cards"
+                      value={row.value}
+                      options={row.options}
+                      onChange={(clicked) => {
+                        const ground = groundToSave(clicked, row)
+                        if (ground) void update({ cosmetics: { ...settings.cosmetics, ground } })
+                      }}
+                    />
+                  </Row>
+                )
+              })()}
 
               <Row
                 label="Glass"
@@ -1699,6 +1726,8 @@ export function App(): React.JSX.Element {
                 desc={
                   wornTheme?.solid
                     ? `${wornTheme.name[0].toUpperCase()}${wornTheme.name.slice(1)} is paper all the way through, so it has no glass.${windowLook === 'solid' ? '' : ' Pick another theme to see through the window.'}`
+                    : solidPicked
+                    ? 'Behind the cards is Solid, which keeps the cards in their own ink.'
                     : !license?.pro
                     ? 'murmur Pro: Soft, Clear, or Clearest. Without Pro the glass is Clear.'
                     : windowLook === 'solid'

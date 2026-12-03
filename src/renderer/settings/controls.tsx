@@ -337,13 +337,27 @@ export function Switch(props: {
   )
 }
 
+/** The option an arrow key moves to from index (-1: none picked), stepping
+ *  over greyed ones, or null when there is nowhere else to go. */
+export function stepOption(options: ReadonlyArray<{ label: string; disabled?: boolean }>, index: number, step: 1 | -1): number | null {
+  const n = options.length
+  let at = Math.max(index, 0)
+  for (let tries = 0; tries < n; tries++) {
+    at = (at + step + n) % n
+    if (!options[at].disabled) return at === index ? null : at
+  }
+  return null
+}
+
 /**
  * A short choice shown whole: every option visible, one click to pick.
  * A radiogroup with a roving tab stop; arrow keys move the choice.
  */
 export function Segmented<T extends string>(props: {
   value: T
-  options: ReadonlyArray<{ value: T; label: string }>
+  /** An option can be greyed out on its own (US-191: Desktop where the
+   *  desktop cannot show through); the arrow keys step over it. */
+  options: ReadonlyArray<{ value: T; label: string; disabled?: boolean }>
   label: string
   disabled?: boolean
   onChange: (next: T) => void
@@ -353,11 +367,11 @@ export function Segmented<T extends string>(props: {
     const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0
     if (step === 0) return
     e.preventDefault()
-    const n = props.options.length
-    const next = props.options[(Math.max(index, 0) + step + n) % n]
-    props.onChange(next.value)
+    const at = stepOption(props.options, index, step)
+    if (at === null) return
+    props.onChange(props.options[at].value)
     const buttons = e.currentTarget.querySelectorAll('button')
-    buttons[(Math.max(index, 0) + step + n) % n]?.focus()
+    buttons[at]?.focus()
   }
   return (
     <div className="seg" role="radiogroup" aria-label={props.label} onKeyDown={move}>
@@ -368,7 +382,7 @@ export function Segmented<T extends string>(props: {
           role="radio"
           aria-checked={o.value === props.value}
           tabIndex={o.value === props.value || (index === -1 && i === 0) ? 0 : -1}
-          disabled={props.disabled}
+          disabled={props.disabled || o.disabled}
           onClick={() => props.onChange(o.value)}
         >
           {/* The check shows on the picked option only, so the choice reads

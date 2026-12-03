@@ -27,9 +27,11 @@ export const THEMES: readonly ThemeEntry[] = (themesFile as { themes: ThemeEntry
 /** Night studio: the theme everyone has, worn whenever another cannot be. */
 export const DEFAULT_THEME = 'ember'
 
-/** What shows behind the cards when the theme has a painting. */
-export type Ground = 'scene' | 'desktop'
-export const GROUNDS: readonly Ground[] = ['scene', 'desktop']
+/** What fills the window behind the cards (Behind the cards): the
+ *  theme's painting, the desktop through the glass, or solid ink with the
+ *  gold glow (US-191). 1 choice shared by every theme. */
+export type Ground = 'scene' | 'desktop' | 'solid'
+export const GROUNDS: readonly Ground[] = ['scene', 'desktop', 'solid']
 
 /** How much the glass lets through (murmur Pro). Clear is everyone's. */
 export type GlassLevel = 'soft' | 'clear' | 'clearest'
@@ -89,6 +91,19 @@ export function wornLook(choices: LookChoices, earned: readonly string[] | null,
     glass: pro && !solid ? choices.glass : 'clear',
     motion: theme?.motion ? choices.motion : 'off'
   }
+}
+
+/**
+ * What Behind the cards shows as picked (US-191), for display only: the
+ * saved choice is never rewritten. On a theme with no painting, a saved
+ * Painting reads as Desktop, as the window wears it. Where the desktop
+ * cannot show through (the system's look is solid), Desktop reads as
+ * Solid, since that is the window shown, and comes back by itself when
+ * the desktop can show again.
+ */
+export function groundShown(saved: Ground, hasScene: boolean, systemLook: 'glass' | 'solid'): Ground {
+  const ground = saved === 'scene' && !hasScene ? 'desktop' : saved
+  return ground === 'desktop' && systemLook === 'solid' ? 'solid' : ground
 }
 
 /** The painting's speed for a motion setting: 0 stands still. */

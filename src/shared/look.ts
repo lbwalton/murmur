@@ -34,6 +34,9 @@ export interface LookFacts {
    *  hardware acceleration off, as murmur always runs on Windows. Only
    *  false turns it off: MURMUR_WINDOWS_GLASS=0, a switch for support. */
   windowsGlass?: boolean
+  /** Solid picked under Behind the cards (US-191): the person asked for
+   *  the solid window, whatever the system can show. */
+  solidPicked?: boolean
 }
 
 /** The Windows build number in a system version, or 0. */
@@ -43,6 +46,13 @@ export function windowsBuild(systemVersion: string): number {
 }
 
 export function windowLook(facts: LookFacts): WindowLook {
+  if (facts.solidPicked) return 'solid'
+  return systemLook(facts)
+}
+
+/** The look the system can give, whatever is picked (US-191): glass where
+ *  the desktop can show through. The page greys out Desktop by it. */
+export function systemLook(facts: LookFacts): WindowLook {
   if (facts.reducedTransparency) return 'solid'
   if (facts.platform === 'darwin') return 'glass'
   if (facts.platform === 'win32') {
@@ -55,6 +65,25 @@ export function windowLook(facts: LookFacts): WindowLook {
  *  variable): only the 2 real values pass. */
 export function asLook(value: unknown): WindowLook | null {
   return value === 'glass' || value === 'solid' ? value : null
+}
+
+/** What the settings page is told about its look (US-191): the look it
+ *  wears, the look the system can give, and, when the system cannot show
+ *  the desktop, why, in words the page can show. */
+export interface LookState {
+  look: WindowLook
+  system: WindowLook
+  reason: string | null
+}
+
+/** A look state read from a message: anything malformed is null. */
+export function asLookState(value: unknown): LookState | null {
+  if (!value || typeof value !== 'object') return null
+  const v = value as Record<string, unknown>
+  const look = asLook(v.look)
+  const system = asLook(v.system)
+  if (!look || !system) return null
+  return { look, system, reason: typeof v.reason === 'string' && v.reason.length <= 200 ? v.reason : null }
 }
 
 /** The night studio ink, and the same with no alpha at all: a glass

@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (133/200 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (137/200 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -109,6 +109,7 @@
 - [x] **US-147** Home with a rail: find any take fast
 - [x] **US-148** History settings move into Settings
 - [x] **US-149** Choices you can tell apart
+- [x] **US-150** Glass over your desktop
 - [x] **US-151** Look: themes, glass levels and motion
 - [x] **US-152** Clearer cleanup on another provider
 - [x] **US-153** Build tool security alert, November: minimatch
@@ -131,11 +132,14 @@
 - [x] **US-177** Your level reads like your other numbers
 - [x] **US-178** Update now from the menu
 - [x] **US-186** Rice paper wears through the day
+- [x] **US-190** Glass on Windows: the desktop shows through on Windows 11
+- [x] **US-191** Behind the cards: Solid, a choice for everyone
 - [x] **US-194** The download links go through the /dl counter, which keeps the site's privacy promises
 - [x] **US-195** A ?ref= tag travels with the visitor from page to page and onto the download buttons
 - [x] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
 - [x] **US-197** The /dl counter answers with the site's security headers
 - [x] **US-198** A broken /dl counter setting still downloads
+- [x] **US-199** minimatch moves to 11.0.10, closing Dependabot alert 25
 - [x] **US-200** The release steps end with a site deploy
 
 ## Built, awaiting live verification
@@ -153,7 +157,6 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-145** Hide words
 - [ ] **US-167** Every website purchase in the founders window makes a founding member, and the privacy page names purchase emails
 - [ ] **US-168** The website never names the founder
-- [ ] **US-190** Glass on Windows: the desktop shows through on Windows 11
 
 ## To do
 
@@ -192,7 +195,6 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-143** A policy file IT can deploy
 - [ ] **US-144** Rescan and sign off
 - [ ] **US-146** Cleanup with your ChatGPT plan
-- [ ] **US-150** Glass over your desktop
 - [ ] **US-159** Pro: color the fog
 - [ ] **US-169** The website counts download clicks, never who
 - [ ] **US-170** The business model is written down, and the license is stated right
@@ -205,10 +207,8 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-183** Import and export the dictionary
 - [ ] **US-184** Fix a word: select it, press a chord, type the spelling
 - [ ] **US-185** Learn from my fixes: murmur suggests the words you keep correcting
-- [ ] **US-191** Behind the cards: Solid, a choice for everyone
 - [ ] **US-189** Fix a word: warn on shortcuts that edit text, open at once, paste only over the word
 - [ ] **US-192** Ember: flames that rise and lick upward
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
-- [ ] **US-199** minimatch moves to 11.0.10, closing Dependabot alert 25
