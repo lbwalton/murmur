@@ -2,8 +2,9 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
-## 0.1.23 (unreleased)
+## 0.1.23 (2026-12-03)
 
+- Fix a word, steadier: if your Fix a word or Transform shortcut is a key the app in front also uses (on a Mac, Ctrl+F moves the cursor forward a character in most text boxes), its row now warns you, says what the key does there, and suggests one to use instead. The Fix a word panel opens at once, and murmur checks that your word is still selected before it pastes, so the right spelling never lands beside it.
 - Lighter glass on Windows: on Windows 11, version 22H2 or newer, murmur's window now wears the same dark sheet as on a Mac, so more of your desktop shows through, and every word stays easy to read, even over a bright white page.
 
 ## 0.1.22 (2026-12-02)
