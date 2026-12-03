@@ -677,7 +677,7 @@
       ],
       "passes": false,
       "needs_human": true,
-      "notes": "Written 2026-12-03 from the research LB asked for; not built. Open question for LB before building: the keyboard would make network requests for the first time, to the person's own provider only, which changes a line in the review notes (The keyboard makes no network requests) and in the listing (It makes no network requests of its own). Builder's call, unless LB says otherwise: like every dictation feature, it needs no murmur Pro. App Review risk, accepted until a reviewer objects: Apple may treat microphone use in a keyboard as outside 4.4.1. If a review rejects it, ship with the in-keyboard path off and the listening session alone, which 0.1.0 already passed review with."
+      "notes": "Written 2026-12-03 from the research LB asked for; not built. Decided by LB, 2026-12-03: the keyboard may make network requests for the first time, to the person's own provider only, and every line that says it makes none gets updated (the review notes, the listing, privacy.md, docs/iphone.md, IOS-008's criterion, and the header of scripts/lib/keyboard-network.js). Builder's call, unless LB says otherwise: like every dictation feature, it needs no murmur Pro. App Review risk, accepted until a reviewer objects: Apple may treat microphone use in a keyboard as outside 4.4.1. If a review rejects it, ship with the in-keyboard path off and the listening session alone, as in 0.1.0."
     }
   ]
 }
