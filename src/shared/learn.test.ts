@@ -426,7 +426,14 @@ describe('what murmur says about a fix', () => {
     expect(fixHint('error', 'full')).toBe('could not paste, dictionary is full')
     expect(fixHint('error', 'same')).toBe('could not fix the word')
     expect(fixHint('error', 'failed')).toBe('could not fix the word')
-    for (const outcome of ['inserted', 'copied', 'error'] as const) {
+    // US-189: the word was no longer selected, so nothing was pasted and
+    // the spelling waits on the clipboard.
+    expect(fixHint('unselected', 'added')).toBe('not selected, saved, paste to fix')
+    expect(fixHint('unselected', 'changed')).toBe('not selected, saved, paste to fix')
+    expect(fixHint('unselected', 'same')).toBe('not selected, paste to fix')
+    expect(fixHint('unselected', 'full')).toBe('not selected, dictionary is full')
+    expect(fixHint('unselected', 'failed')).toBe('not selected, could not save')
+    for (const outcome of ['inserted', 'copied', 'error', 'unselected'] as const) {
       for (const taught of ['added', 'changed', 'same', 'full', 'failed'] as const) {
         const hint = fixHint(outcome, taught)
         expect(hint.length, hint).toBeLessThanOrEqual(36)

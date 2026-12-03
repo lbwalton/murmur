@@ -18,6 +18,7 @@ import {
   parseBinding
 } from './binding'
 import { HotkeyDispatcher, type ModifierCodes } from './dispatch'
+import { type ChordKind, type ChordWarning, chordClash, chordWarning, saferChords } from './known-chords'
 import {
   type DictationCallbacks,
   HandsFreeMachine,
@@ -282,7 +283,34 @@ export interface HotkeysStatus {
   transformBindingValid: boolean
   /** Same truth for the fix a word chord. */
   fixBindingValid: boolean
+  /** What the saved transform chord already does in the app in front
+   *  (US-189), with the chord murmur suggests instead, or null: a
+   *  warning on its rows, never a refusal. */
+  transformTextKey: ChordWarning | null
+  /** Same for the fix a word chord. */
+  fixTextKey: ChordWarning | null
 }
+
+/** What a saved chord already does on this computer, read from the
+ *  setting itself so a chord disarmed for another reason still says it. */
+function savedTextKey(bindingString: string, kind: ChordKind): ChordWarning | null {
+  const parsed = bindingString === '' ? null : parseBinding(bindingString, keyMap)
+  // A suggestion the dictation hotkey or another chord would turn down is left out.
+  const refused = (chord: string): boolean =>
+    (kind === 'fix' ? fixBindingProblem(chord) : transformBindingProblem(chord)) !== null
+  return parsed ? chordWarning(parsed, kind, process.platform, refused) : null
+}
+
+/** The suggested chords themselves warn about nothing and arm. */
+function saferChordsHold(kind: ChordKind): boolean {
+  return saferChords(kind, process.platform).every((chord) => {
+    const parsed = parseBinding(chord, keyMap)
+    return parsed !== null && isSafeBinding(parsed) && chordClash(parsed, process.platform) === null
+  })
+}
+
+/** Mac and Windows name a chord's other use; other systems name none. */
+const judged = process.platform === 'darwin' || process.platform === 'win32'
 
 function pasteBindingValid(): boolean {
   return getSettings().hotkey.pasteLastBinding === '' || pasteBinding !== null
@@ -417,9 +445,20 @@ export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
       updateSettings({ transform: { binding: 'Ctrl+Shift+F18' } })
       const refused = transformDispatcher === null && !transformBindingValid() && noteBinding !== null
       const problem = transformBindingProblem('Ctrl+Shift+F17') === 'collides'
+      // A transform chord a text box also answers (US-189) still arms,
+      // and the status names it from the transform setting itself.
+      const safeKey = status().transformTextKey === null
+      updateSettings({ transform: { binding: 'Ctrl+T' } })
+      const named = status().transformTextKey
+      const textKey =
+        transformBinding !== null &&
+        transformBindingValid() &&
+        status().fixTextKey === null &&
+        (judged ? named !== null && named.does.length > 0 && named.safer.length === 1 : named === null) &&
+        saferChordsHold('transform')
       updateSettings({ transform: { binding: '' } })
       const cleared = transformDispatcher === null && transformBindingValid()
-      return armed && refused && problem && guarded && cleared
+      return armed && refused && problem && guarded && safeKey && textKey && cleared
     } finally {
       updateSettings({
         hotkey: { pasteLastBinding: before.hotkey.pasteLastBinding },
@@ -462,11 +501,22 @@ export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
         pasteBindingProblem('Ctrl+Shift+F15') === 'collides' &&
         transformBindingProblem('Ctrl+Shift+F15') === 'collides'
       const problem = fixBindingProblem('Ctrl+Shift+F16') === 'collides' && fixBindingProblem('Ctrl+Shift+F14') === null
+      // A chord a text box also answers (US-189) still arms, and the
+      // status names what it does there; a safe chord names nothing.
+      const safeKey = status().fixTextKey === null
+      updateSettings({ learn: { fixBinding: process.platform === 'darwin' ? 'Ctrl+F' : 'Ctrl+K' } })
+      const named = status().fixTextKey
+      const textKey =
+        fixBinding !== null &&
+        fixBindingValid() &&
+        fixBindingProblem(getSettings().learn.fixBinding) === null &&
+        (judged ? named !== null && !named.types && named.safer.length === 1 : named === null) &&
+        saferChordsHold('fix')
       updateSettings({ learn: { fixBinding: 'Ctrl+Shift+F18' } })
       const refused = fixBinding === null && !fixBindingValid() && noteBinding !== null
       updateSettings({ learn: { fixBinding: '' } })
       const cleared = fixBinding === null && fixBindingValid()
-      return armed && once && guarded && problem && refused && cleared
+      return armed && once && guarded && problem && safeKey && textKey && refused && cleared
     } finally {
       callbacks.fixWord = fired
       updateSettings({
@@ -488,7 +538,9 @@ function status(): HotkeysStatus {
     pasteBindingValid: pasteBindingValid(),
     noteBindingValid: noteBindingValid(),
     transformBindingValid: transformBindingValid(),
-    fixBindingValid: fixBindingValid()
+    fixBindingValid: fixBindingValid(),
+    transformTextKey: savedTextKey(getSettings().transform.binding, 'transform'),
+    fixTextKey: savedTextKey(getSettings().learn.fixBinding, 'fix')
   }
 }
 

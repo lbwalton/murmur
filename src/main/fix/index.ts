@@ -19,8 +19,15 @@
 // waits on the clipboard and the pair is saved all the same. murmur
 // cannot see whether an app took a paste: where one does not, the pair
 // is still saved and the word is the person's to fix by hand.
+//
+// US-189: the panel is built ahead while a chord is set, so the first
+// press opens it as fast as later ones, and the paste goes only over
+// the word the panel opened with. Before it, murmur reads the
+// selection again with the same copy; typing while the panel came up,
+// or anything else that moved the selection, leaves the spelling on
+// the clipboard instead of beside the word.
 import { join } from 'node:path'
-import { BrowserWindow, screen } from 'electron'
+import { BrowserWindow, clipboard, screen } from 'electron'
 import { FIX_HINTS, type Fix, type Taught, fixHint, heardInTranscript, selectionToFix, typedFix } from '../../shared/learn'
 import type { Settings } from '../../shared/settings'
 import { playCue } from '../audio'
@@ -36,7 +43,7 @@ import { ipc } from '../ipc'
 import { MAX_NAME_CHARS, boundedText } from '../ipc-rules'
 import { teachPair } from '../learn'
 import { getOverlayPhase, showOverlayHint } from '../overlay'
-import { getSettings, updateSettings } from '../settings'
+import { getSettings, onSettingsChanged, updateSettings } from '../settings'
 import { registerSmokeCheck } from '../smoke'
 import { devRendererUrl, watchWindow, writeAppLog } from '../window-watch'
 
@@ -50,6 +57,9 @@ const FOCUS_RETURN_MS = process.platform === 'darwin' ? 120 : 250
 export type FixOutcome =
   | 'fixed'
   | 'copied'
+  /** The word was no longer selected when the spelling was ready: the
+   *  spelling waits on the clipboard and the pair is saved (US-189). */
+  | 'unselected'
   | 'cancelled'
   | 'unchanged'
   | 'unreadable'
@@ -61,10 +71,15 @@ export type FixOutcome =
   | 'error'
 
 let fixWindow: BrowserWindow | null = null
-/** Whether the panel's page loaded: a page that did not cannot ask. */
-let loaded: Promise<boolean> | null = null
+/** Whether each panel's page loaded: a page that did not cannot ask.
+ *  Kept per window (US-189), so a spare panel (the smoke check's own)
+ *  that fails or closes can never make the press wait on a page that
+ *  is gone and throw the good panel away. */
+const pageLoaded = new WeakMap<BrowserWindow, Promise<boolean>>()
 let sequence = 0
-let asking: { id: number; answer: (written: string | null) => void } | null = null
+/** The question on screen, and the panel that asked it: only that
+ *  panel closing or dying answers it. */
+let asking: { id: number; win: BrowserWindow; answer: (written: string | null) => void } | null = null
 let shownAt = 0
 const BLUR_GRACE_MS = 300
 /** True from the chord press until its run ends: a second press
@@ -73,6 +88,15 @@ let running = false
 /** How often an open panel checks that it still has the keyboard and
  *  that no take has started. */
 const PANEL_CHECK_MS = 150
+/** How long after launch the panel is built ahead (US-189): after the
+ *  windows murmur opens at startup, before anyone reaches for it. */
+export const BUILD_AHEAD_MS = 3_000
+let buildTimer: ReturnType<typeof setTimeout> | null = null
+/** Set on the quit path: nothing builds a panel after it. */
+let disposed = false
+/** The chord was cleared while a run was going: the panel goes when
+ *  the run ends, so the question on screen stays the person's. */
+let clearAfterRun = false
 
 function createFixWindow(): BrowserWindow {
   const win = new BrowserWindow({
@@ -101,30 +125,66 @@ function createFixWindow(): BrowserWindow {
   // A page that died cannot ask: the panel goes, and the next press
   // of the chord opens a new one.
   win.webContents.on('render-process-gone', () => {
-    asking?.answer(null)
+    if (asking?.win === win) asking.answer(null)
     if (!win.isDestroyed()) win.destroy()
   })
   // A page that fails, dies, or is closed before it loads has not
   // loaded: the wait for it must end, or the chord would hang on it.
-  loaded = new Promise((resolve) => {
-    win.webContents.once('did-finish-load', () => resolve(true))
-    win.webContents.once('did-fail-load', () => resolve(false))
-    win.webContents.once('render-process-gone', () => resolve(false))
-    win.once('closed', () => resolve(false))
-  })
+  pageLoaded.set(
+    win,
+    new Promise((resolve) => {
+      win.webContents.once('did-finish-load', () => resolve(true))
+      win.webContents.once('did-fail-load', () => resolve(false))
+      win.webContents.once('render-process-gone', () => resolve(false))
+      win.once('closed', () => resolve(false))
+    })
+  )
   const devServer = devRendererUrl()
-  if (devServer) void win.loadURL(`${devServer}/fix/index.html`)
-  else void win.loadFile(join(__dirname, '../renderer/fix/index.html'))
+  // A panel destroyed before its page finishes (the chord cleared at
+  // once, a quit) rejects the load; the loaded promise already says so.
+  const loading = devServer ? win.loadURL(`${devServer}/fix/index.html`) : win.loadFile(join(__dirname, '../renderer/fix/index.html'))
+  void loading.catch(() => undefined)
   // Clicking away is a no. A blur in the instant the panel comes up is
   // the window system settling, not the person.
   win.on('blur', () => {
-    if (Date.now() - shownAt > BLUR_GRACE_MS) asking?.answer(null)
+    if (asking?.win === win && Date.now() - shownAt > BLUR_GRACE_MS) asking.answer(null)
   })
   win.on('closed', () => {
-    asking?.answer(null)
+    if (asking?.win === win) asking.answer(null)
     if (fixWindow === win) fixWindow = null
   })
   return win
+}
+
+/** A panel of its own, never the one the chord uses: the smoke check
+ *  loads its page in one. */
+export function spareFixWindow(): { win: BrowserWindow; loaded: Promise<boolean> } {
+  const win = createFixWindow()
+  return { win, loaded: pageLoaded.get(win) ?? Promise.resolve(false) }
+}
+
+/**
+ * Keep the panel ready while a chord is set (US-189): built, hidden,
+ * with its page loaded, so the first press opens it at once. A panel
+ * that is already there is left be, so the many settings writes that
+ * do not touch the chord change nothing. Clearing the chord destroys
+ * it. A panel whose page did not load is thrown away, and the next
+ * press builds a new one.
+ */
+function syncPanel(binding: string): void {
+  if (disposed) return
+  clearAfterRun = false
+  if (binding === '') {
+    if (running || asking !== null) clearAfterRun = true
+    else if (fixWindow && !fixWindow.isDestroyed()) fixWindow.destroy()
+    return
+  }
+  if (fixWindow && !fixWindow.isDestroyed()) return
+  const win = createFixWindow()
+  fixWindow = win
+  void pageLoaded.get(win)?.then((ok) => {
+    if (!ok && !win.isDestroyed()) win.destroy()
+  })
 }
 
 function place(win: BrowserWindow): void {
@@ -144,7 +204,7 @@ type Answer = { written: string } | 'closed' | 'nofocus'
 async function askInPanel(heard: string): Promise<Answer> {
   if (!fixWindow || fixWindow.isDestroyed()) fixWindow = createFixWindow()
   const win = fixWindow
-  if (!(await loaded) || win.isDestroyed()) {
+  if (!(await (pageLoaded.get(win) ?? false)) || win.isDestroyed()) {
     // A panel whose page did not load is thrown away, so the next press
     // tries with a new one.
     if (!win.isDestroyed()) win.destroy()
@@ -168,6 +228,7 @@ async function askInPanel(heard: string): Promise<Answer> {
     }, PANEL_CHECK_MS)
     asking = {
       id,
+      win,
       answer: (written) => {
         if (asking?.id !== id) return
         asking = null
@@ -211,6 +272,9 @@ async function forDictionary(fix: Fix): Promise<Fix> {
 export interface FixDeps {
   /** Test seams: the copy keystroke, the panel, and who hears the new list. */
   sendCopy?: () => Promise<boolean>
+  /** The copy that checks the word is still selected before the paste
+   *  (US-189); sendCopy when not given. */
+  sendCopyAgain?: () => Promise<boolean>
   copyWaitMs?: number
   ask?: (heard: string) => Promise<string | null>
   /** The paste, for tests of what the pill says when it fails. */
@@ -236,6 +300,7 @@ export async function fixWord(deps: FixDeps = {}): Promise<FixOutcome> {
     return await runFix(deps)
   } finally {
     running = false
+    if (clearAfterRun) syncPanel('')
   }
 }
 
@@ -294,13 +359,32 @@ async function runFix(deps: FixDeps): Promise<FixOutcome> {
     return 'cancelled'
   }
   // The app in front takes the keyboard back, then the paste replaces
-  // the word, which is still selected there.
+  // the word, once a second copy shows it is still selected there
+  // (US-189). With copy only on nothing is pasted, so nothing is read.
   await new Promise((resolve) => setTimeout(resolve, deps.ask ? 0 : FOCUS_RETURN_MS))
-  let outcome: InsertOutcome
-  try {
-    outcome = await (deps.insert ?? insertText)(fix.written)
-  } catch {
-    outcome = 'error'
+  const still = getSettings().insertion.mode === 'copy' ? 'same' : await selectedNow(heard, deps)
+  // The second copy can wait up to its full window: a take that began
+  // meanwhile owns the next paste too.
+  const later = getOverlayPhase()
+  if (later === 'recording' || later === 'processing') {
+    writeAppLog(`[fix] gave way to a take phase=${later}`)
+    return 'cancelled'
+  }
+  let outcome: InsertOutcome | 'unselected'
+  if (still !== 'same') {
+    writeAppLog(`[fix] not pasted, selection ${still}`)
+    try {
+      await clipboard.writeText(fix.written)
+      outcome = 'unselected'
+    } catch {
+      outcome = 'error'
+    }
+  } else {
+    try {
+      outcome = await (deps.insert ?? insertText)(fix.written)
+    } catch {
+      outcome = 'error'
+    }
   }
   let taught: Taught | 'failed'
   try {
@@ -311,14 +395,32 @@ async function runFix(deps: FixDeps): Promise<FixOutcome> {
   }
   writeAppLog(`[fix] outcome=${outcome} dictionary=${taught}`)
   // The pill says what happened to the word, then to the pair.
-  const good = outcome !== 'error' && taught !== 'failed'
+  const good = outcome !== 'error' && outcome !== 'unselected' && taught !== 'failed'
   say(fixHint(outcome, taught), good)
   if (outcome === 'error' || taught === 'failed') return 'error'
+  if (outcome === 'unselected') return 'unselected'
   return outcome === 'inserted' ? 'fixed' : 'copied'
+}
+
+/** Whether the word the panel opened with is still what is selected,
+ *  by the same copy and the same trim as the first read. */
+async function selectedNow(heard: string, deps: FixDeps): Promise<'same' | 'changed' | 'empty' | 'unreadable'> {
+  const sendCopy = deps.sendCopyAgain ?? deps.sendCopy
+  const again = await readSelection({
+    ...(sendCopy ? { sendCopy } : {}),
+    ...(deps.copyWaitMs !== undefined ? { waitMs: deps.copyWaitMs } : {})
+  })
+  if (!again.ok) return again.reason === 'keystroke' ? 'unreadable' : 'empty'
+  return selectionToFix(again.text) === heard ? 'same' : 'changed'
 }
 
 /** The quit path: a window left alive would hold the quit open. */
 export function destroyFixWindow(): void {
+  // Nothing builds a panel after this: not the launch timer, not a
+  // settings write that lands while murmur quits.
+  disposed = true
+  if (buildTimer) clearTimeout(buildTimer)
+  buildTimer = null
   // The window goes first: its closing answers an open question as
   // closed, never as a panel that could not get the keyboard.
   if (fixWindow && !fixWindow.isDestroyed()) fixWindow.destroy()
@@ -327,6 +429,22 @@ export function destroyFixWindow(): void {
 }
 
 export function initFixWord(): void {
+  disposed = false
+  // The panel is built ahead while a chord is set (US-189): a few
+  // seconds after launch, then whenever the chord is set or cleared.
+  if (buildTimer) clearTimeout(buildTimer)
+  buildTimer = setTimeout(() => {
+    buildTimer = null
+    syncPanel(getSettings().learn.fixBinding)
+  }, BUILD_AHEAD_MS)
+  buildTimer.unref?.()
+  let chord = getSettings().learn.fixBinding
+  onSettingsChanged((settings) => {
+    if (settings.learn.fixBinding === chord) return
+    chord = settings.learn.fixBinding
+    syncPanel(chord)
+  })
+
   // Only the question on screen can be answered, and only by its own id.
   ipc.on('fix:save', (_event, id: unknown, written: unknown) => {
     const text = boundedText(written, MAX_NAME_CHARS)
@@ -344,9 +462,14 @@ export function initFixWord(): void {
     // that changes nothing and a closed panel save nothing, a selection
     // that cannot be read or runs to 2 lines never opens the panel, the
     // panel's page loads, and the log holds outcomes and no words.
+    // US-189: the second read before the paste goes through its own
+    // seam: a matching read keeps the outcome, a changed one leaves the
+    // spelling on the clipboard and still saves the pair; the panel is
+    // built when the chord is set and gone when it is cleared.
     const { clipboard } = await import('electron')
     const { buildDiagnosticsReport } = await import('../diagnostics')
     const before = getSettings().dictionary
+    const insertionBefore = getSettings().insertion.mode
     // Everything on the clipboard, pictures included, goes back after.
     const clipboardBefore = await captureClipboard()
     const select = (text: string) => async (): Promise<boolean> => {
@@ -354,11 +477,12 @@ export function initFixWord(): void {
       return true
     }
     try {
-      updateSettings({ dictionary: [] })
+      updateSettings({ dictionary: [], insertion: { mode: 'paste' } })
       let told: Settings | null = null
       let asked = ''
       const fixed = await fixWord({
         sendCopy: select(' smokefixheard '),
+        sendCopyAgain: select('smokefixheard\n'),
         ask: async (heard) => {
           asked = heard
           return 'SmokeFixWritten'
@@ -378,13 +502,32 @@ export function initFixWord(): void {
       }
       const dead = await fixWord({ sendCopy: async () => true, copyWaitMs: 150, ask })
       const lines = await fixWord({ sendCopy: select('2 lines\nof text'), ask })
-      // The panel's own page, loaded hidden.
-      const win = createFixWindow()
-      const pageLoaded =
-        (await loaded) === true &&
-        win.webContents.getURL().endsWith('/fix/index.html') &&
-        (await win.webContents.executeJavaScript("document.getElementById('fix-written') !== null && typeof window.murmurFix?.save === 'function'")) === true
-      win.destroy()
+      // The word moved while the panel was up: nothing pasted, the
+      // spelling on the clipboard, the pair saved.
+      const moved = await fixWord({
+        sendCopy: select('smokefixmoved'),
+        sendCopyAgain: select('smokefixmovedSmokeFixMovedTo'),
+        ask: async () => 'SmokeFixMovedTo'
+      })
+      const movedClipboard = await clipboard.readText()
+      const movedSaved = getSettings().dictionary.some((entry) => entry.from === 'smokefixmoved' && entry.to === 'SmokeFixMovedTo')
+      // The panel's own page, loaded hidden in a spare window.
+      const spare = spareFixWindow()
+      const pageReady =
+        (await spare.loaded) === true &&
+        spare.win.webContents.getURL().endsWith('/fix/index.html') &&
+        (await spare.win.webContents.executeJavaScript("document.getElementById('fix-written') !== null && typeof window.murmurFix?.save === 'function'")) === true
+      spare.win.destroy()
+      // Built ahead while a chord is set, gone when it is cleared.
+      const chordBefore = getSettings().learn.fixBinding
+      updateSettings({ learn: { fixBinding: '' } })
+      const noneWhenClear = fixWindow === null
+      updateSettings({ learn: { fixBinding: 'Ctrl+Shift+F14' } })
+      const built = fixWindow as BrowserWindow | null
+      const builtLoaded = built !== null && (await (pageLoaded.get(built) ?? false)) && !built.isDestroyed() && !built.isVisible()
+      updateSettings({ learn: { fixBinding: '' } })
+      const goneWhenCleared = built !== null && built.isDestroyed() && fixWindow === null
+      updateSettings({ learn: { fixBinding: chordBefore } })
       const log = buildDiagnosticsReport()
       return (
         fixed === 'copied' &&
@@ -399,13 +542,21 @@ export function initFixWord(): void {
         dead === 'empty' &&
         lines === 'long' &&
         !opened &&
-        getSettings().dictionary.length === 1 &&
-        pageLoaded &&
+        moved === 'unselected' &&
+        movedClipboard === 'SmokeFixMovedTo' &&
+        movedSaved &&
+        getSettings().dictionary.length === 2 &&
+        pageReady &&
+        noneWhenClear &&
+        builtLoaded &&
+        goneWhenCleared &&
         log.includes('[fix] outcome=copied dictionary=added') &&
+        log.includes('[fix] not pasted, selection changed') &&
+        log.includes('[fix] outcome=unselected dictionary=added') &&
         !/smokefix/i.test(log)
       )
     } finally {
-      updateSettings({ dictionary: before })
+      updateSettings({ dictionary: before, insertion: { mode: insertionBefore } })
       if (clipboardBefore.items.length > 0 || clipboardBefore.text) await restoreClipboard(clipboardBefore)
       else clipboard.clear()
     }

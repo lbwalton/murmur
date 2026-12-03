@@ -23,6 +23,9 @@ export interface Shortcut {
   binding: string
   /** Saved but not listening: it clashes with another, or no longer parses. */
   disarmed: boolean
+  /** A saved Fix a word or Transform chord that text boxes also answer
+   *  (US-189): what to say on its row, or null. */
+  warn: string | null
   /** The row in its own section, and that section's name. */
   home: { anchor: string; name: string }
 }
@@ -38,6 +41,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: settings.hotkey.mode === 'hold' ? 'Hold it and speak.' : 'Tap it to start, tap again to stop.',
       binding: settings.hotkey.binding,
       disarmed: off(settings.hotkey.binding, hotkeys?.bindingValid),
+      warn: null,
       home: { anchor: 'row-hotkey', name: 'Dictation' }
     },
     {
@@ -47,6 +51,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Pastes your newest dictation again, wherever your cursor is.',
       binding: settings.hotkey.pasteLastBinding,
       disarmed: off(settings.hotkey.pasteLastBinding, hotkeys?.pasteBindingValid),
+      warn: null,
       home: { anchor: 'row-paste-last-dictation', name: 'Dictation' }
     },
     {
@@ -56,6 +61,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Hold it and speak: the words go to your notes folder instead of your cursor.',
       binding: settings.notes.binding,
       disarmed: off(settings.notes.binding, hotkeys?.noteBindingValid),
+      warn: null,
       home: { anchor: 'row-note-chord', name: 'Notes' }
     },
     {
@@ -65,6 +71,7 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Select text in any app, hold it, and say what to do.',
       binding: settings.transform.binding,
       disarmed: off(settings.transform.binding, hotkeys?.transformBindingValid),
+      warn: textKeyWarning(settings.transform.binding, hotkeys?.transformTextKey ?? null, otherChords(settings, 'transform')),
       home: { anchor: 'row-transform-chord', name: 'Transform' }
     },
     {
@@ -74,9 +81,40 @@ export function shortcutsOf(settings: Settings, hotkeys: HotkeysStatus | null): 
       desc: 'Select a word murmur got wrong, press it, and type how it should be written.',
       binding: settings.learn.fixBinding,
       disarmed: off(settings.learn.fixBinding, hotkeys?.fixBindingValid),
+      warn: textKeyWarning(settings.learn.fixBinding, hotkeys?.fixTextKey ?? null, otherChords(settings, 'fix')),
       home: { anchor: 'row-fix-word-chord', name: 'Dictionary' }
     }
   ]
+}
+
+type ChordWarning = NonNullable<HotkeysStatus['fixTextKey']>
+
+/**
+ * The warning on a Fix a word or Transform chord the app in front also
+ * answers (US-189), or null. murmur only listens to keys, so the app
+ * gets the chord as well; main says what the key does there and which
+ * chord it suggests instead. A suggestion another shortcut already has
+ * would be turned down, so it is left out.
+ */
+export function textKeyWarning(binding: string, warning: ChordWarning | null, taken: readonly string[] = []): string | null {
+  if (binding === '' || warning === null) return null
+  const busy = new Set(taken.map((b) => b.toLowerCase()))
+  const free = warning.safer.filter((b) => !busy.has(b.toLowerCase()))
+  const safer = free.length > 0 ? `${free.join(' or ')} is safer` : 'A modifier plus an F-key is safer'
+  const effect = warning.types
+    ? 'it can type over the text you selected'
+    : 'that happens too and can drop your selection before murmur reads it'
+  return `${binding} ${warning.does}. murmur cannot hold the key back, so ${effect}. ${safer}; you can keep it if it works for you.`
+}
+
+/** The combos the other shortcuts hold, for the chord of this kind. */
+export function otherChords(settings: Settings, kind: 'transform' | 'fix'): string[] {
+  return [
+    settings.hotkey.binding,
+    settings.hotkey.pasteLastBinding,
+    settings.notes.binding,
+    kind === 'fix' ? settings.transform.binding : settings.learn.fixBinding
+  ].filter((b) => b !== '')
 }
 
 /** What to say when a capture is turned down. */
@@ -145,6 +183,11 @@ export function ShortcutsSection(props: {
                       ? 'Not listening: it clashes with another shortcut here, or no longer parses. Capture a new one.'
                       : s.desc)}
                 </div>
+                {s.warn && (
+                  <div className="row-warn" id={`row-shortcut-${s.slug}-warn`}>
+                    {s.warn}
+                  </div>
+                )}
                 <div className="row-also">
                   also under{' '}
                   <button
@@ -161,6 +204,7 @@ export function ShortcutsSection(props: {
                   <button
                     className={`field capture ${capturing === s.kind ? 'capture-live' : ''}`}
                     aria-label={`${s.label} shortcut, ${s.binding === '' ? 'not set' : s.binding}. Click to change.`}
+                    aria-describedby={s.warn ? `row-shortcut-${s.slug}-warn` : undefined}
                     onClick={() => void capture(s.kind)}
                   >
                     {capturing === s.kind ? 'press keys…' : s.binding === '' ? 'not set' : s.binding}

@@ -132,6 +132,9 @@ export function Row(props: {
   /** A small line under the description: where else this setting shows
    *  (the way back to Shortcuts, US-165). Search does not read it. */
   also?: React.ReactNode
+  /** A caution about the value that is set, which stays the person's
+   *  to keep (a shortcut that text boxes also answer, US-189). */
+  warn?: string
   children: React.ReactNode
 }): React.JSX.Element {
   return (
@@ -148,6 +151,11 @@ export function Row(props: {
           {props.mark}
         </div>
         {props.desc && <div className="row-desc">{props.desc}</div>}
+        {props.warn && (
+          <div className="row-warn" id={`${props.anchor ?? rowId(props.label)}-warn`}>
+            {props.warn}
+          </div>
+        )}
         {props.also && <div className="row-also">{props.also}</div>}
         {props.waits && (
           <div className="row-waits-note" id={`${props.anchor ?? rowId(props.label)}-waits`}>
