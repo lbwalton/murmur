@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (134/200 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (137/200 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -109,6 +109,7 @@
 - [x] **US-147** Home with a rail: find any take fast
 - [x] **US-148** History settings move into Settings
 - [x] **US-149** Choices you can tell apart
+- [x] **US-150** Glass over your desktop
 - [x] **US-151** Look: themes, glass levels and motion
 - [x] **US-152** Clearer cleanup on another provider
 - [x] **US-153** Build tool security alert, November: minimatch
@@ -131,6 +132,8 @@
 - [x] **US-177** Your level reads like your other numbers
 - [x] **US-178** Update now from the menu
 - [x] **US-186** Rice paper wears through the day
+- [x] **US-190** Glass on Windows: the desktop shows through on Windows 11
+- [x] **US-191** Behind the cards: Solid, a choice for everyone
 - [x] **US-194** The download links go through the /dl counter, which keeps the site's privacy promises
 - [x] **US-195** A ?ref= tag travels with the visitor from page to page and onto the download buttons
 - [x] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
@@ -154,8 +157,6 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-145** Hide words
 - [ ] **US-167** Every website purchase in the founders window makes a founding member, and the privacy page names purchase emails
 - [ ] **US-168** The website never names the founder
-- [ ] **US-190** Glass on Windows: the desktop shows through on Windows 11
-- [ ] **US-191** Behind the cards: Solid, a choice for everyone
 
 ## To do
 
@@ -194,7 +195,6 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-143** A policy file IT can deploy
 - [ ] **US-144** Rescan and sign off
 - [ ] **US-146** Cleanup with your ChatGPT plan
-- [ ] **US-150** Glass over your desktop
 - [ ] **US-159** Pro: color the fog
 - [ ] **US-169** The website counts download clicks, never who
 - [ ] **US-170** The business model is written down, and the license is stated right
