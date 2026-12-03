@@ -175,7 +175,7 @@ describe('reading colors', () => {
  *  Values written as a var() or as a color cut from another token
  *  (rgb(from var(--ink) r g b / 0.5), the panes) are resolved the way
  *  the browser does. */
-function tokens(theme?: string, level: GlassLevel = 'clear', wear = 0, os?: 'win'): Record<string, Rgba> {
+function tokens(theme?: string, level: GlassLevel = 'clear', wear = 0): Record<string, Rgba> {
   const css = src('renderer/tokens.css')
   const block = (start: string): string => {
     const from = css.indexOf(start)
@@ -187,11 +187,6 @@ function tokens(theme?: string, level: GlassLevel = 'clear', wear = 0, os?: 'win
   if (theme && theme !== 'ember') parts.push(block(`:root[data-theme='${theme}']`))
   if (level !== 'clear') parts.push(block(`:root[data-glass='${level}']`))
   if (theme && wear > 0) parts.push(block(`:root[data-theme='${theme}']:where([data-wear='${wear}'])`))
-  // Windows' own sheet (US-190) outranks the level and wear blocks.
-  if (os === 'win') {
-    parts.push(block(":root[data-os='win'][data-os]"))
-    if (level === 'soft') parts.push(block(":root[data-os='win'][data-glass='soft'][data-glass]"))
-  }
   const raw: Record<string, string> = {}
   for (const part of parts) {
     for (const [, name, value] of part.matchAll(/--([a-z0-9-]+):\s*([^;]+);/g)) raw[name] = value.trim()
@@ -227,20 +222,32 @@ function wearSteps(theme: string): number[] {
 
 const FLOOR = 4.5
 const black = parseColor('#000000')
-const white = parseColor('#ffffff')
 /** What the Mac's dark floating-panel material (hud) shows of a white
  *  page behind the window: measured from a screenshot of the real
  *  window over a white browser page on macOS 26.6.2, 2026-11-12 (the
  *  window read 100, 101, 103 under the 50% sheet). The brightest ground
  *  the glass can have. */
 const MATERIAL_OVER_WHITE = parseColor('#b9bcbd')
+/** What Windows 11's acrylic shows of a white page behind the window,
+ *  with the window in front (US-201), with a margin above it. A
+ *  screenshot cannot catch this (taking one puts another window in
+ *  front), so it was measured from LB's screen recording on Windows 11
+ *  Pro 24H2, 2026-12-03, in Moonlit at Clear with Behind the cards on
+ *  Desktop: the bare window read 58, 63, 70 over a white page and 25,
+ *  31, 38 over a black desktop. Under the 66% sheet it wore then
+ *  (#0b111f) that is about 149, 152, 146 of the white page coming
+ *  through; this holds it at 160. Darker than the Mac's material, so
+ *  Windows wears the Mac's sheet. */
+const ACRYLIC_OVER_WHITE = parseColor('#a0a0a0')
 /** What Windows 11 shows under the sheet when the window is not in front:
  *  a flat fill in place of the acrylic (US-190). Measured from 2
  *  screenshots on Windows 11 Pro 24H2, 2026-11-30, in Moonlit at Clear
  *  with Behind the cards on Desktop: the bare window read 48, 51, 58,
  *  flat, in both, with the desktop around it black. Under Moonlit's 50%
- *  sheet (#0b111f) that is 85, 85, 85. A screenshot cannot catch the
- *  window in front, so Windows' sheet is held over pure white as well. */
+ *  sheet (#0b111f) that is 85, 85, 85. The recording of 2026-12-03 agrees:
+ *  with the Start menu in front, the bare window read 37, 42, 49 over
+ *  white and black alike, where this fill under the 66% sheet gives 36,
+ *  40, 49. */
 const WINDOWS_FLAT_FILL = parseColor('#555555')
 
 /** Every surface of the look over a ground, and the text that sits on
@@ -335,16 +342,6 @@ describe('text stays readable on the look, computed from the tokens (US-150)', (
       expect(th['glass-card'].a).toBe(0.62)
     })
 
-    it.skipIf(solid)('on Windows wears a thicker sheet at every level, Soft thicker than Clear, Clearest no thinner (US-190)', () => {
-      const sheet = (level: GlassLevel): number => tokens(id, level, 0, 'win')['glass-window'].a
-      expect(sheet('clear')).toBe(0.66)
-      expect(sheet('soft')).toBe(0.74)
-      expect(sheet('clearest')).toBe(sheet('clear'))
-      for (const level of GLASS_LEVELS) expect(sheet(level)).toBeGreaterThan(tokens(id, level)['glass-window'].a)
-      // The cards are the Mac's: only the sheet changes.
-      for (const level of GLASS_LEVELS) expect(tokens(id, level, 0, 'win')['glass-card'].a).toBe(tokens(id, level)['glass-card'].a)
-    })
-
     it.skipIf(solid)('thickens at Soft and lets a card show more at Clearest, never thinning the sheet', () => {
       expect(tokens(id, 'soft')['glass-window'].a).toBe(0.58)
       expect(tokens(id, 'soft')['glass-card'].a).toBe(0.74)
@@ -364,14 +361,13 @@ describe('text stays readable on the look, computed from the tokens (US-150)', (
           expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
         })
 
-        // Windows wears its own sheet (US-190): held over pure white, the
-        // brightest the acrylic could show, and over its flat fill.
-        const win = tokens(id, level, wear, 'win')
-        it.each(pairs(win, stack(white, win['glass-window'])))('glass on Windows over a white page: %s keeps 4.5 to 1', (_pair, text, ground) => {
+        // Windows wears the Mac's sheet (US-201): held over what its
+        // acrylic shows of a white page, and over its flat fill.
+        it.each(pairs(th, stack(ACRYLIC_OVER_WHITE, th['glass-window'])))('glass on Windows over a white page: %s keeps 4.5 to 1', (_pair, text, ground) => {
           expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
         })
 
-        it.each(pairs(win, stack(WINDOWS_FLAT_FILL, win['glass-window'])))('glass on Windows, not in front: %s keeps 4.5 to 1', (_pair, text, ground) => {
+        it.each(pairs(th, stack(WINDOWS_FLAT_FILL, th['glass-window'])))('glass on Windows, not in front: %s keeps 4.5 to 1', (_pair, text, ground) => {
           expect(contrast(text, ground)).toBeGreaterThanOrEqual(FLOOR)
         })
 
@@ -470,6 +466,11 @@ describe('where the look is applied', () => {
     const selectors = [...look.matchAll(/^([^\s@/}][^{]*)\{/gm)].map((m) => m[1].trim())
     expect(selectors.length).toBeGreaterThan(10)
     for (const selector of selectors) expect(selector.startsWith('html[data-look')).toBe(true)
+  })
+
+  it('wears 1 sheet on Windows and a Mac: no Windows block in the tokens and no Windows mark on the page (US-201)', () => {
+    for (const file of ['renderer/tokens.css', 'renderer/settings/styles.css']) expect(src(file)).not.toMatch(/data-os/)
+    expect(src('renderer/settings/main.tsx')).not.toMatch(/dataset\.os/)
   })
 
   it('makes helper text on the window cream and puts grey back on every surface', () => {

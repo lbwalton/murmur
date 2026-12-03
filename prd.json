@@ -3305,6 +3305,21 @@
       "passes": true,
       "needs_human": false,
       "notes": "Added 2026-12-02. Done 2026-12-02: RELEASING.md step 7 Website, After renumbered to 8. Review gate checked it against site/README.md (Hosting: Cloudflare Pages) and site/build.js; its should-fix, the missing git fetch --tags that the next release's deploy build would stop on, was applied. The version curl prints version 0.1.21 on the live site today, after the 2026-12-01 redeploy."
+    },
+    {
+      "id": "US-201",
+      "title": "Windows wears the Mac's glass sheet: measured from a recording on the work PC",
+      "description": "US-190 gave Windows a thicker sheet (66% at Clear and Clearest, 74% at Soft) because a screenshot cannot catch the acrylic with the window in front, so the sheet was held over pure white, the worst a white page could show. LB's 10 second recording on the work PC (2026-12-03, Windows 11 24H2, Moonlit at Clear, 0.1.22) caught the window in front: Windows' acrylic shows a white page as about 150 of 255, darker than the Mac's material (#b9bcbd). So Windows can wear the Mac's sheet, 50% at Clear and Clearest and 58% at Soft, and the window gets lighter and shows more of the desktop, as on a Mac.",
+      "acceptance": [
+        "tokens.css has no Windows sheet: its 2 data-os blocks are gone, so on Windows the window's sheet is 50% at Clear and Clearest and 58% at Soft, the same as on a Mac. The data-os mark in src/renderer/settings/main.tsx, there only for that sheet, is gone too",
+        "look.test.ts holds every text at 4.5 to 1 on Windows over what its acrylic shows of a white page, a constant measured from LB's recording with a margin above it (#a0a0a0, where the recording read about 149, 152, 146), and over the flat fill Windows shows when the window is not in front (#555555), under the Mac's sheet, in every glass theme at every level and every wear. The constant's comment says how it was measured. Pure white as Windows' ground is gone",
+        "The smoke check lookDefaults expects 1 sheet everywhere: the page carries no Windows mark and wears 50% at Clear, 58% at Soft and 50% at Clearest, on any machine. Smoke stays green on the Mac and on the windows-latest CI runner",
+        "Docs say what is true: docs/settings.md (the readable over a white page answer) drops the thicker sheet on Windows; DESIGN.md (The window, Glass levels) and CLAUDE.md (Glass over your desktop) say Windows wears the Mac's sheet and how that was measured; CHANGELOG.md gets a line in user language in the next release's section",
+        "Live check on the work PC, on the release that carries it (the work PC takes published releases only): murmur in front of a white page is lighter than before and every text reads easily, in Moonlit and night studio at least; with another window in front, still easy to read; nothing flashes when it gains or loses focus. passes stays false until that check"
+      ],
+      "passes": false,
+      "needs_human": true,
+      "notes": "Added 2026-12-03 at LB's word (\"write this up as a story and build it\"), after his recording that day, the optional item US-190 left in HANDOFF. How it was measured: frames at 0.5 to 18.5 seconds of a 1852 by 1394 recording, each sample a 7 by 7 pixel average of the bare window (the margin left of the sidebar card and the gap beside it). With murmur in front, over a white Google Docs page (read 253): 58, 63, 70 in every frame the window sat still, at 2 positions; over the black desktop: 25, 31, 38. Under Moonlit's sheet (#0b111f at 66%) that is about 149, 152, 146 of the white page coming through the acrylic, and about 52, 58, 52 of black. With the Start menu open (window not in front) the bare window read 37, 42, 49 flat over white and black alike; the #555555 flat fill under the same sheet predicts 36, 40, 49, so that model holds. A scratch copy of look.test.ts with the Mac's sheet over #a0a0a0 passed every Windows pair in every theme, level and wear (945 tests) before the story was written."
     }
   ]
 }

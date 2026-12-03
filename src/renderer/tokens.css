@@ -59,9 +59,10 @@
      the system's dark floating-panel material under a sheet of ink at
      50%, so the desktop shows as blurred light and color. Cards are
      glass at 62% with an edge light; a group's well is a darker pane of
-     the same glass. look.test.ts computes every text and surface pair
-     over the material as measured over a white page, and holds each to
-     4.5 to 1. Where the system cannot show the desktop, the window is
+     the same glass. On Windows 11's acrylic the window wears the same
+     sheet (US-201): it shows a white page darker than the Mac's material
+     does. look.test.ts computes every text and surface pair over each,
+     as measured over a white page, and holds each to 4.5 to 1. Where the system cannot show the desktop, the window is
      solid with a gold glow at 68% (0.42 and 0.23 at full strength),
      and cards keep their 85%. */
   /* The panes are cut from the theme's own ink and panel, so every theme
@@ -526,21 +527,4 @@
   --text-dim-surface: var(--text-dim-surface-clearest);
   --red-glass: var(--red-glass-clearest);
   --ok: var(--ok-clearest);
-}
-
-/* Windows (US-190): Windows 11's acrylic lets a white page behind the
-   window through (LB saw it on his PC, 2026-11-30), and a screenshot
-   cannot catch the window in front: taking one turns it solid. So on
-   Windows the window's sheet is held against pure white, the brightest
-   anything behind could be, and every text keeps 4.5 to 1 over it at
-   every level. 66%, where 64% is the least that holds every theme (the
-   Mac's is 50%); Soft stays 8 points thicker, and Clearest still cannot
-   thin the sheet. The page marks Windows before its first paint
-   (main.tsx). A painting behind the cards keeps its own sheet. */
-:root[data-os='win'][data-os] {
-  --glass-window-a: 0.66;
-}
-
-:root[data-os='win'][data-glass='soft'][data-glass] {
-  --glass-window-a: 0.74;
 }
