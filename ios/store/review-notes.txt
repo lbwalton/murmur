@@ -2,6 +2,8 @@ murmur is a dictation keyboard. Speech to text runs on a key each person brings 
 
 REVIEW_KEY_HERE
 
+What changed since the November 30, 2026 review (build 641): for 5.1.1(iv), the microphone step is titled Your microphone, and its only button, Continue, goes straight to iOS's own request, with no Skip or Finish later before iOS asks. For 4.4.1, the murmur keyboard types letters, numbers, and symbols with Full Access on or off; only dictation needs Full Access.
+
 To try it (about 3 minutes):
 1. Open murmur and tap Continue on the microphone step; iOS then asks for the microphone. At Add your key, keep Groq, paste the key, and tap Done. Later, the gear at the top right, then Provider and key, then Test connection says Works.
 2. Tap the microphone at the top right, tap Start a take, say a sentence, and tap stop. Your words appear, cleaned up.
