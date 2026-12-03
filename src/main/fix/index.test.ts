@@ -19,7 +19,11 @@ const mocks = vi.hoisted(() => ({
   windows: [] as unknown[],
   loads: true,
   takesKeyboard: true,
-  last: null as { rawText: string; finalText: string } | null
+  last: null as { rawText: string; finalText: string } | null,
+  copy: vi.fn(),
+  mode: 'paste' as string,
+  fixBinding: '',
+  settingsListeners: [] as Array<(settings: unknown) => void>
 }))
 
 class FakeWindow extends EventEmitter {
@@ -68,6 +72,7 @@ class FakeWindow extends EventEmitter {
 
 vi.mock('electron', () => ({
   BrowserWindow: FakeWindow,
+  clipboard: { writeText: mocks.copy },
   screen: {
     getCursorScreenPoint: () => ({ x: 400, y: 300 }),
     getDisplayNearestPoint: () => ({ workArea: { x: 0, y: 0, width: 1440, height: 900 } })
@@ -86,10 +91,14 @@ vi.mock('../hotkeys', () => ({ waitForModifiersReleased: async () => mocks.modif
 vi.mock('../smoke', () => ({ registerSmokeCheck: vi.fn() }))
 vi.mock('../window-watch', () => ({ devRendererUrl: () => undefined, watchWindow: vi.fn(), writeAppLog: mocks.appLog }))
 vi.mock('../ipc', () => ({ ipc: { on: (channel: string, fn: (...args: unknown[]) => void) => mocks.on.set(channel, fn) } }))
-vi.mock('../settings', () => ({ getSettings: () => ({ dictionary: [] }), updateSettings: vi.fn() }))
+vi.mock('../settings', () => ({
+  getSettings: () => ({ dictionary: [], insertion: { mode: mocks.mode }, learn: { fixBinding: mocks.fixBinding } }),
+  updateSettings: vi.fn(),
+  onSettingsChanged: (listener: (settings: unknown) => void) => void mocks.settingsListeners.push(listener)
+}))
 vi.mock('../history', () => ({ eventToPaste: () => mocks.last }))
 
-const { fixWord, initFixWord, destroyFixWindow } = await import('./index')
+const { BUILD_AHEAD_MS, fixWord, initFixWord, destroyFixWindow, spareFixWindow } = await import('./index')
 
 const panel = (): FakeWindow => mocks.windows[mocks.windows.length - 1] as FakeWindow
 const asked = (): { id: number; heard: string } => panel().sent[panel().sent.length - 1][1] as { id: number; heard: string }
@@ -106,6 +115,10 @@ beforeEach(() => {
   mocks.loads = true
   mocks.takesKeyboard = true
   mocks.last = null
+  mocks.mode = 'paste'
+  mocks.fixBinding = ''
+  mocks.settingsListeners.length = 0
+  mocks.copy.mockResolvedValue(undefined)
   selected('shiv on')
   mocks.insertText.mockResolvedValue('inserted')
   mocks.teachPair.mockReturnValue('added')
@@ -353,5 +366,244 @@ describe('what the pill says once a spelling was typed', () => {
     expect(mocks.hint).toHaveBeenLastCalledWith('fixed, could not save')
     expect(logged()).toContain('[fix] could not save reason=Error')
     expect(logged()).not.toMatch(/shiv|Siobhan|disk full/i)
+  })
+})
+
+describe('the word is still selected before the paste (US-189)', () => {
+  const read = (text: string) => ({ ok: true, text })
+
+  it('reads the selection again once the panel is gone, and pastes when it is the same word after the same trim', async () => {
+    const shownAtRead: boolean[] = []
+    mocks.readSelection.mockImplementation(async () => {
+      shownAtRead.push(mocks.windows.length > 0 && panel().shown)
+      return read(shownAtRead.length === 1 ? ' shiv on ' : 'shiv on\n')
+    })
+    const run = fixWord()
+    await vi.waitFor(() => expect(panel()?.shown).toBe(true))
+    expect(mocks.readSelection).toHaveBeenCalledTimes(1)
+    mocks.on.get('fix:save')?.({}, asked().id, 'Siobhan')
+    expect(await run).toBe('fixed')
+    // The second copy goes to the app in front, after the panel closed.
+    expect(shownAtRead).toEqual([false, false])
+    expect(mocks.readSelection).toHaveBeenCalledTimes(2)
+    expect(mocks.insertText).toHaveBeenCalledWith('Siobhan')
+    expect(mocks.copy).not.toHaveBeenCalled()
+  })
+
+  it('pastes nothing when the selection changed, is empty, or cannot be read: the spelling waits on the clipboard and the pair is saved', async () => {
+    const seconds = [
+      { second: read('shiv onS'), why: 'changed' },
+      { second: read('Siobhan shiv on'), why: 'changed' },
+      { second: { ok: false, reason: 'unchanged' }, why: 'empty' },
+      { second: { ok: false, reason: 'empty' }, why: 'empty' },
+      { second: { ok: false, reason: 'keystroke' }, why: 'unreadable' }
+    ]
+    for (const { second, why } of seconds) {
+      vi.clearAllMocks()
+      mocks.teachPair.mockReturnValue('added')
+      mocks.readSelection.mockResolvedValueOnce(read('shiv on')).mockResolvedValueOnce(second)
+      expect(await fixWord({ ask: async () => 'Siobhan' }), why).toBe('unselected')
+      expect(mocks.insertText).not.toHaveBeenCalled()
+      expect(mocks.copy).toHaveBeenCalledWith('Siobhan')
+      expect(mocks.teachPair).toHaveBeenCalledWith({ heard: 'shiv on', written: 'Siobhan' }, undefined)
+      expect(mocks.hint).toHaveBeenLastCalledWith('not selected, saved, paste to fix')
+      expect(mocks.cue).toHaveBeenLastCalledWith('error')
+      expect(logged()).toContain(`[fix] not pasted, selection ${why}`)
+      expect(logged()).toContain('[fix] outcome=unselected dictionary=added')
+      expect(logged()).not.toMatch(/shiv|Siobhan/i)
+    }
+  })
+
+  it('says what became of the pair when the word was no longer selected', async () => {
+    for (const [taught, said] of [
+      ['same', 'not selected, paste to fix'],
+      ['full', 'not selected, dictionary is full']
+    ] as const) {
+      mocks.teachPair.mockReturnValue(taught)
+      mocks.readSelection.mockResolvedValueOnce(read('shiv on')).mockResolvedValueOnce(read('other'))
+      expect(await fixWord({ ask: async () => 'Siobhan' })).toBe('unselected')
+      expect(mocks.hint).toHaveBeenLastCalledWith(said)
+    }
+    mocks.copy.mockRejectedValueOnce(new Error('clipboard refused'))
+    mocks.teachPair.mockReturnValue('added')
+    mocks.readSelection.mockResolvedValueOnce(read('shiv on')).mockResolvedValueOnce(read('other'))
+    expect(await fixWord({ ask: async () => 'Siobhan' })).toBe('error')
+    expect(mocks.hint).toHaveBeenLastCalledWith('saved, could not paste')
+  })
+
+  it('reads again only after the app in front has had the keyboard back', async () => {
+    let hiddenAt = 0
+    let readAt = 0
+    const run = fixWord()
+    await vi.waitFor(() => expect(panel()?.shown).toBe(true))
+    mocks.readSelection.mockImplementation(async () => {
+      readAt = Date.now()
+      return read('shiv on')
+    })
+    // The answer hides the panel as it arrives.
+    hiddenAt = Date.now()
+    mocks.on.get('fix:save')?.({}, asked().id, 'Siobhan')
+    expect(await run).toBe('fixed')
+    expect(readAt - hiddenAt).toBeGreaterThanOrEqual(100)
+  })
+
+  it('gives way to a take that starts during the second read, and saves nothing', async () => {
+    mocks.readSelection.mockResolvedValueOnce(read('shiv on')).mockImplementationOnce(async () => {
+      mocks.phase = 'recording'
+      return read('shiv on')
+    })
+    expect(await fixWord({ ask: async () => 'Siobhan' })).toBe('cancelled')
+    expect(mocks.insertText).not.toHaveBeenCalled()
+    expect(mocks.copy).not.toHaveBeenCalled()
+    expect(mocks.teachPair).not.toHaveBeenCalled()
+    expect(logged()).toContain('[fix] gave way to a take phase=recording')
+  })
+
+  it('reads once with copy only on: there is no paste to check', async () => {
+    mocks.mode = 'copy'
+    mocks.insertText.mockResolvedValue('copied')
+    expect(await fixWord({ ask: async () => 'Siobhan' })).toBe('copied')
+    expect(mocks.readSelection).toHaveBeenCalledTimes(1)
+    expect(mocks.insertText).toHaveBeenCalledWith('Siobhan')
+  })
+
+  it('sends the second copy through its own seam when given one, and through the first one when not', async () => {
+    const first = async (): Promise<boolean> => true
+    const again = async (): Promise<boolean> => true
+    await fixWord({ sendCopy: first, sendCopyAgain: again, copyWaitMs: 50, ask: async () => 'Siobhan' })
+    expect(mocks.readSelection.mock.calls.map((call) => (call[0] as { sendCopy?: unknown }).sendCopy)).toEqual([first, again])
+    expect(mocks.readSelection.mock.calls.every((call) => (call[0] as { waitMs?: number }).waitMs === 50)).toBe(true)
+    mocks.readSelection.mockClear()
+    await fixWord({ sendCopy: first, ask: async () => 'Siobhan' })
+    expect(mocks.readSelection.mock.calls.map((call) => (call[0] as { sendCopy?: unknown }).sendCopy)).toEqual([first, first])
+  })
+})
+
+describe('the panel, built ahead (US-189)', () => {
+  const setBinding = (fixBinding: string, extra: Record<string, unknown> = {}): void => {
+    mocks.fixBinding = fixBinding
+    for (const listener of mocks.settingsListeners) listener({ dictionary: [], learn: { fixBinding }, ...extra })
+  }
+
+  it('is built hidden a few seconds after launch while a chord is set, and the first press opens that panel', async () => {
+    destroyFixWindow()
+    mocks.settingsListeners.length = 0
+    mocks.fixBinding = 'F12'
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      initFixWord()
+      vi.advanceTimersByTime(BUILD_AHEAD_MS - 1)
+      expect(mocks.windows).toHaveLength(0)
+      vi.advanceTimersByTime(1)
+      expect(mocks.windows).toHaveLength(1)
+      expect(panel().shown).toBe(false)
+    } finally {
+      vi.useRealTimers()
+    }
+    await settle(5)
+    const built = panel()
+    const run = fixWord()
+    await vi.waitFor(() => expect(panel()?.shown).toBe(true))
+    expect(mocks.windows).toHaveLength(1)
+    expect(panel()).toBe(built)
+    mocks.on.get('fix:save')?.({}, asked().id, 'Siobhan')
+    expect(await run).toBe('fixed')
+    // It stays built, hidden, for the next press.
+    expect(built.destroyed).toBe(false)
+  })
+
+  it('is built when the shortcut is set and destroyed when it is cleared; other settings writes leave it be', async () => {
+    setBinding('F12')
+    expect(mocks.windows).toHaveLength(1)
+    const built = panel()
+    setBinding('F12', { dictionary: [{ from: 'a', to: 'b' }] })
+    setBinding('Ctrl+Shift+F9')
+    expect(mocks.windows).toHaveLength(1)
+    setBinding('')
+    expect(built.destroyed).toBe(true)
+    setBinding('')
+    setBinding('F12')
+    expect(mocks.windows).toHaveLength(2)
+    expect(panel().destroyed).toBe(false)
+  })
+
+  it('throws away a built-ahead panel whose page did not load, so the next press tries a new one', async () => {
+    mocks.loads = false
+    setBinding('F12')
+    const failed = panel()
+    await settle(5)
+    expect(failed.destroyed).toBe(true)
+    mocks.loads = true
+    const run = fixWord()
+    await vi.waitFor(() => expect(panel()?.shown).toBe(true))
+    expect(panel()).not.toBe(failed)
+    mocks.on.get('fix:cancel')?.({}, asked().id)
+    expect(await run).toBe('cancelled')
+  })
+
+  it('destroys the panel once the run ends when the shortcut is cleared while it is open', async () => {
+    setBinding('F12')
+    const built = panel()
+    await settle(5)
+    const run = fixWord()
+    await vi.waitFor(() => expect(built.shown).toBe(true))
+    // Clear clicked in settings while the panel is up: the question
+    // stays the person's until it ends, then the panel goes.
+    setBinding('')
+    expect(built.destroyed).toBe(false)
+    mocks.on.get('fix:cancel')?.({}, asked().id)
+    expect(await run).toBe('cancelled')
+    expect(built.destroyed).toBe(true)
+    // Set again before a run ends: the panel stays.
+    setBinding('F12')
+    const next = panel()
+    await settle(5)
+    const again = fixWord()
+    await vi.waitFor(() => expect(next.shown).toBe(true))
+    setBinding('')
+    setBinding('F12')
+    mocks.on.get('fix:cancel')?.({}, asked().id)
+    await again
+    expect(next.destroyed).toBe(false)
+  })
+
+  it('never builds once murmur is quitting', () => {
+    mocks.fixBinding = 'F12'
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    try {
+      destroyFixWindow()
+      mocks.settingsListeners.length = 0
+      initFixWord()
+      destroyFixWindow()
+      vi.advanceTimersByTime(BUILD_AHEAD_MS * 2)
+      setBinding('Ctrl+Shift+F9')
+      expect(mocks.windows).toHaveLength(0)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('keeps whether a page loaded with its own window: a spare panel that fails or closes never touches the panel in use', async () => {
+    setBinding('F12')
+    const built = panel()
+    await settle(5)
+    // Another panel, the way the smoke check makes its own, fails and goes.
+    mocks.loads = false
+    const spare = spareFixWindow()
+    expect(await spare.loaded).toBe(false)
+    spare.win.destroy()
+    mocks.loads = true
+    const run = fixWord()
+    await vi.waitFor(() => expect(built.shown).toBe(true))
+    expect(built.destroyed).toBe(false)
+    // A spare that closes or dies while the question is open leaves it open.
+    const other = spareFixWindow()
+    other.win.webContents.emit('render-process-gone')
+    other.win.destroy()
+    await settle(5)
+    expect(built.shown).toBe(true)
+    const question = built.sent[built.sent.length - 1][1] as { id: number }
+    mocks.on.get('fix:save')?.({}, question.id, 'Siobhan')
+    expect(await run).toBe('fixed')
   })
 })
