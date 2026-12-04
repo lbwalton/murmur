@@ -11,6 +11,7 @@ import {
   type KeyEventLike,
   type ParsedBinding,
   buildKeyMap,
+  chordModifierCodes,
   chordRefusal,
   isPlainPress,
   isSafeBinding,
@@ -121,21 +122,35 @@ export function fixBindingProblem(bindingString: string): ChordProblem {
 }
 
 /**
- * Resolve once no modifier key is physically down, or after timeoutMs.
- * Resolves true when released in time. The hook is the only source
+ * Resolve once no modifier key is physically down, or after timeoutMs;
+ * given `only`, once none of those key codes is down. Resolves true
+ * when released in time. The hook is the only source
  * that sees physical keys, so without it this resolves true at once.
  */
-export function waitForModifiersReleased(timeoutMs = 1_000): Promise<boolean> {
-  if (!hookStarted || heldModifiers.size === 0) return Promise.resolve(true)
+export function waitForModifiersReleased(timeoutMs = 1_000, only?: readonly number[]): Promise<boolean> {
+  const held = (): boolean => (only === undefined ? heldModifiers.size > 0 : only.some((code) => heldModifiers.has(code)))
+  if (!hookStarted || !held()) return Promise.resolve(true)
   return new Promise((resolve) => {
     const deadline = Date.now() + timeoutMs
     const tick = (): void => {
-      if (heldModifiers.size === 0) resolve(true)
+      if (!held()) resolve(true)
       else if (Date.now() >= deadline) resolve(false)
       else setTimeout(tick, 15)
     }
     tick()
   })
+}
+
+/**
+ * Resolve once the fix a word chord's own modifiers are up, or after
+ * timeoutMs (US-203). Only its own: the person presses and releases
+ * those as part of the chord, so one whose release the hook missed is
+ * cleared by the next press, and a stale key outside the chord never
+ * holds the copy back. No chord armed, or one without modifiers, has
+ * nothing to wait for.
+ */
+export function waitForFixChordReleased(timeoutMs: number): Promise<boolean> {
+  return waitForModifiersReleased(timeoutMs, fixBinding ? chordModifierCodes(fixBinding, MODIFIER_CODES) : [])
 }
 
 /** The chord as it would arm, or null when it must stay disarmed. */

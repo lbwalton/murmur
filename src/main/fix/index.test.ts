@@ -15,6 +15,8 @@ const mocks = vi.hoisted(() => ({
   appLog: vi.fn(),
   phase: 'idle' as string,
   modifiersUp: true,
+  keysUpMs: [] as Array<number | undefined>,
+  waitThen: null as (() => void) | null,
   on: new Map<string, (...args: unknown[]) => void>(),
   windows: [] as unknown[],
   loads: true,
@@ -87,7 +89,13 @@ vi.mock('../insertion', () => ({
 vi.mock('../learn', () => ({ teachPair: mocks.teachPair }))
 vi.mock('../overlay', () => ({ getOverlayPhase: () => mocks.phase, showOverlayHint: mocks.hint }))
 vi.mock('../audio', () => ({ playCue: mocks.cue }))
-vi.mock('../hotkeys', () => ({ waitForModifiersReleased: async () => mocks.modifiersUp }))
+vi.mock('../hotkeys', () => ({
+  waitForFixChordReleased: async (ms?: number) => {
+    mocks.keysUpMs.push(ms)
+    mocks.waitThen?.()
+    return mocks.modifiersUp
+  }
+}))
 vi.mock('../smoke', () => ({ registerSmokeCheck: vi.fn() }))
 vi.mock('../window-watch', () => ({ devRendererUrl: () => undefined, watchWindow: vi.fn(), writeAppLog: mocks.appLog }))
 vi.mock('../ipc', () => ({ ipc: { on: (channel: string, fn: (...args: unknown[]) => void) => mocks.on.set(channel, fn) } }))
@@ -98,7 +106,7 @@ vi.mock('../settings', () => ({
 }))
 vi.mock('../history', () => ({ eventToPaste: () => mocks.last }))
 
-const { BUILD_AHEAD_MS, fixWord, initFixWord, destroyFixWindow, spareFixWindow } = await import('./index')
+const { BUILD_AHEAD_MS, KEYS_UP_WAIT_MS, fixWord, initFixWord, destroyFixWindow, spareFixWindow } = await import('./index')
 
 const panel = (): FakeWindow => mocks.windows[mocks.windows.length - 1] as FakeWindow
 const asked = (): { id: number; heard: string } => panel().sent[panel().sent.length - 1][1] as { id: number; heard: string }
@@ -112,6 +120,8 @@ beforeEach(() => {
   mocks.windows.length = 0
   mocks.phase = 'idle'
   mocks.modifiersUp = true
+  mocks.keysUpMs.length = 0
+  mocks.waitThen = null
   mocks.loads = true
   mocks.takesKeyboard = true
   mocks.last = null
@@ -198,10 +208,48 @@ describe('what opens the panel, and what does not', () => {
     expect(mocks.windows).toHaveLength(0)
   })
 
-  it('logs that the chord\'s modifiers were still down, and goes on', async () => {
-    mocks.modifiersUp = false
+  it('waits up to 5 seconds for the chord\'s modifiers to come up before it copies', async () => {
+    // LB held Cmd+Option+Shift+W past the old 1 second wait 3 times, and
+    // each copy went out as Cmd+Option+Shift+C (US-203).
+    expect(KEYS_UP_WAIT_MS).toBe(5_000)
     expect(await fixWord({ ask: async () => 'Siobhan' })).toBe('fixed')
-    expect(logged()).toContain('[fix] modifiers still held; copying anyway')
+    expect(mocks.keysUpMs).toEqual([5_000])
+  })
+
+  it('copies nothing while the chord is still held, says to let go, and opens nothing', async () => {
+    mocks.modifiersUp = false
+    const ask = vi.fn(async () => 'Siobhan')
+    expect(await fixWord({ ask })).toBe('held')
+    expect(mocks.readSelection).not.toHaveBeenCalled()
+    expect(mocks.hint).toHaveBeenLastCalledWith('let go of the keys, then try again')
+    expect(mocks.cue).toHaveBeenLastCalledWith('error')
+    expect(logged()).toContain('[fix] modifiers still held after 5000ms; nothing copied')
+    expect(ask).not.toHaveBeenCalled()
+    expect(mocks.insertText).not.toHaveBeenCalled()
+    expect(mocks.teachPair).not.toHaveBeenCalled()
+    expect(mocks.windows).toHaveLength(0)
+    // The next press, with the keys let go, runs as usual.
+    mocks.modifiersUp = true
+    expect(await fixWord({ ask })).toBe('fixed')
+  })
+
+  it('leaves the app to a take that started while the chord was held', async () => {
+    const ask = vi.fn(async () => 'Siobhan')
+    for (const phase of ['recording', 'processing']) {
+      mocks.hint.mockClear()
+      mocks.waitThen = () => {
+        mocks.phase = phase
+      }
+      expect(await fixWord({ ask })).toBe('busy')
+      mocks.phase = 'idle'
+    }
+    mocks.waitThen = null
+    expect(logged()).toContain('[fix] gave way to a take phase=recording')
+    expect(logged()).toContain('[fix] gave way to a take phase=processing')
+    expect(mocks.readSelection).not.toHaveBeenCalled()
+    expect(mocks.hint).not.toHaveBeenCalled()
+    expect(ask).not.toHaveBeenCalled()
+    expect(mocks.windows).toHaveLength(0)
   })
 })
 
