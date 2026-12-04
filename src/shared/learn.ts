@@ -403,6 +403,10 @@ export const FIX_HINTS = {
    *  does not let a selection be copied. */
   select: 'select a word first',
   long: 'select 1 word or a short phrase',
+  /** The chord's modifiers were still down when the wait ran out
+   *  (US-203): nothing was copied, so nothing opens. The same words as
+   *  KEYS_HELD_HINT, which Transform and paste-last say. */
+  held: 'let go of the keys, then try again',
   /** The panel came up and never got the keyboard. */
   nofocus: 'could not open the fix box'
 } as const

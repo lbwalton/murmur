@@ -11,7 +11,9 @@ const stage = vi.hoisted(() => ({
   event: { at: 123, words: 2, wpm: 100, finalText: 'hello there', rawText: 'hello there' },
   insert: 'inserted' as string | Error,
   logFails: false,
-  noteSaved: { ok: false } as object
+  noteSaved: { ok: false } as object,
+  keysUp: true,
+  waited: [] as Array<[string, number]>
 }))
 
 const mocks = vi.hoisted(() => ({
@@ -23,7 +25,8 @@ const mocks = vi.hoisted(() => ({
   playCue: vi.fn(),
   recordSession: vi.fn(),
   logWords: vi.fn(),
-  watchTake: vi.fn()
+  watchTake: vi.fn(),
+  hint: vi.fn()
 }))
 
 vi.mock('electron', () => ({ clipboard: { writeText: mocks.clipboardWrite } }))
@@ -69,7 +72,7 @@ vi.mock('./overlay', () => ({
     stage.phase = phase
     return true
   },
-  showOverlayHint: vi.fn()
+  showOverlayHint: mocks.hint
 }))
 vi.mock('./transcribe', () => ({
   SMOKE_TRANSCRIPT: 'smoke',
@@ -78,7 +81,12 @@ vi.mock('./transcribe', () => ({
 }))
 vi.mock('./transform', () => ({ TRANSFORM_NO_CONNECTION_HINT: 'x', performTransform: mocks.performTransform }))
 vi.mock('./smoke', () => ({ isSmoke: false, registerSmokeCheck: vi.fn() }))
-vi.mock('./hotkeys', () => ({ waitForModifiersReleased: async () => true }))
+vi.mock('./hotkeys', () => ({
+  waitForChordReleased: async (chord: string, ms: number) => {
+    stage.waited.push([chord, ms])
+    return stage.keysUp
+  }
+}))
 vi.mock('./learn', () => ({ watchTake: mocks.watchTake }))
 const appLog = vi.hoisted(() => vi.fn())
 vi.mock('./window-watch', () => ({ writeAppLog: appLog }))
@@ -104,6 +112,8 @@ beforeEach(() => {
   vi.clearAllMocks()
   stage.retentionDays = KEEP_NO_TEXT
   stage.phase = 'idle'
+  stage.keysUp = true
+  stage.waited.length = 0
   stage.insert = 'inserted'
   stage.logFails = false
   stage.noteSaved = { ok: false }
@@ -253,6 +263,21 @@ describe('paste-last', () => {
     stage.retentionDays = 30
     await pasteLastDictation()
     expect(mocks.releaseHeldTake).not.toHaveBeenCalled()
+  })
+
+  it('waits up to 5 seconds for its own chord to come up before it pastes (US-203)', async () => {
+    await pasteLastDictation()
+    expect(stage.waited).toEqual([['pasteLast', 5_000]])
+    expect(mocks.playCue).toHaveBeenLastCalledWith('insert')
+  })
+
+  it('pastes nothing while the chord is still held, and says to let go', async () => {
+    stage.keysUp = false
+    await pasteLastDictation()
+    expect(mocks.hint).toHaveBeenCalledWith('let go of the keys, then try again')
+    expect(mocks.playCue).toHaveBeenLastCalledWith('error')
+    expect(mocks.releaseHeldTake).not.toHaveBeenCalled()
+    expect(mocks.playCue).not.toHaveBeenCalledWith('insert')
   })
 })
 

@@ -6,7 +6,15 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { TRANSFORM_MAX_CHARS } from '../formatter/transform'
 import { performTransform } from './index'
 
-const stage = vi.hoisted(() => ({ selection: 'short', event: { at: 123 }, logFails: false, logClosed: false, sent: 0 }))
+const stage = vi.hoisted(() => ({
+  selection: 'short',
+  event: { at: 123 },
+  logFails: false,
+  logClosed: false,
+  sent: 0,
+  keysUp: true,
+  waited: [] as Array<[string, number]>
+}))
 
 vi.mock('electron', () => ({ clipboard: {} }))
 vi.mock('../audio', () => ({ playCue: vi.fn() }))
@@ -17,7 +25,12 @@ vi.mock('../insertion', () => ({
 vi.mock('../overlay', () => ({ setOverlayPhase: vi.fn() }))
 vi.mock('../settings', () => ({ getSettings: () => ({ dictionary: [], transform: { keepOriginals: true } }) }))
 vi.mock('../smoke', () => ({ registerSmokeCheck: vi.fn() }))
-vi.mock('../hotkeys', () => ({ waitForModifiersReleased: async () => true }))
+vi.mock('../hotkeys', () => ({
+  waitForChordReleased: async (chord: string, ms: number) => {
+    stage.waited.push([chord, ms])
+    return stage.keysUp
+  }
+}))
 const appLog = vi.hoisted(() => vi.fn())
 vi.mock('../window-watch', () => ({ writeAppLog: appLog }))
 vi.mock('../history', () => ({
@@ -38,10 +51,38 @@ beforeEach(() => {
   stage.selection = 'short'
   stage.logFails = false
   stage.logClosed = false
+  stage.keysUp = true
+  stage.waited.length = 0
   appLog.mockClear()
 })
 
 describe('performTransform', () => {
+  it('waits up to 5 seconds for its own chord to come up before it copies (US-203)', async () => {
+    // No connection is stood in here, so the run ends there, after the copy.
+    const { readSelection } = await import('../insertion')
+    vi.mocked(readSelection).mockClear()
+    await performTransform(deps(vi.fn()))
+    expect(stage.waited).toEqual([['transform', 5_000]])
+    expect(readSelection).toHaveBeenCalledTimes(1)
+  })
+
+  it('copies and sends nothing while the chord is still held, and says to let go', async () => {
+    stage.keysUp = false
+    const { readSelection } = await import('../insertion')
+    const { setOverlayPhase } = await import('../overlay')
+    vi.mocked(readSelection).mockClear()
+    const transcribe = vi.fn()
+    const onUnsent = vi.fn()
+    expect(await performTransform({ ...deps(onUnsent), transcribe })).toBe('held')
+    expect(readSelection).not.toHaveBeenCalled()
+    expect(transcribe).not.toHaveBeenCalled()
+    expect(onUnsent).not.toHaveBeenCalled()
+    expect(setOverlayPhase).toHaveBeenLastCalledWith('error', null, { hint: 'let go of the keys, then try again' })
+    expect(appLog.mock.calls.map((call) => String(call[0])).join('\n')).toContain(
+      '[transform] modifiers still held after 5000ms; nothing copied'
+    )
+  })
+
   it('hands over the logged event when the selection is too long to send', async () => {
     stage.selection = 'a'.repeat(TRANSFORM_MAX_CHARS + 1)
     const onUnsent = vi.fn()

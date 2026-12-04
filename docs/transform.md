@@ -37,6 +37,7 @@ Your text is never damaged. Every failure leaves the selection untouched, and th
 
 - **could not read the selection**: the copy shortcut produced nothing. Usually nothing was selected; some terminals, password fields, and locked-down windows also ignore copy. Nothing was sent anywhere, not even your audio.
 - **no text selected**: the copy worked but held no text (an image, or only blank space).
+- **let go of the keys, then try again**: you were still holding the chord's modifier keys 5 seconds after the take ended (with Tap to start, tap to stop, the tap that stops it). murmur presses copy only once they are up, since copy pressed while you hold Cmd, Option, Ctrl, Alt or Shift is a different shortcut. Nothing was copied or sent.
 - **selection too long**: see below.
 - **selection left as it was**: the model's reply was empty, chatty, or a refusal, or the connection failed. The reason is in murmur's log.
 - **set up a cleanup model first**: there is no model connection to run on. murmur says this when you press the chord, before you speak.

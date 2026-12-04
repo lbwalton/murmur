@@ -28,6 +28,7 @@
 // the clipboard instead of beside the word.
 import { join } from 'node:path'
 import { BrowserWindow, clipboard, screen } from 'electron'
+import { KEYS_UP_WAIT_MS } from '../hotkeys/keys-up'
 import { FIX_HINTS, type Fix, type Taught, fixHint, heardInTranscript, selectionToFix, typedFix } from '../../shared/learn'
 import type { Settings } from '../../shared/settings'
 import { playCue } from '../audio'
@@ -54,6 +55,8 @@ const ASK_TIMEOUT_MS = 120_000
 /** How long the app in front gets to take the keyboard back. */
 const FOCUS_RETURN_MS = process.platform === 'darwin' ? 120 : 250
 
+export { KEYS_UP_WAIT_MS }
+
 export type FixOutcome =
   | 'fixed'
   | 'copied'
@@ -65,6 +68,9 @@ export type FixOutcome =
   | 'unreadable'
   | 'empty'
   | 'long'
+  /** The chord's modifiers were still down when the wait ran out, so
+   *  nothing was copied (US-203). */
+  | 'held'
   | 'busy'
   /** The panel came up and never got the keyboard. */
   | 'nofocus'
@@ -276,6 +282,8 @@ export interface FixDeps {
    *  (US-189); sendCopy when not given. */
   sendCopyAgain?: () => Promise<boolean>
   copyWaitMs?: number
+  /** How long the copy waits for the chord's modifiers to come up. */
+  keysUpWaitMs?: number
   ask?: (heard: string) => Promise<string | null>
   /** The paste, for tests of what the pill says when it fails. */
   insert?: (text: string) => Promise<InsertOutcome>
@@ -294,7 +302,10 @@ function say(hint: string, good: boolean): void {
 export async function fixWord(deps: FixDeps = {}): Promise<FixOutcome> {
   if (running || asking !== null) return 'busy'
   const phase = getOverlayPhase()
-  if (phase === 'recording' || phase === 'processing') return 'busy'
+  if (phase === 'recording' || phase === 'processing') {
+    writeAppLog(`[fix] gave way to a take phase=${phase}`)
+    return 'busy'
+  }
   running = true
   try {
     return await runFix(deps)
@@ -306,9 +317,24 @@ export async function fixWord(deps: FixDeps = {}): Promise<FixOutcome> {
 
 async function runFix(deps: FixDeps): Promise<FixOutcome> {
   // A copy sent while the chord's modifiers are still down arrives as
-  // another shortcut.
-  const { waitForModifiersReleased } = await import('../hotkeys')
-  if (!(await waitForModifiersReleased())) writeAppLog('[fix] modifiers still held; copying anyway')
+  // another shortcut (Cmd+Option+Shift+C is not copy), and the app hands
+  // back nothing. So the copy waits for them to come up, and the panel
+  // opens when the person lets go; a chord still held at the end of the
+  // wait copies nothing and says so (US-203).
+  const { waitForChordReleased } = await import('../hotkeys')
+  const keysUpMs = deps.keysUpWaitMs ?? KEYS_UP_WAIT_MS
+  if (!(await waitForChordReleased('fix', keysUpMs))) {
+    writeAppLog(`[fix] modifiers still held after ${keysUpMs}ms; nothing copied`)
+    say(FIX_HINTS.held, false)
+    return 'held'
+  }
+  // A take can start while the chord is held; its words, not the panel,
+  // get the app in front.
+  const phase = getOverlayPhase()
+  if (phase === 'recording' || phase === 'processing') {
+    writeAppLog(`[fix] gave way to a take phase=${phase}`)
+    return 'busy'
+  }
 
   const selection: SelectionRead = await readSelection({
     ...(deps.sendCopy ? { sendCopy: deps.sendCopy } : {}),
