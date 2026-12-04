@@ -3351,7 +3351,7 @@
       ],
       "passes": false,
       "needs_human": true,
-      "notes": "Added 2026-12-04 from LB's step 5 of the US-189 check (\"i held the keys past 1 second\"; quick tap worked, 2 second hold failed). Built on fix/us-203-fix-word-held-keys. Review gate 2026-12-04: the wait was narrowed to the chord's own modifiers (waitForFixChordReleased, chordModifierCodes), the phase is checked again after the wait, a misplaced comment was moved, and the Transform note was corrected to toggle mode. LB's calls 2026-12-04: \"1. ship it as 0.1.24 2. yes 3. yes\": ship as 0.1.24, amend US-189 criterion 7 to Cmd+Option+Shift+W, and give Transform and paste-last the same wait (KEYS_UP_WAIT_MS and KEYS_HELD_HINT in src/main/hotkeys/keys-up.ts)."
+      "notes": "Added 2026-12-04 from LB's step 5 of the US-189 check (\"i held the keys past 1 second\"; quick tap worked, 2 second hold failed). Built on fix/us-203-fix-word-held-keys. Review gate 2026-12-04: the wait was narrowed to the chord's own modifiers (waitForFixChordReleased, chordModifierCodes), the phase is checked again after the wait, a misplaced comment was moved, and the Transform note was corrected to toggle mode. LB's calls 2026-12-04: \"1. ship it as 0.1.24 2. yes 3. yes\": ship as 0.1.24, amend US-189 criterion 7 to Cmd+Option+Shift+W, and give Transform and paste-last the same wait (KEYS_UP_WAIT_MS and KEYS_HELD_HINT in src/main/hotkeys/keys-up.ts). Merged in #72 (afa1785) after 3 review gate passes and green CI; published in 0.1.24 at 862189a on 2026-12-04 (GitHub release with 14 assets, stapled dmg validated, latest-mac.yml and latest.yml serve 0.1.24, stable names published, murmurapp.app redeployed and prints 0.1.24). passes stays false until LB's live check on his Mac."
     }
   ]
 }
