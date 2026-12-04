@@ -181,3 +181,11 @@ describe('chordModifierCodes', () => {
     expect(chordModifierCodes(parseBinding('F19', keyMap)!, codes)).toEqual([])
   })
 })
+
+describe('the held keys pill', () => {
+  it('says the same words for Fix a word as for Transform and paste-last (US-203)', async () => {
+    const { KEYS_HELD_HINT } = await import('./keys-up')
+    const { FIX_HINTS } = await import('../../shared/learn')
+    expect(FIX_HINTS.held).toBe(KEYS_HELD_HINT)
+  })
+})

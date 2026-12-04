@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   phase: 'idle' as string,
   modifiersUp: true,
   keysUpMs: [] as Array<number | undefined>,
+  chords: [] as string[],
   waitThen: null as (() => void) | null,
   on: new Map<string, (...args: unknown[]) => void>(),
   windows: [] as unknown[],
@@ -90,7 +91,8 @@ vi.mock('../learn', () => ({ teachPair: mocks.teachPair }))
 vi.mock('../overlay', () => ({ getOverlayPhase: () => mocks.phase, showOverlayHint: mocks.hint }))
 vi.mock('../audio', () => ({ playCue: mocks.cue }))
 vi.mock('../hotkeys', () => ({
-  waitForFixChordReleased: async (ms?: number) => {
+  waitForChordReleased: async (chord: string, ms?: number) => {
+    mocks.chords.push(chord)
     mocks.keysUpMs.push(ms)
     mocks.waitThen?.()
     return mocks.modifiersUp
@@ -121,6 +123,7 @@ beforeEach(() => {
   mocks.phase = 'idle'
   mocks.modifiersUp = true
   mocks.keysUpMs.length = 0
+  mocks.chords.length = 0
   mocks.waitThen = null
   mocks.loads = true
   mocks.takesKeyboard = true
@@ -214,6 +217,7 @@ describe('what opens the panel, and what does not', () => {
     expect(KEYS_UP_WAIT_MS).toBe(5_000)
     expect(await fixWord({ ask: async () => 'Siobhan' })).toBe('fixed')
     expect(mocks.keysUpMs).toEqual([5_000])
+    expect(mocks.chords).toEqual(['fix'])
   })
 
   it('copies nothing while the chord is still held, says to let go, and opens nothing', async () => {

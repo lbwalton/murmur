@@ -14,6 +14,7 @@ import { isHallucination, stripTrailingHallucinations } from '../../shared/speec
 import { playCue } from '../audio'
 import type { PolishConfig } from '../formatter/llm'
 import { TRANSFORM_MAX_CHARS, transformText } from '../formatter/transform'
+import { KEYS_HELD_HINT, KEYS_UP_WAIT_MS } from '../hotkeys/keys-up'
 import { insertText, readSelection } from '../insertion'
 import { setOverlayPhase } from '../overlay'
 import { getSettings } from '../settings'
@@ -34,6 +35,9 @@ export type TransformOutcome =
   | 'copied'
   | 'unreadable'
   | 'empty'
+  /** The chord's modifiers were still down when the wait ran out, so
+   *  nothing was copied or sent (US-203). */
+  | 'held'
   | 'too-long'
   /** The log could not take it, so nothing was sent. */
   | 'unlogged'
@@ -56,6 +60,8 @@ export interface TransformDeps {
   sendCopy?: () => Promise<boolean>
   /** How long to wait for the copy to land; smoke shortens it. */
   copyWaitMs?: number
+  /** How long the copy waits for the chord's modifiers to come up. */
+  keysUpWaitMs?: number
   fetchImpl?: typeof fetch
   connection?: PolishConfig | null
 }
@@ -98,9 +104,16 @@ async function resolveConnection(): Promise<{ config: PolishConfig; slot: string
  */
 export async function performTransform(deps: TransformDeps): Promise<TransformOutcome> {
   // A copy sent while the chord's modifiers are still down arrives as
-  // another shortcut. In toggle mode the stop press is still held here.
-  const { waitForModifiersReleased } = await import('../hotkeys')
-  if (!(await waitForModifiersReleased())) await log('modifiers still held; copying anyway')
+  // another shortcut. In toggle mode the stop press can still be held
+  // here, so the copy waits for its modifiers to come up; past the wait
+  // nothing is copied or sent, and the pill says to let go (US-203).
+  const { waitForChordReleased } = await import('../hotkeys')
+  const keysUpMs = deps.keysUpWaitMs ?? KEYS_UP_WAIT_MS
+  if (!(await waitForChordReleased('transform', keysUpMs))) {
+    await log(`modifiers still held after ${keysUpMs}ms; nothing copied`)
+    fail(KEYS_HELD_HINT)
+    return 'held'
+  }
 
   const selection = await readSelection({
     ...(deps.sendCopy ? { sendCopy: deps.sendCopy } : {}),

@@ -214,4 +214,4 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
-- [ ] **US-203** Fix a word waits for you to let go of the shortcut
+- [ ] **US-203** Fix a word, Transform and paste-last wait for you to let go of the shortcut

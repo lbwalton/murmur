@@ -141,16 +141,20 @@ export function waitForModifiersReleased(timeoutMs = 1_000, only?: readonly numb
   })
 }
 
+/** The chords whose action presses copy or paste for the person. */
+export type KeyedChord = 'fix' | 'transform' | 'pasteLast'
+
 /**
- * Resolve once the fix a word chord's own modifiers are up, or after
- * timeoutMs (US-203). Only its own: the person presses and releases
- * those as part of the chord, so one whose release the hook missed is
- * cleared by the next press, and a stale key outside the chord never
- * holds the copy back. No chord armed, or one without modifiers, has
- * nothing to wait for.
+ * Resolve once a chord's own modifiers are up, or after timeoutMs
+ * (US-203). Only its own: the person presses and releases those as part
+ * of the chord, so one whose release the hook missed is cleared by the
+ * next press, and a stale key outside the chord never holds the copy or
+ * paste back. No chord armed, or one without modifiers, has nothing to
+ * wait for.
  */
-export function waitForFixChordReleased(timeoutMs: number): Promise<boolean> {
-  return waitForModifiersReleased(timeoutMs, fixBinding ? chordModifierCodes(fixBinding, MODIFIER_CODES) : [])
+export function waitForChordReleased(chord: KeyedChord, timeoutMs: number): Promise<boolean> {
+  const bound = chord === 'fix' ? fixBinding : chord === 'transform' ? transformBinding : pasteBinding
+  return waitForModifiersReleased(timeoutMs, bound ? chordModifierCodes(bound, MODIFIER_CODES) : [])
 }
 
 /** The chord as it would arm, or null when it must stay disarmed. */

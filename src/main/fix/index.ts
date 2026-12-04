@@ -28,6 +28,7 @@
 // the clipboard instead of beside the word.
 import { join } from 'node:path'
 import { BrowserWindow, clipboard, screen } from 'electron'
+import { KEYS_UP_WAIT_MS } from '../hotkeys/keys-up'
 import { FIX_HINTS, type Fix, type Taught, fixHint, heardInTranscript, selectionToFix, typedFix } from '../../shared/learn'
 import type { Settings } from '../../shared/settings'
 import { playCue } from '../audio'
@@ -51,13 +52,10 @@ const WIDTH = 440
 const HEIGHT = 112
 /** How long the panel waits for an answer before it closes itself. */
 const ASK_TIMEOUT_MS = 120_000
-/** How long the copy waits for the chord's modifiers to come up. People
- *  hold a chord of 3 modifiers well past a second while they watch for
- *  the panel (LB, 2026-12-04, US-203); past this, the keys are not
- *  coming up and the pill says to let go. */
-export const KEYS_UP_WAIT_MS = 5_000
 /** How long the app in front gets to take the keyboard back. */
 const FOCUS_RETURN_MS = process.platform === 'darwin' ? 120 : 250
+
+export { KEYS_UP_WAIT_MS }
 
 export type FixOutcome =
   | 'fixed'
@@ -323,9 +321,9 @@ async function runFix(deps: FixDeps): Promise<FixOutcome> {
   // back nothing. So the copy waits for them to come up, and the panel
   // opens when the person lets go; a chord still held at the end of the
   // wait copies nothing and says so (US-203).
-  const { waitForFixChordReleased } = await import('../hotkeys')
+  const { waitForChordReleased } = await import('../hotkeys')
   const keysUpMs = deps.keysUpWaitMs ?? KEYS_UP_WAIT_MS
-  if (!(await waitForFixChordReleased(keysUpMs))) {
+  if (!(await waitForChordReleased('fix', keysUpMs))) {
     writeAppLog(`[fix] modifiers still held after ${keysUpMs}ms; nothing copied`)
     say(FIX_HINTS.held, false)
     return 'held'

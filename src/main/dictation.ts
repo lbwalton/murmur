@@ -21,6 +21,7 @@ import { cancelRecording, playCue, rearmCapture, startRecording, stopRecording }
 import { NOTE_FOLDER_HINT } from '../shared/notes'
 import { resolveTransformConnection } from './formatter'
 import { getSettings } from './settings'
+import { KEYS_HELD_HINT, KEYS_UP_WAIT_MS } from './hotkeys/keys-up'
 import { type InsertOutcome, insertText } from './insertion'
 import { type NoteSaveResult, notesConfigured, saveNote } from './notes'
 import { noteSaved, sortWithReceipt } from './notes/receipt'
@@ -684,10 +685,16 @@ export async function dictationPark(reason: ParkReason): Promise<boolean> {
 export async function pasteLastDictation(): Promise<void> {
   // The chord fires on its key going down, with its modifiers still
   // held, and a paste sent then arrives as another shortcut (Ctrl+Cmd+V
-  // is not paste), so the paste waits for them to come up first. The
+  // is not paste), so the paste waits for them to come up first; past
+  // the wait nothing is pasted and the pill says to let go (US-203). The
   // phase is read after the wait: a take may have started meanwhile.
-  const { waitForModifiersReleased } = await import('./hotkeys')
-  if (!(await waitForModifiersReleased())) void logDictation('paste-last modifiers still held; pasting anyway')
+  const { waitForChordReleased } = await import('./hotkeys')
+  if (!(await waitForChordReleased('pasteLast', KEYS_UP_WAIT_MS))) {
+    void logDictation(`paste-last modifiers still held after ${KEYS_UP_WAIT_MS}ms; nothing pasted`)
+    showOverlayHint(KEYS_HELD_HINT)
+    playCue('error')
+    return
+  }
   const phase = getOverlayPhase()
   if (phase === 'recording' || phase === 'processing') {
     void logDictation(`paste-last ignored phase=${phase}`)
