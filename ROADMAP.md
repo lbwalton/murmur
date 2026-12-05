@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (140/203 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (141/203 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -134,6 +134,7 @@
 - [x] **US-186** Rice paper wears through the day
 - [x] **US-190** Glass on Windows: the desktop shows through on Windows 11
 - [x] **US-191** Behind the cards: Solid, a choice for everyone
+- [x] **US-189** Fix a word: warn on shortcuts that edit text, open at once, paste only over the word
 - [x] **US-194** The download links go through the /dl counter, which keeps the site's privacy promises
 - [x] **US-195** A ?ref= tag travels with the visitor from page to page and onto the download buttons
 - [x] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
@@ -210,7 +211,6 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-183** Import and export the dictionary
 - [ ] **US-184** Fix a word: select it, press a chord, type the spelling
 - [ ] **US-185** Learn from my fixes: murmur suggests the words you keep correcting
-- [ ] **US-189** Fix a word: warn on shortcuts that edit text, open at once, paste only over the word
 - [ ] **US-192** Ember: flames that rise and lick upward
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
