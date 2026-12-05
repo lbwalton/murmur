@@ -686,10 +686,18 @@ export async function pasteLastDictation(): Promise<void> {
   // The chord fires on its key going down, with its modifiers still
   // held, and a paste sent then arrives as another shortcut (Ctrl+Cmd+V
   // is not paste), so the paste waits for them to come up first; past
-  // the wait nothing is pasted and the pill says to let go (US-203). The
-  // phase is read after the wait: a take may have started meanwhile.
+  // the wait nothing is pasted and the pill says to let go (US-203). A
+  // press that came with a modifier the hook had wrongly kept down was
+  // typing, not the chord: nothing is pasted and nothing is said
+  // (US-204). The phase is read after the wait: a take may have started
+  // meanwhile.
   const { waitForChordReleased } = await import('./hotkeys')
-  if (!(await waitForChordReleased('pasteLast', KEYS_UP_WAIT_MS))) {
+  const keysUp = await waitForChordReleased('pasteLast', KEYS_UP_WAIT_MS)
+  if (keysUp === 'missed') {
+    void logDictation('paste-last dropped: its keys were not down; the hook had missed a release')
+    return
+  }
+  if (keysUp === 'held') {
     void logDictation(`paste-last modifiers still held after ${KEYS_UP_WAIT_MS}ms; nothing pasted`)
     showOverlayHint(KEYS_HELD_HINT)
     playCue('error')

@@ -12,7 +12,7 @@ const stage = vi.hoisted(() => ({
   logFails: false,
   logClosed: false,
   sent: 0,
-  keysUp: true,
+  keysUp: 'released' as 'released' | 'held' | 'missed',
   waited: [] as Array<[string, number]>
 }))
 
@@ -51,7 +51,7 @@ beforeEach(() => {
   stage.selection = 'short'
   stage.logFails = false
   stage.logClosed = false
-  stage.keysUp = true
+  stage.keysUp = 'released'
   stage.waited.length = 0
   appLog.mockClear()
 })
@@ -67,7 +67,7 @@ describe('performTransform', () => {
   })
 
   it('copies and sends nothing while the chord is still held, and says to let go', async () => {
-    stage.keysUp = false
+    stage.keysUp = 'held'
     const { readSelection } = await import('../insertion')
     const { setOverlayPhase } = await import('../overlay')
     vi.mocked(readSelection).mockClear()
@@ -81,6 +81,22 @@ describe('performTransform', () => {
     expect(appLog.mock.calls.map((call) => String(call[0])).join('\n')).toContain(
       '[transform] modifiers still held after 5000ms; nothing copied'
     )
+  })
+
+  it('copies, sends and says nothing when the press came with a missed key release (US-204)', async () => {
+    stage.keysUp = 'missed'
+    const { readSelection } = await import('../insertion')
+    const { setOverlayPhase } = await import('../overlay')
+    vi.mocked(readSelection).mockClear()
+    vi.mocked(setOverlayPhase).mockClear()
+    const transcribe = vi.fn()
+    const onUnsent = vi.fn()
+    expect(await performTransform({ ...deps(onUnsent), transcribe })).toBe('missed')
+    expect(readSelection).not.toHaveBeenCalled()
+    expect(transcribe).not.toHaveBeenCalled()
+    expect(onUnsent).not.toHaveBeenCalled()
+    expect(setOverlayPhase).toHaveBeenLastCalledWith('idle')
+    expect(appLog.mock.calls.map((call) => String(call[0])).join('\n')).toContain('[transform] dropped: its keys were not down')
   })
 
   it('hands over the logged event when the selection is too long to send', async () => {

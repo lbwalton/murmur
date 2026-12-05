@@ -12,7 +12,7 @@ const stage = vi.hoisted(() => ({
   insert: 'inserted' as string | Error,
   logFails: false,
   noteSaved: { ok: false } as object,
-  keysUp: true,
+  keysUp: 'released' as 'released' | 'held' | 'missed',
   waited: [] as Array<[string, number]>
 }))
 
@@ -112,7 +112,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   stage.retentionDays = KEEP_NO_TEXT
   stage.phase = 'idle'
-  stage.keysUp = true
+  stage.keysUp = 'released'
   stage.waited.length = 0
   stage.insert = 'inserted'
   stage.logFails = false
@@ -272,12 +272,20 @@ describe('paste-last', () => {
   })
 
   it('pastes nothing while the chord is still held, and says to let go', async () => {
-    stage.keysUp = false
+    stage.keysUp = 'held'
     await pasteLastDictation()
     expect(mocks.hint).toHaveBeenCalledWith('let go of the keys, then try again')
     expect(mocks.playCue).toHaveBeenLastCalledWith('error')
     expect(mocks.releaseHeldTake).not.toHaveBeenCalled()
     expect(mocks.playCue).not.toHaveBeenCalledWith('insert')
+  })
+
+  it('pastes nothing and says nothing when the press came with a missed key release (US-204)', async () => {
+    stage.keysUp = 'missed'
+    await pasteLastDictation()
+    expect(mocks.hint).not.toHaveBeenCalled()
+    expect(mocks.playCue).not.toHaveBeenCalled()
+    expect(mocks.releaseHeldTake).not.toHaveBeenCalled()
   })
 })
 
