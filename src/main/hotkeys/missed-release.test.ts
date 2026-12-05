@@ -294,4 +294,41 @@ describe('ModifierLedger', () => {
     r.ledger.up(ev(L))
     expect(r.ledger.held('ctrl')).toBe(false)
   })
+
+  it('never asks on key repeat, so a letter held through a take asks once', async () => {
+    const r = rig({ ...UP, ctrl: true })
+    r.ledger.down(ev(CTRL, { ctrl: true }))
+    r.advance(SUSPECT_AFTER_MS + 1)
+    r.ledger.down(ev(L, { ctrl: true }))
+    r.ledger.sweep(['ctrl'])
+    expect(r.asked()).toBe(1)
+    await r.answer()
+    for (let i = 0; i < 40; i++) {
+      r.advance(100)
+      r.ledger.down(ev(L, { ctrl: true }))
+      r.ledger.sweep(['ctrl'])
+    }
+    expect(r.asked()).toBe(1)
+    // A new press of the letter asks again once the gap has passed.
+    r.ledger.up(ev(L, { ctrl: true }))
+    r.ledger.down(ev(L, { ctrl: true }))
+    r.ledger.sweep(['ctrl'])
+    expect(r.asked()).toBe(2)
+  })
+
+  it('takes a letter whose key-up was lost as a new press once another key went down', async () => {
+    const r = rig({ ...UP, ctrl: true })
+    r.ledger.down(ev(CTRL, { ctrl: true }))
+    r.advance(SUSPECT_AFTER_MS + 1)
+    r.ledger.down(ev(L, { ctrl: true }))
+    r.ledger.sweep(['ctrl'])
+    await r.answer()
+    r.advance(CHECK_GAP_MS + 1)
+    r.ledger.down(ev(ALT + 1, { ctrl: true }))
+    r.ledger.up(ev(ALT + 1, { ctrl: true }))
+    r.advance(CHECK_GAP_MS + 1)
+    r.ledger.down(ev(L, { ctrl: true }))
+    r.ledger.sweep(['ctrl'])
+    expect(r.asked()).toBe(2)
+  })
 })

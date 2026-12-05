@@ -79,6 +79,13 @@ export class ModifierLedger {
   private readonly ignored = new Set<number>()
   /** Modifier key code to when a missed release of it was cleared. */
   private readonly clearedAt = new Map<number, number>()
+  /** Other keys down now, to tell key repeat from a new press. */
+  private readonly pressed = new Set<number>()
+  /** The latest key-down's code: the system repeats only the key
+   *  pressed last, so a key-up the hook lost cannot silence a key for good. */
+  private lastKey: number | null = null
+  /** The latest key-down was key repeat. */
+  private repeat = false
   /** The hook's flags on its latest event. */
   private flags: ModifierState = { ctrl: false, alt: false, shift: false, meta: false }
   private checking: Promise<void> | null = null
@@ -95,7 +102,11 @@ export class ModifierLedger {
   /** Record a key-down; returns it without any stuck flag. */
   down(event: KeyEventLike): KeyEventLike {
     this.flags = flagsOf(event)
-    if (this.nameOf.has(event.keycode)) {
+    if (!this.nameOf.has(event.keycode)) {
+      this.repeat = this.lastKey === event.keycode && this.pressed.has(event.keycode)
+      this.pressed.add(event.keycode)
+    } else {
+      this.repeat = this.since.has(event.keycode) && this.options.modifiersRepeat !== false
       const now = this.now()
       this.lastDown.set(event.keycode, now)
       // Key repeat keeps the first press time; where modifiers never
@@ -104,12 +115,14 @@ export class ModifierLedger {
       // A real press puts the hook's bit for this key back in step.
       this.ignored.delete(event.keycode)
     }
+    this.lastKey = event.keycode
     return this.clean(event)
   }
 
   /** Record a key-up from the hook; returns it without any stuck flag. */
   up(event: KeyEventLike): KeyEventLike {
     this.flags = flagsOf(event)
+    this.pressed.delete(event.keycode)
     if (this.nameOf.has(event.keycode)) {
       this.since.delete(event.keycode)
       // A late release, not a lost one: the hook's bit is right again.
@@ -144,8 +157,10 @@ export class ModifierLedger {
   }
 
   /** Ask the system when one of these modifiers has read held longer
-   *  than SUSPECT_AFTER_MS, or is flagged with no press seen. */
+   *  than SUSPECT_AFTER_MS, or is flagged with no press seen. Key repeat
+   *  never asks: a letter held through a take would ask every second. */
   sweep(names: readonly ModifierName[]): void {
+    if (this.repeat) return
     const now = this.now()
     const suspect = names.some((name) => {
       if (!this.held(name)) return false
