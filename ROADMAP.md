@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (139/203 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (140/203 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -143,6 +143,7 @@
 - [x] **US-200** The release steps end with a site deploy
 - [x] **US-201** Windows wears the Mac's glass sheet: measured from a recording on the work PC
 - [x] **US-202** tar moves to 7.5.24, closing Dependabot alert 35
+- [x] **US-203** Fix a word, Transform and paste-last wait for you to let go of the shortcut
 
 ## Built, awaiting live verification
 
@@ -214,4 +215,3 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
-- [ ] **US-203** Fix a word, Transform and paste-last wait for you to let go of the shortcut
