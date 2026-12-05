@@ -12,3 +12,9 @@ export const KEYS_UP_WAIT_MS = 5_000
 
 /** What the pill says when they never did: nothing was copied or pasted. */
 export const KEYS_HELD_HINT = 'let go of the keys, then try again'
+
+/** How a chord's wait for its own modifiers ended (US-203, US-204):
+ *  they came up, they were still down after KEYS_UP_WAIT_MS, or they
+ *  came up because the hook had missed their release before the press,
+ *  which makes the press typing, not the chord. */
+export type KeysUp = 'released' | 'held' | 'missed'

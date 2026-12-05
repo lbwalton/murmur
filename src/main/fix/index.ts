@@ -71,6 +71,9 @@ export type FixOutcome =
   /** The chord's modifiers were still down when the wait ran out, so
    *  nothing was copied (US-203). */
   | 'held'
+  /** The press came with a modifier whose release the hook had missed:
+   *  typing, not the chord, so nothing was copied or said (US-204). */
+  | 'missed'
   | 'busy'
   /** The panel came up and never got the keyboard. */
   | 'nofocus'
@@ -320,10 +323,17 @@ async function runFix(deps: FixDeps): Promise<FixOutcome> {
   // another shortcut (Cmd+Option+Shift+C is not copy), and the app hands
   // back nothing. So the copy waits for them to come up, and the panel
   // opens when the person lets go; a chord still held at the end of the
-  // wait copies nothing and says so (US-203).
+  // wait copies nothing and says so (US-203). A press that came with a
+  // modifier the hook had wrongly kept down was typing: nothing is
+  // copied and nothing is said (US-204).
   const { waitForChordReleased } = await import('../hotkeys')
   const keysUpMs = deps.keysUpWaitMs ?? KEYS_UP_WAIT_MS
-  if (!(await waitForChordReleased('fix', keysUpMs))) {
+  const keysUp = await waitForChordReleased('fix', keysUpMs)
+  if (keysUp === 'missed') {
+    writeAppLog('[fix] dropped: its keys were not down; the hook had missed a release')
+    return 'missed'
+  }
+  if (keysUp === 'held') {
     writeAppLog(`[fix] modifiers still held after ${keysUpMs}ms; nothing copied`)
     say(FIX_HINTS.held, false)
     return 'held'

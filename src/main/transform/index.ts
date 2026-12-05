@@ -38,6 +38,10 @@ export type TransformOutcome =
   /** The chord's modifiers were still down when the wait ran out, so
    *  nothing was copied or sent (US-203). */
   | 'held'
+  /** The chord press came with a modifier whose release the hook had
+   *  missed: most likely a T typed with a stuck Ctrl, so nothing was
+   *  copied, sent or said (US-204). */
+  | 'missed'
   | 'too-long'
   /** The log could not take it, so nothing was sent. */
   | 'unlogged'
@@ -106,10 +110,20 @@ export async function performTransform(deps: TransformDeps): Promise<TransformOu
   // A copy sent while the chord's modifiers are still down arrives as
   // another shortcut. In toggle mode the stop press can still be held
   // here, so the copy waits for its modifiers to come up; past the wait
-  // nothing is copied or sent, and the pill says to let go (US-203).
+  // nothing is copied or sent, and the pill says to let go (US-203). A
+  // press that came with a modifier the hook had wrongly kept down is
+  // most likely typing: nothing is copied, sent or said (US-204). Such a
+  // take can pass the speech gate on keyboard noise alone (it did on
+  // 2026-12-05), so passing it proves nothing.
   const { waitForChordReleased } = await import('../hotkeys')
   const keysUpMs = deps.keysUpWaitMs ?? KEYS_UP_WAIT_MS
-  if (!(await waitForChordReleased('transform', keysUpMs))) {
+  const keysUp = await waitForChordReleased('transform', keysUpMs)
+  if (keysUp === 'missed') {
+    await log('dropped: its keys were not down; the hook had missed a release')
+    setOverlayPhase('idle')
+    return 'missed'
+  }
+  if (keysUp === 'held') {
     await log(`modifiers still held after ${keysUpMs}ms; nothing copied`)
     fail(KEYS_HELD_HINT)
     return 'held'

@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   cue: vi.fn(),
   appLog: vi.fn(),
   phase: 'idle' as string,
-  modifiersUp: true,
+  modifiersUp: 'released' as 'released' | 'held' | 'missed',
   keysUpMs: [] as Array<number | undefined>,
   chords: [] as string[],
   waitThen: null as (() => void) | null,
@@ -121,7 +121,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.windows.length = 0
   mocks.phase = 'idle'
-  mocks.modifiersUp = true
+  mocks.modifiersUp = 'released'
   mocks.keysUpMs.length = 0
   mocks.chords.length = 0
   mocks.waitThen = null
@@ -221,7 +221,7 @@ describe('what opens the panel, and what does not', () => {
   })
 
   it('copies nothing while the chord is still held, says to let go, and opens nothing', async () => {
-    mocks.modifiersUp = false
+    mocks.modifiersUp = 'held'
     const ask = vi.fn(async () => 'Siobhan')
     expect(await fixWord({ ask })).toBe('held')
     expect(mocks.readSelection).not.toHaveBeenCalled()
@@ -233,8 +233,20 @@ describe('what opens the panel, and what does not', () => {
     expect(mocks.teachPair).not.toHaveBeenCalled()
     expect(mocks.windows).toHaveLength(0)
     // The next press, with the keys let go, runs as usual.
-    mocks.modifiersUp = true
+    mocks.modifiersUp = 'released'
     expect(await fixWord({ ask })).toBe('fixed')
+  })
+
+  it('copies, opens and says nothing when the press came with a missed key release (US-204)', async () => {
+    mocks.modifiersUp = 'missed'
+    const ask = vi.fn(async () => 'Siobhan')
+    expect(await fixWord({ ask })).toBe('missed')
+    expect(mocks.readSelection).not.toHaveBeenCalled()
+    expect(mocks.hint).not.toHaveBeenCalled()
+    expect(mocks.cue).not.toHaveBeenCalled()
+    expect(logged()).toContain('[fix] dropped: its keys were not down')
+    expect(ask).not.toHaveBeenCalled()
+    expect(mocks.windows).toHaveLength(0)
   })
 
   it('leaves the app to a take that started while the chord was held', async () => {
