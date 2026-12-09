@@ -76,6 +76,16 @@ If dictation still fails on a work network:
 2. Press **Test** on the Key row under Settings, Provider and keys, Speech. A network error names the network's own reason in parentheses. `net::ERR_CERT_AUTHORITY_INVALID` means your computer does not trust the certificate the network presented, which IT fixes by installing the company's root certificate. `net::ERR_PROXY_CONNECTION_FAILED` means the proxy your computer is set to use did not answer.
 3. Send diagnostics (above). The log names the same reason for each failed dictation.
 
+## Why did a letter I typed fire a murmur shortcut, like paste last on L?
+
+Your computer lost the moment you let go of a modifier key, so murmur's key listener still thought you were holding it. With Ctrl stuck that way, typing L reads as Ctrl+L, T as Ctrl+T, and N as Ctrl+N, and Option on its own reads as Ctrl+Option. Tapping the stuck key once (Ctrl, in that example) clears it at once.
+
+murmur now clears it for you on the Mac. When a key your shortcuts use has read as held for more than a second while you type, murmur asks macOS which modifier keys your hands are holding. If macOS says the key is up, murmur lets it go and stops trusting the listener's word about it until you really press it again. The question reads only the 4 modifier keys (Shift, Control, Option, Command), never a letter, and takes about a tenth of a second.
+
+Until murmur notices, usually a fraction of a second after you start typing, shortcut letters can still fire. Most of what they start comes to nothing: a paste or a Fix a word does nothing, and a dictation, note, or Transform take ends when you let go of the key, at most with the no-speech tone. There are 2 exceptions. If the stuck key went down less than a second before the letter, murmur cannot tell it from a real shortcut, so the paste, fix, or Transform goes through. And with Tap to start, tap to stop, a take started that way (a dictation from Option on its own, a note, or a Transform) keeps recording until you press its shortcut again, which finishes it the usual way.
+
+The listener holds its own list of held keys and changes a key's entry only when that key's own press or release reaches it. macOS can drop a release when it briefly switches the listener off, for example while murmur is busy for a moment, and the listener then reports the key held until it sees it again. Each time murmur clears one, the diagnostics log gets the line `[hotkeys] a missed key release was cleared`, which names no key. On Windows murmur has no way to ask yet, so tap the key once if it happens there.
+
 ## Why did murmur type words I never said, or words in another language, after a quiet take?
 
 Speech models sometimes invent words when they are handed near-silence, often in another language. murmur has 3 checks against it. When any of them finds no speech, nothing pastes, nothing is saved to history, and you hear the low no-speech tone.

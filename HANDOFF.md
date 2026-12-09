@@ -4,6 +4,7 @@ Live-verification items land here as stories complete. Check them off, then tell
 
 ## Now
 
+- [x] US-204 A key release the hook missed no longer turns typing into shortcuts (PR #73, merged to main 2026-12-08, ships in the next release): passed live on the Mac 2026-12-08 on the test build (LB: All checks pass). Claude read murmur.log for the 3 days after the install: no missed release happened and no letter fired a shortcut. If a letter ever fires one again, tap Ctrl once and tell Claude roughly when.
 - [x] US-191 Behind the cards: Solid (merged in #69, shipped in 0.1.22 on 2026-12-02): passed live, the Mac on 2026-12-02 on the test build and the work PC on 2026-12-03 (LB: both mac & pc pass).
 - [x] US-201 Lighter glass on Windows (merged in #70, shipped in 0.1.23 on 2026-12-03): passed live on the work PC 2026-12-04 (LB: pc checks pass too).
 - [x] US-190 Glass on Windows 11 (merged in #63, shipped in 0.1.21 on 2026-12-01): passed live on the work PC 2026-12-03 (LB: both mac & pc pass). The optional recording came in 2026-12-03 and was measured in US-201.
