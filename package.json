@@ -24,6 +24,7 @@
     "notices": "node scripts/gen-notices.js",
     "release:stable": "node scripts/stable-assets.js",
     "release:manifest": "node scripts/release-manifest.js",
+    "release:prune": "node scripts/release-prune.js",
     "site": "node site/build.js",
     "site:downloads": "node scripts/site-downloads.js"
   },
