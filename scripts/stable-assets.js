@@ -11,6 +11,8 @@
 // the release) to murmur-mac.dmg and murmur-windows.exe and uploads
 // them with --clobber. check fails when a copy is missing or differs,
 // and when the release is the latest also follows the permanent links.
+// Once a publish checks out, it also deletes the installers earlier
+// releases left in release/ folders on this Mac (release-prune.js, US-205).
 const { execFileSync } = require('node:child_process')
 const { createHash } = require('node:crypto')
 const { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync } = require('node:fs')
@@ -107,9 +109,22 @@ function publish(version, dryRun) {
       return true
     }
     gh(['release', 'upload', rel.tag, ...uploads, '--clobber', '--repo', REPO])
-    return check(version)
+    const ok = check(version)
+    if (ok) prune(version)
+    return ok
   } finally {
     rmSync(staging, { recursive: true, force: true })
+  }
+}
+
+/** Once a release checks out, delete the installers earlier releases
+ *  left on this Mac (US-205). Only a warning if it fails: the release
+ *  itself is done, and a nonzero exit here means it is not. */
+function prune(version) {
+  try {
+    execFileSync(process.execPath, [join(__dirname, 'release-prune.js'), version, '--apply'], { stdio: 'inherit' })
+  } catch (error) {
+    console.warn(`release prune did not finish (${error.message}); run npm run release:prune to see why`)
   }
 }
 
