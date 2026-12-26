@@ -64,6 +64,7 @@ export type NotesStatus = import('../main/notes').NotesStatus
 const api = {
   appVersion: (): Promise<string> => ipcRenderer.invoke('app:version'),
   openLicense: (): Promise<void> => ipcRenderer.invoke('app:license'),
+  openNotices: (): Promise<void> => ipcRenderer.invoke('app:notices'),
   getLicenseStatus: (): Promise<import('../main/license').LicenseStatus> => {
     return ipcRenderer.invoke('license:status')
   },

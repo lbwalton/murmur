@@ -1892,6 +1892,10 @@ export function App(): React.JSX.Element {
         <button className="link-btn" onClick={() => void bridge().openLicense()}>
           GPL-3.0-only
         </button>{' '}
+        ·{' '}
+        <button className="link-btn" onClick={() => void bridge().openNotices()}>
+          open source notices
+        </button>{' '}
         · copyright Eze Media LLC
       </footer>
       </div>

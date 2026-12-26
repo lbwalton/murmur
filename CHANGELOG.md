@@ -2,6 +2,10 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
+## 0.1.25 (unreleased)
+
+- Open source notices: a new link at the foot of murmur's window opens a folder with the licenses of the open source code inside murmur, from Electron and Chromium to the smallest package. The Mac app now carries all of them; before, some came only with the Windows app.
+
 ## 0.1.24 (2026-12-04)
 
 - Shortcuts wait for you to let go: Fix a word, Transform and Paste last dictation now wait until you let go of their shortcut's keys before they copy or paste, so holding a 3-key shortcut a moment longer no longer ends in select a word first. The Fix a word panel opens when you let go. If you are still holding the keys after 5 seconds, the pill says let go of the keys, then try again, and nothing is copied or pasted.
