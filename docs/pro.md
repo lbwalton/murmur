@@ -43,7 +43,7 @@ Once, quietly. 30 calendar days after you install murmur, Home shows one line un
 
 ## What is a founding member?
 
-Everyone who buys Pro on the website before the founders window ends, at the end of December 31, 2026, is a founding member forever, whether or not they enter the code FOUNDERS. Get Pro in the app opens the same checkout, so it counts too. The code takes $10 off at the Stripe checkout, so Pro is $39 instead of $49; it works only there, never in the App Store, and stops working when the window ends. Founding members keep a permanent 10% discount on every future paid product we make, including the cloud subscription and any paid iOS offering, and their license shows the founding member mark in settings.
+Everyone who buys Pro on the website before the founders window ends, at the end of December 31, 2026, is a founding member forever, whether or not they enter the code FOUNDERS. Get Pro in the app opens the same checkout, so it counts too. The code takes $10 off at the Stripe checkout, so Pro is $39 instead of $49; it works only there, never in the App Store, and stops working when the window ends. Founding members keep a permanent 10% discount on every future paid product we make, including the cloud subscription and any paid iOS offering, and their license shows the founding member mark in settings. If you get a refund, your founding membership and its discount end with it.
 
 ## Does murmur Pro cover my iPhone too?
 
@@ -67,6 +67,10 @@ Yes. Click **Deactivate** under Settings, murmur Pro: the app switches to the fr
 ## I lost my key. What do I do?
 
 Email support with your order id or receipt and a fresh key is issued. Keys are free to reissue for the same purchase, for as long as the purchase record exists, which is 10 years after you bought it.
+
+## Can I get a refund?
+
+Yes. Within 30 days of buying murmur Pro on the website, email support@murmurapp.app with your order id or receipt for a full refund. If you bought Pro on your iPhone, Apple handles the refund: ask at [reportaproblem.apple.com](https://reportaproblem.apple.com). The full answer is in the [terms of service](https://murmurapp.app/terms/).
 
 ## How do I buy murmur Pro?
 

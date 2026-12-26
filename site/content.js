@@ -43,6 +43,7 @@ function content(site, { supportEmail = '', now = Date.now() } = {}) {
     docSource: (name, ref = 'main') => `${REPO}/blob/${ref}/docs/${name}.md`,
     compare: `${site}/wispr-flow-alternative/`,
     privacy: `${site}/privacy/`,
+    terms: `${site}/terms/`,
     windowsScreen: `${site}/docs/download/#what-does-windows-protected-your-pc-mean-when-i-install-murmur`,
     groqKeys: 'https://console.groq.com/keys',
     license: 'https://www.gnu.org/licenses/gpl-3.0.html'
@@ -167,7 +168,7 @@ function content(site, { supportEmail = '', now = Date.now() } = {}) {
     }
   ]
 
-  return { links, facts, title, description, faq, compare: compare(links, facts), privacy: privacy(links, supportEmail), security: security(links, supportEmail), support: support(links, supportEmail) }
+  return { links, facts, title, description, faq, compare: compare(links, facts), privacy: privacy(links, supportEmail), security: security(links, supportEmail), support: support(links, supportEmail), terms: terms(links, facts, supportEmail) }
 }
 
 /** The address as a link, or the issues page when the build has none. */
@@ -432,6 +433,176 @@ function security(links, supportEmail) {
   }
 }
 
+// The terms of service (US-206). The checkout tells buyers murmur Pro comes
+// "in accordance with their terms", so this is the page it means. 3 rules
+// for a change here:
+// - The Mac and Windows apps are GPL-3.0, which lets no one add limits to
+//   it, so these terms cover the site, Pro and support, never the right to
+//   run, change or share the software.
+// - The refund is LB's rule of 2026-10-19 (US-108): a full refund within 30
+//   days, with a valid order. docs/pro.md gives the same answer. Link's own
+//   refund route is separate, and turns down a change of mind.
+// - What the app costs is said as of today, never as a promise for good.
+// Checked 2026-12-25: who sells Pro on the website, the receipts, the
+// statement line and Link's own refund route (docs.stripe.com/payments/
+// managed-payments/how-it-works, link.com/terms, and the live checkout,
+// which reads Sold through Link); and that Apple's standard agreement covers
+// an App Store app with none of its own (the stdeula page linked below).
+const REFUND_DAYS = 30
+function terms(links, facts, supportEmail) {
+  return {
+    title: 'Terms of service: murmur',
+    description: `The terms for murmurapp.app, murmur Pro, and support, in plain words: what you get, the ${REFUND_DAYS}-day refund, the open source license, and what we are responsible for.`,
+    h1: 'Terms of service.',
+    lede: 'These are the terms between you and Eze Media LLC, the company that makes murmur, for this website, murmur Pro, and support. "We" means Eze Media LLC.',
+    updated: '2026-12-25',
+    summary: [
+      ['The app.', ['The Mac and Windows apps are free today, and open source under GPL-3.0. Nothing here limits the rights that license gives you.']],
+      ['murmur Pro.', [`An optional one-time purchase of $${facts.proPrice}. It is not a subscription.`]],
+      ['Refunds.', [`A full refund within ${REFUND_DAYS} days of buying Pro on the website.`]],
+      ['Your words.', ['They are yours. The apps never send them to us on their own.']]
+    ],
+    items: [
+      {
+        q: 'What do these terms cover?',
+        a: [
+          'This website, murmur Pro, and the help we give. By using the website, buying murmur Pro, or asking for support, you agree to them. The apps themselves come under their own licenses, described next, and what happens to your data is on ',
+          { text: 'the privacy page', href: links.privacy },
+          '.'
+        ]
+      },
+      {
+        q: 'What license do the murmur apps come with?',
+        a: ['It depends on the device. If these terms and an app\'s license ever disagree about the app, the license wins:'],
+        points: [
+          [
+            'Mac and Windows.',
+            [
+              'The apps are free software under the ',
+              { text: 'GNU General Public License, version 3', href: links.license },
+              '. You can run them for any purpose, read the source, change it, and share it under that license. Nothing in these terms limits those rights.'
+            ]
+          ],
+          [
+            'iPhone.',
+            [
+              'Once murmur is listed on the App Store, a copy from there comes under ',
+              { text: "Apple's standard license agreement", href: 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/' },
+              '.'
+            ]
+          ],
+          [
+            'Code by others.',
+            ['The open source parts inside the Mac and Windows apps keep their own licenses. ', { text: 'The third-party notices', href: `${links.repo}/blob/main/THIRD-PARTY-NOTICES.md` }, ' list the packages we add, and Electron, which the apps are built on, carries its own.']
+          ]
+        ]
+      },
+      {
+        q: 'What does murmur cost?',
+        a: [
+          `The app is free today. murmur Pro is an optional one-time purchase of $${facts.proPrice}, plus any tax, which the checkout shows before you pay. Your transcription provider is a separate company, and it may charge you for what you use on your own key. If we offer another paid product later, it will have its own price and terms, and buying it will be your choice.`
+        ]
+      },
+      {
+        q: 'What do I get when I buy murmur Pro?',
+        a: [
+          'Bought on the website, you get a license key for Mac and Windows, sent to the email address you pay with, that turns on the Pro features. ',
+          { text: 'What Pro includes', href: links.doc('pro') },
+          ' is listed in the docs. The details:'
+        ],
+        points: [
+          ['No subscription.', ['You pay once, and nothing renews.']],
+          ['Your devices.', ['A single purchase covers murmur on your own Mac, Windows, and iPhone devices, wherever the app is available for them. A license key does not work on iPhone, so to add your other device, email us with your order id: we send an App Store code for the iPhone, or a key for the computer. The key is for you: please do not share, post, or resell it.']],
+          ['It keeps working.', ['The app checks the key on your computer, with no licensing server, so it does not stop working if our website goes away.']],
+          ['A lost key.', ['Write to us with your order id or receipt and we send a new one at no cost, for as long as we keep the purchase record, which is 10 years.']],
+          ['Founding members.', ['If your purchase made you a founding member, you keep 10% off every future paid product we make.']]
+        ]
+      },
+      {
+        q: 'Who takes my payment?',
+        a: [
+          'On the website, the checkout is run by Stripe and the purchase is sold through Link, a Stripe company. Your receipt comes from Link, your statement shows LINK.COM, and ',
+          { text: "Link's terms", href: 'https://link.com/terms' },
+          ' also apply to the payment. On iPhone, Apple takes the payment under its own terms. To buy, you must be old enough to make a contract where you live, or have a parent or guardian buy it for you.'
+        ]
+      },
+      {
+        q: 'Can I get a refund?',
+        a: [`Yes. You can get a full refund within ${REFUND_DAYS} days of buying murmur Pro on the website:`],
+        points: [
+          ['How to ask.', [...(supportEmail ? ['Email ', ask(links, supportEmail)] : ['Email support']), ` with your order id or receipt. The ${REFUND_DAYS}-day refund comes from us, so ask us for it.`]],
+          [
+            'Through Link.',
+            ['For a problem with the payment itself, you can also ask ', { text: "Link's support", href: 'https://support.link.com/topics/sold-through-link' }, ', which decides under its own refund policy.']
+          ],
+          ['Bought in the App Store.', ['Apple handles those refunds. Ask at ', { text: 'reportaproblem.apple.com', href: 'https://reportaproblem.apple.com' }, '.']],
+          ['After a refund.', ['Your murmur Pro purchase ends and the key is no longer yours to use, so please remove it: in Settings, under murmur Pro, click Deactivate, then Forget key. If you were a founding member, that and its 10% off end too. The free app is still yours to use.']],
+          ['Your legal rights.', ['If the law where you live gives you more time or other rights, you keep them.']]
+        ]
+      },
+      {
+        q: 'What am I responsible for?',
+        a: ['A few things only you can take care of:'],
+        points: [
+          ['Your provider.', ['You choose the transcription provider, and its terms, limits, and charges are between you and it. Keep your API key private.']],
+          ['What you record.', ['If other people can be heard, make sure you have any permission the law asks for.']],
+          ['Checking the text.', ['Speech recognition and cleanup make mistakes. Read the text before you send it or rely on it, above all for anything medical, legal, financial, or about safety.']],
+          [
+            'This website.',
+            ['Please do not attack it, overload it, or use it to harm anyone. Good faith security research is welcome: ', { text: 'the security policy', href: `${links.repo}/blob/main/SECURITY.md` }, ' says what is in scope and how to report a problem.']
+          ]
+        ]
+      },
+      {
+        q: 'Who owns what I dictate?',
+        a: [
+          'You do. We claim no rights in your recordings, your words, or your notes, and the apps never send them to us on their own. If you send us something to get help, we use it as ',
+          { text: 'the privacy page', href: links.privacy },
+          ' says.'
+        ]
+      },
+      {
+        q: 'Is there a warranty, and what if something goes wrong?',
+        a: ['Please read this part closely:'],
+        points: [
+          [
+            'No warranty.',
+            [
+              'To the extent the law allows, the website, murmur Pro, and our support are provided as is, with no warranty of any kind, express or implied, including any implied warranty of merchantability, fitness for a particular purpose, or non-infringement. We do not promise that they will always work or be free of mistakes.'
+            ]
+          ],
+          ['The apps.', ["The apps' own licenses have their own warranty and liability terms, and those apply to the apps."]],
+          [
+            'A limit on what we owe.',
+            [
+              'To the extent the law allows, Eze Media LLC is not liable for indirect, incidental, special, or consequential losses, or for lost data, profits, or business. The most we owe you for everything these terms cover is the amount you paid for murmur Pro.'
+            ]
+          ],
+          ['What this does not change.', [`Some places do not allow these limits, so they may not all apply to you. Nothing here takes away rights the law gives you as a consumer, or the ${REFUND_DAYS}-day refund.`]]
+        ]
+      },
+      {
+        q: 'Which law applies to these terms?',
+        a: [
+          "The law of the State of California, where Eze Media LLC is registered, without its rules on choosing another place's law. If you are a consumer, you also keep any protection the law where you live gives you."
+        ]
+      },
+      {
+        q: 'Can these terms change?',
+        a: [
+          'Yes. When they do, this page changes, with the new date at the bottom, and the new terms apply from that date on. A purchase you already made keeps the terms from the day you bought it. Every earlier version stays public in ',
+          { text: "murmur's source code", href: links.repo },
+          '.'
+        ]
+      },
+      {
+        q: 'Who do I ask about these terms?',
+        a: ['Eze Media LLC makes murmur. ', ...(supportEmail ? ['Write to ', ask(links, supportEmail)] : ['Please ', ask(links, supportEmail)]), '. If a part of these terms turns out not to be valid, the rest still applies.']
+      }
+    ]
+  }
+}
+
 // The support page the App Store listing links to (ios/prd.json IOS-026).
 // Apple requires that it leads to real contact information, so a deploy
 // build refuses to run without the support address (site/build.js).
@@ -619,4 +790,4 @@ function compare(links, facts) {
   }
 }
 
-module.exports = { content, DOCS }
+module.exports = { content, DOCS, REFUND_DAYS }

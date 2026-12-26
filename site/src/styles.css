@@ -140,6 +140,16 @@ button {
   gap: 20px;
 }
 
+/* The footer's links wrap on a phone; on 1 line they are wider than it. */
+.bottom nav {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+
+.bottom nav a {
+  white-space: nowrap;
+}
+
 .top nav a,
 .bottom nav a {
   font-family: var(--font-mono);

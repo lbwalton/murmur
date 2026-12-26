@@ -6,7 +6,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, relative, sep } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { content } from './content'
+import { content, REFUND_DAYS } from './content'
 import { FINGERPRINTED_PATHS } from './headers'
 import PRO from '../shared/pro.json'
 
@@ -194,6 +194,73 @@ describe('what the site says about counting downloads', () => {
   })
 })
 
+describe('the terms of service (US-206)', () => {
+  const { terms, links } = content(SITE, { supportEmail: EMAIL })
+  const item = (q) => {
+    const found = terms.items.find((i) => i.q === q)
+    expect(found, q).toBeDefined()
+    return allText([found])
+  }
+  // Every word a visitor or a search result shows, not only the answers.
+  const whole = (page) => [page.title, page.description, page.h1, page.lede, ...page.summary.map(([lead, rest]) => `${lead} ${plain(rest)}`), allText(page.items)].join(' ')
+
+  it('asks questions people ask, and carries the date it last changed', () => {
+    for (const { q } of terms.items) expect(q).toMatch(/\?$/)
+    expect(terms.updated).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  // GPL-3.0 section 10: no further restrictions on the rights it grants.
+  it('never limits the rights the open source license gives', () => {
+    const text = item('What license do the murmur apps come with?')
+    expect(text).toContain('Nothing in these terms limits those rights')
+    expect(text).toContain('the license wins')
+    expect(item('What do these terms cover?')).toContain('The apps themselves come under their own licenses')
+    expect(item('Is there a warranty, and what if something goes wrong?')).toContain('those apply to the apps')
+    expect(whole(terms)).not.toMatch(/(?:may|must|can|do|shall)(?: ?not|n't) (?:copy|modify|change|share|redistribute|run|use|fork|sell)\b(?!, post, or resell it)/i)
+  })
+
+  it('gives the same refund as the Pro doc, and sends iPhone buyers to Apple', () => {
+    const md = readFileSync(join(__dirname, '..', 'docs', 'pro.md'), 'utf8')
+    const doc = md.split('## Can I get a refund?')[1].split('\n## ')[0]
+    for (const text of [item('Can I get a refund?'), doc]) {
+      expect(text).toContain(`ithin ${REFUND_DAYS} days of buying murmur Pro on the website`)
+      expect(text).toContain('full refund')
+      expect(text).toContain('order id or receipt')
+      expect(text).toContain('Apple handles')
+      expect(text).toContain(EMAIL)
+    }
+    expect(REFUND_DAYS).toBe(30)
+  })
+
+  // LB, 2026-12-25: a refund ends founding membership; California law applies.
+  it('ends founding membership with a refund, in the terms and the Pro doc, and names the law', () => {
+    const md = readFileSync(join(__dirname, '..', 'docs', 'pro.md'), 'utf8')
+    expect(item('Can I get a refund?')).toContain('If you were a founding member, that and its 10% off end too')
+    expect(md.split('## What is a founding member?')[1].split('\n## ')[0]).toContain('your founding membership and its discount end with it')
+    expect(item('Which law applies to these terms?')).toContain('State of California')
+  })
+
+  it('names only the price in shared/pro.json, in the founders window and after it', () => {
+    for (const now of ['2026-12-31T23:00:00-08:00', '2027-01-01T00:00:00-08:00']) {
+      const page = content(SITE, { supportEmail: EMAIL, now: Date.parse(now) }).terms
+      const text = whole(page)
+      expect(new Set([...text.matchAll(/\$(\d+)/g)].map((m) => Number(m[1])))).toEqual(new Set([PRO.price]))
+      expect(text).not.toContain(PRO.founders.code)
+    }
+  })
+
+  it('says the app is free today, and never promises it for good', () => {
+    expect(item('What does murmur cost?')).toContain('The app is free today')
+    expect(whole(terms)).not.toMatch(/free forever|forever free|always (?:be )?free|free for good/i)
+  })
+
+  it('keeps legal rights, and still says where to write without a support address', () => {
+    expect(item('Is there a warranty, and what if something goes wrong?')).toContain('Nothing here takes away rights the law gives you as a consumer')
+    const last = content(SITE).terms.items.at(-1).a
+    expect(last.some((p) => typeof p !== 'string' && p.href === links.issues)).toBe(true)
+  })
+})
+
 describe('the support page', () => {
   it('leads with the support address when there is one', () => {
     const { support } = content(SITE, { supportEmail: EMAIL })
@@ -299,6 +366,19 @@ describe('the site build (IOS-026)', () => {
       }
       expect(read('sitemap.xml')).toContain(`${SITE}/security/`)
       expect(read('llms.txt')).toContain(`${SITE}/security/`)
+    })
+
+    it('writes the terms, and lists them in every footer, the sitemap and llms.txt (US-206)', () => {
+      const html = read('terms/index.html')
+      for (const fact of ['id="summary"', 'Can I get a refund?', `mailto:${EMAIL}`, 'GNU General Public License', 'Last changed']) {
+        expect(html).toContain(fact)
+      }
+      expect(html).not.toMatch(/<script(?![^>]*(?:src=|application\/ld\+json))/)
+      for (const file of ['index.html', 'docs/index.html', 'docs/pro/index.html', 'privacy/index.html', 'terms/index.html', '404.html']) {
+        expect(read(file), file).toContain('href="/terms/"')
+      }
+      expect(read('sitemap.xml')).toContain(`${SITE}/terms/`)
+      expect(read('llms.txt')).toContain(`${SITE}/terms/`)
     })
 
     it('writes both pages, with their questions and the address', () => {

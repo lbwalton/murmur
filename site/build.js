@@ -52,7 +52,7 @@ if ((process.env.CF_PAGES || process.env.SITE_DEPLOY) && !SUPPORT_EMAIL) {
   console.error('site: set SUPPORT_EMAIL (support@murmurapp.app) before a deploy build; the support page must carry it')
   process.exit(1)
 }
-const { links, facts, title, description, faq: allFaq, compare, privacy, security, support } = content(SITE_URL, { supportEmail: SUPPORT_EMAIL })
+const { links, facts, title, description, faq: allFaq, compare, privacy, security, support, terms } = content(SITE_URL, { supportEmail: SUPPORT_EMAIL })
 // The home answers: one that points at a doc (its doc) shows only when
 // that doc is on the site, since a deploy reads the docs at the release it
 // serves, which may not have it yet (the iPhone doc). Set once the docs
@@ -300,6 +300,7 @@ function footerHtml() {
         <a href="/wispr-flow-alternative/">murmur vs Wispr Flow</a>
         <a href="/support/">support</a>
         <a href="/privacy/">privacy</a>
+        <a href="/terms/">terms</a>
         <a href="/security/">security</a>
         <a href="${links.releases}" target="_blank" rel="noopener noreferrer">releases</a>
         <a href="${links.repo}" target="_blank" rel="noopener noreferrer">source</a>
@@ -409,6 +410,7 @@ function sitemapXml(docs) {
     ['/wispr-flow-alternative/', compareDate(), '0.9'],
     ['/privacy/', privacy.updated, '0.5'],
     ['/security/', security.updated, '0.5'],
+    ['/terms/', terms.updated, '0.4'],
     ['/support/', gitDate('site/content.js'), '0.6'],
     ['/docs/', [...docs.map((d) => d.updated), gitDate('site/content.js')].sort().at(-1), '0.8'],
     ...docs.map((d) => [`/docs/${d.name}/`, d.updated, '0.7'])
@@ -451,6 +453,7 @@ ${docs.map((d) => `- ${d.title}: ${links.doc(d.name)}`).join('\n')}
 - ${SITE_URL}/support/ : how to get help
 - ${SITE_URL}/privacy/ : what leaves each device, and why (murmur collects nothing)
 - ${SITE_URL}/security/ : for security reviewers: data flow, keys, updates, signing, what murmur does not have, and how to report a problem
+- ${SITE_URL}/terms/ : terms of service: the app's license, buying murmur Pro, refunds, and what Eze Media LLC is responsible for
 
 ## Compared with Wispr Flow
 ${c.answer}
@@ -783,7 +786,7 @@ function comparePage(font) {
 }
 
 /** A page of questions and short answers, like a doc: privacy and support
- *  (IOS-026), each heading a question with GitHub's anchor. */
+ *  (IOS-026), security (US-124), and the terms (US-206), each heading a question with GitHub's anchor. */
 function infoPage({ path, name, info, font }) {
   const answer = (item) =>
     `<p>${answerHtml(item.a)}</p>${
@@ -1018,6 +1021,7 @@ async function main() {
     ['/wispr-flow-alternative/', 'wispr-flow-alternative/index.html', comparePage(font.file)],
     ['/privacy/', 'privacy/index.html', infoPage({ path: '/privacy/', name: 'privacy', info: privacy, font: font.file })],
     ['/security/', 'security/index.html', infoPage({ path: '/security/', name: 'security', info: security, font: font.file })],
+    ['/terms/', 'terms/index.html', infoPage({ path: '/terms/', name: 'terms', info: terms, font: font.file })],
     ['/support/', 'support/index.html', infoPage({ path: '/support/', name: 'support', info: support, font: font.file })],
     ['/404', '404.html', notFoundPage(font.file)]
   ]
