@@ -471,6 +471,17 @@ With Updates set to Off, the item is hidden, so murmur still asks GitHub for not
 
 The home tab keeps a quiet what's new line beside its title; a small amber dot appears when the running version is newer than the last one you looked at. Open it to read the current version's changes in plain language. The same text lives in the repo's CHANGELOG.md and on each GitHub release.
 
+## Where are the licenses for the open source code inside murmur?
+
+At the foot of murmur's window, click **open source notices**. A folder opens with 4 files, all on your computer, so it works offline:
+
+- `LICENSE.txt`: murmur's own license, GPL-3.0.
+- `THIRD-PARTY-NOTICES.txt`: the packages murmur adds, each with its license.
+- `LICENSE.electron.txt`: the license of Electron, which murmur is built on.
+- `LICENSES.chromium.html`: Chromium, Node.js, FFmpeg, and the hundreds of smaller projects inside Electron. It opens in your browser.
+
+On a Mac the folder is inside the app, at `murmur.app/Contents/Resources/licenses`. On Windows it is `resources\licenses` in the folder murmur is installed in.
+
 ## What is the Price refresh setting?
 
 murmur ships with a provider catalog: presets, model rates, and billing notes, each rate carrying the date it was verified against the vendor. Price refresh lives under Settings, Provider and keys, Cost and defaults. With it on (the default), murmur downloads the newest catalog from the murmur repo once at launch, so the cost estimates stay current between app updates. It is a read-only file fetch from the same GitHub host the auto-updater already contacts, with nothing about you attached. Turn it off and murmur uses the rates this version shipped with. Either way, dictation never waits on it.

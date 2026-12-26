@@ -16,15 +16,21 @@
 // It first checks that app.asar holds every module the app needs at run
 // time (scripts/lib/packed-modules.js), so a build packed from an
 // incomplete node_modules fails here instead of stopping at launch.
+//
+// It also fills the app's licenses folder (US-207, scripts/lib/notices.js),
+// before the app is signed, so the signature covers those files too.
 const { join } = require('node:path')
 const { listPackage } = require('@electron/asar')
+const { writeAppNotices } = require('./lib/notices')
 const { missingModules, runtimeModules } = require('./lib/packed-modules')
 
+const resourcesOf = (context) =>
+  context.electronPlatformName === 'darwin'
+    ? join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`, 'Contents', 'Resources')
+    : join(context.appOutDir, 'resources')
+
 function checkPackedModules(context) {
-  const resources =
-    context.electronPlatformName === 'darwin'
-      ? join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`, 'Contents', 'Resources')
-      : join(context.appOutDir, 'resources')
+  const resources = resourcesOf(context)
   const missing = missingModules(runtimeModules(context.packager.projectDir), listPackage(join(resources, 'app.asar')))
   if (missing.length > 0) {
     throw new Error(`app.asar is missing ${missing.join(', ')}. Run npm ci in this folder, then build again.`)
@@ -35,6 +41,13 @@ exports.default = async function afterPack(context) {
   if (!['darwin', 'win32'].includes(context.electronPlatformName)) return
   if (context.appOutDir.endsWith('-temp')) return
   checkPackedModules(context)
+  writeAppNotices({
+    platform: context.electronPlatformName,
+    root: context.packager.projectDir,
+    appOutDir: context.appOutDir,
+    resources: resourcesOf(context),
+    electronVersion: context.packager.info.framework.version
+  })
   const fuses = await context.packager.generateFuseConfig({
     enableEmbeddedAsarIntegrityValidation: true,
     onlyLoadAppFromAsar: true

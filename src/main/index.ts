@@ -702,6 +702,11 @@ app.whenReady().then(async () => {
     const { shell } = await import('electron')
     await shell.openExternal('https://www.gnu.org/licenses/gpl-3.0.html')
   })
+  ipc.handle('app:notices', async () => {
+    const { shell } = await import('electron')
+    const { noticesFolder, openNotices } = await import('./notices')
+    await openNotices(noticesFolder(process.resourcesPath, app.isPackaged), shell)
+  })
 
   // Copy for the history view: sandboxed renderers route through main.
   // Report this take (US-130): the person's own mail app, to 1 address.
