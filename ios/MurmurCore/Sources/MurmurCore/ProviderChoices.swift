@@ -38,6 +38,14 @@ extension ProviderCatalog.Provider {
     public func url(for role: ProviderRole) -> String {
         role == .cleanup ? (llmBaseUrl ?? baseUrl) : baseUrl
     }
+
+    /// The cleanup models to offer. OpenRouter routes to hundreds, so its
+    /// model is typed: the iPhone's picker takes only the ids it lists, and
+    /// the 3 the catalog has are for desktop, whose list takes any id too
+    /// (IOS-038).
+    public var suggestedCleanupModels: [String] {
+        id == "openrouter" ? [] : llmModels.map(\.id)
+    }
 }
 
 public enum BaseURL {

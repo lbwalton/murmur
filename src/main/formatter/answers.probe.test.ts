@@ -2,7 +2,7 @@
 // Live probe for the answer check (ios/prd.json IOS-032): what the real
 // cleanup model gives back for short questions and requests it might
 // answer, beside the cleanups the check must keep, through the exact
-// formatter, prompt, and validation the app ships. One call at a time,
+// formatter, prompt, and validation the iPhone ships. One call at a time,
 // so a rate limit never reads as a miss. Skipped unless a key is set.
 //
 //   MURMUR_PROBE_KEY=... npx vitest run src/main/formatter/answers.probe.test.ts
@@ -20,7 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import formatSpec from '../../../shared/format-spec.json'
 import { type FormatSpec, formatTranscript } from '../../shared/formatter'
-import { polishTranscript, validatePolish } from './llm'
+import { IPHONE_CHECKS, polishTranscript, validatePolish } from './llm'
 
 const KEY = process.env.MURMUR_PROBE_KEY ?? ''
 const BASE_URL = process.env.MURMUR_PROBE_BASE_URL ?? 'https://api.groq.com/openai/v1'
@@ -230,7 +230,7 @@ async function askOnce(input: string, system: string | null, settings: (typeof S
   const polished = await polishTranscript(
     input,
     { baseUrl: BASE_URL, model: MODEL, apiKey: KEY },
-    { fetchImpl: recording, timeoutMs: 30_000, ...settings, onFallback: (reason) => (fallback = reason) }
+    { fetchImpl: recording, timeoutMs: 30_000, ...settings, checks: IPHONE_CHECKS, onFallback: (reason) => (fallback = reason) }
   )
   return { candidate, fallback, typed: polished ?? input }
 }
@@ -242,7 +242,11 @@ function replay(files: string[]): Record_[] {
       const probe = CASES.find((p) => p.text === r.text)
       if (!probe) throw new Error(`no case for ${r.text}`)
       if (r.candidate === '') return r
-      const verdict = validatePolish(r.input, r.candidate, { smartLists: r.smartLists, corrections: r.corrections })
+      const verdict = validatePolish(r.input, r.candidate, {
+        smartLists: r.smartLists,
+        corrections: r.corrections,
+        checks: IPHONE_CHECKS
+      })
       return {
         ...r,
         fallback: verdict.ok ? '' : `validate: ${verdict.reason}`,

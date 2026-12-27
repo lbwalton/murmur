@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift 6 with Swift Testing and Foundation's `NSRegularExpression`; TypeScript with vitest on desktop; JSON in `shared/`.
 
-**Spec:** `ios/prd.json` IOS-003 and `conventions.parity`, approved by LaBroi on 2026-10-10. Also `CLAUDE.md`. The TypeScript being ported: `src/shared/formatter.ts`, `dictionary.ts`, `expansions.ts`, `speech-gate.ts`, `wav.ts`, and `catalog.ts`.
+**Spec:** `ios/prd.json` IOS-003 and `conventions.parity`, approved by LB on 2026-10-10. Also `CLAUDE.md`. The TypeScript being ported: `src/shared/formatter.ts`, `dictionary.ts`, `expansions.ts`, `speech-gate.ts`, `wav.ts`, and `catalog.ts`.
 
 **Proven before writing:** every Swift and TypeScript block below ran before this plan was saved. A scratch copy of MurmurCore ran all 55 formatter vectors, 11 signals, 13 transcripts, 6 trailing strips, 6 WAV cases, and the catalog tests: 22 tests, all green. Four sabotage checks proved the vectors bite: Swift's default rounding failed the WAV halves case, ICU's own `\b` failed the ASCII word edge vector, ICU's case folding failed the sharp s vector, and plain alphabetical ties failed both comma and colon vectors. A scratch copy of desktop's shared code with the new tests failed exactly where each task says it fails, then passed (125 tests) after the changes, and `tsc` was clean. Every expected value in the new vector files was computed by desktop's own code. A review gate on the first draft found two parity gaps (ICU's case folding, and an ordering rule that would have changed desktop output); both are fixed here and pinned by vectors.
 
@@ -20,10 +20,10 @@
 - Every `.ts` and `.swift` file starts with `// SPDX-License-Identifier: GPL-3.0-only`.
 - JSON in `shared/` is written as `JSON.stringify(value, null, 2)` plus a newline, like the files already there.
 - The product name is always lowercase murmur. No em dashes or spaced hyphens as clause separators in copy, comments, test names, or commits.
-- Commits start with `IOS-003:`. Commit, then `git pull --rebase` (git refuses a rebase pull while files are staged). That pulls `origin/feature/ios`, which is published as draft PR #11; never rebase onto main, which would rewrite pushed commits, and bring main in only with LaBroi's OK.
+- Commits start with `IOS-003:`. Commit, then `git pull --rebase` (git refuses a rebase pull while files are staged). That pulls `origin/feature/ios`, which is published as draft PR #11; never rebase onto main, which would rewrite pushed commits, and bring main in only with LB's OK.
 - Before every commit: `npm run typecheck`, `npm run test`, `npm run ios:test`, and `npm run ios:smoke`, and `npm run smoke` whenever the task changes `shared/` or code desktop runs (`conventions.verify`). `swift test --package-path ios/MurmurCore` is the fast loop while working.
 - Clean room: never open `~/Projects/undertone`, `~/Projects/the-peoples-voice-flow`, or `~/Projects/OpenWhisp`.
-- Never push without LaBroi's OK, and run the review gate (an independent reviewer agent over the full diff) before any push.
+- Never push without LB's OK, and run the review gate (an independent reviewer agent over the full diff) before any push.
 
 ## Review Focus
 
@@ -2304,4 +2304,4 @@ git commit -m "IOS-003 passes: MurmurCore gives desktop's answers on every share
 git pull --rebase
 ```
 
-Push only with LaBroi's OK, after the review gate.
+Push only with LB's OK, after the review gate.

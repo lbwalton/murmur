@@ -31,7 +31,7 @@ enum Pad {
     /// After Note in the pill's menu (IOS-023), until the take starts.
     static let noteNext = "Next take is a note"
     static let noteMenu = "Note"
-    /// Under the pill once a note lands (LaBroi, 2026-10-18).
+    /// Under the pill once a note lands (LB, 2026-10-18).
     static let openNote = "Open note"
     /// Transform in the pill's menu, offered with text selected (IOS-024),
     /// and what the pad says once the rewrite is in, or waits.
@@ -157,7 +157,7 @@ enum Pad {
         let on: Bool
     }
 
-    /// Note is one switch (LaBroi, 2026-10-18): the same item, checked
+    /// Note is one switch (LB, 2026-10-18): the same item, checked
     /// while the next take is a note.
     static func noteItem(armed: Bool) -> MenuItem {
         MenuItem(title: noteMenu, symbol: "note.text", on: armed)

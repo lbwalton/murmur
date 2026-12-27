@@ -55,9 +55,9 @@ import Testing
     /// The dictionary's spellings ride along as a prompt (IOS-013); an empty
     /// one sends none.
     @Test func theSpellingHintRidesAlongAsAPrompt() throws {
-        let hinted = try #require(Transcription.request(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "LaBroi, Eze Media.", boundary: "b"))
+        let hinted = try #require(Transcription.request(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "Siobhan, Eze Media.", boundary: "b"))
         let text = String(decoding: try #require(hinted.httpBody), as: UTF8.self)
-        #expect(text.contains("name=\"prompt\"\r\n\r\nLaBroi, Eze Media.\r\n"))
+        #expect(text.contains("name=\"prompt\"\r\n\r\nSiobhan, Eze Media.\r\n"))
         let blank = try #require(Transcription.request(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "  ", boundary: "b"))
         #expect(!String(decoding: try #require(blank.httpBody), as: UTF8.self).contains("name=\"prompt\""))
     }
@@ -85,8 +85,8 @@ import Testing
     /// A provider that refuses the hint still hears the take: it is sent
     /// once more without it. A take refused with no hint is not.
     @Test func aRefusedHintIsDroppedAndTheTakeSentAgain() async {
-        let refused = Replies([(400, "{}"), (200, #"{"text":"la broy called"}"#)])
-        #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "LaBroi.", send: refused.send) == .words("la broy called"))
+        let refused = Replies([(400, "{}"), (200, #"{"text":"shiv on called"}"#)])
+        #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "Siobhan.", send: refused.send) == .words("shiv on called"))
         #expect(refused.prompted.withLock { $0 } == [true, false])
         let plain = Replies([(400, "{}"), (200, #"{"text":"never"}"#)])
         #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, send: plain.send) == .failed(.badrequest, detail: "http 400"))
@@ -97,14 +97,14 @@ import Testing
     /// the hint's own spellings are heard again without it, so the hint is
     /// never typed in your place, and a take of only your word still gets it.
     @Test func anEchoedHintIsHeardAgainWithoutIt() async {
-        let hint = "LaBroi, Eze Media, murmur."
-        let echoed = Replies([(200, #"{"text":"LaBroi, Eze Media, murmur."}"#), (200, #"{"text":""}"#)])
+        let hint = "Siobhan, Eze Media, murmur."
+        let echoed = Replies([(200, #"{"text":"Siobhan, Eze Media, murmur."}"#), (200, #"{"text":""}"#)])
         #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, prompt: hint, send: echoed.send) == .words(""))
         #expect(echoed.prompted.withLock { $0 } == [true, false])
-        let alone = Replies([(200, #"{"text":"LaBroi."}"#), (200, #"{"text":"La Broy."}"#)])
-        #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, prompt: hint, send: alone.send) == .words("La Broy."))
-        let spoken = Replies([(200, #"{"text":"LaBroi called Eze Media."}"#)])
-        #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, prompt: hint, send: spoken.send) == .words("LaBroi called Eze Media."))
+        let alone = Replies([(200, #"{"text":"Siobhan."}"#), (200, #"{"text":"Shiv On."}"#)])
+        #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, prompt: hint, send: alone.send) == .words("Shiv On."))
+        let spoken = Replies([(200, #"{"text":"Siobhan called Eze Media."}"#)])
+        #expect(await Transcription.run(wav: wav, baseUrl: groq, model: "m", key: key, prompt: hint, send: spoken.send) == .words("Siobhan called Eze Media."))
         #expect(spoken.prompted.withLock { $0 } == [true])
     }
 

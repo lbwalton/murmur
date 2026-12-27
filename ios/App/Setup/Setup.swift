@@ -2,8 +2,8 @@
 // First run (ios/prd.json IOS-011): three steps in order, allow the
 // microphone, add a key, and add the murmur keyboard with Full Access, then a
 // practice take. The key comes before the keyboard and the first take
-// (LaBroi, 2026-10-16), and the keyboard and Full Access are one step, since
-// both switches are on the same page in Settings (LaBroi, 2026-10-17). Each
+// (LB, 2026-10-16), and the keyboard and Full Access are one step, since
+// both switches are on the same page in Settings (LB, 2026-10-17). Each
 // step's status comes from the world (the microphone permission, the
 // keyboard's own report, a saved key) plus what you skipped here, so a step
 // done in Settings checks itself when you come back. Any step can be

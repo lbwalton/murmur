@@ -6,8 +6,8 @@ Short answers first, details after.
 
 Pick your computer:
 
-- **Mac:** [murmur-mac.dmg](https://github.com/lbwalton/murmur/releases/latest/download/murmur-mac.dmg)
-- **Windows:** [murmur-windows.exe](https://github.com/lbwalton/murmur/releases/latest/download/murmur-windows.exe)
+- **Mac:** [murmur-mac.dmg](https://murmurapp.app/dl/mac)
+- **Windows:** [murmur-windows.exe](https://murmurapp.app/dl/windows)
 - **iPhone:** on its way to the App Store; see below.
 
 The Mac and Windows links always serve the newest release, so they are safe to bookmark and share. murmur is free to download and open source (GPL-3.0). You bring your own transcription key; the setup wizard walks you through getting a free one. Every version, with its release notes, is also listed on the [releases page](https://github.com/lbwalton/murmur/releases).
@@ -50,6 +50,26 @@ Some Windows 11 PCs have Smart App Control turned on. It blocks apps that are no
 That is a real trade: Smart App Control is one of several protections Windows runs (Microsoft Defender keeps scanning either way). If you would rather keep it on, the signed installer will run with it on.
 
 Verified 2026-09-26 against Microsoft's [Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
+
+## How do I check that my download is the real one?
+
+Each release publishes a `SHA256SUMS` file listing a fingerprint for every installer. Compare yours with the matching line from the release's page on [GitHub](https://github.com/lbwalton/murmur/releases).
+
+On a Mac, open Terminal in your Downloads folder and run:
+
+```
+shasum -a 256 murmur-mac.dmg
+```
+
+On Windows, open PowerShell in your Downloads folder and run:
+
+```
+Get-FileHash murmur-windows.exe -Algorithm SHA256
+```
+
+The long string it prints must match the file's line exactly (Windows prints it in capitals, which is fine). If it does not, delete the download and get it again from this site.
+
+Releases also carry a parts list, `murmur-<version>.cdx.json`, in the CycloneDX format, which security tools can read to see what is inside. Releases before these files existed do not have them.
 
 ## Do I need to download murmur again to update it?
 

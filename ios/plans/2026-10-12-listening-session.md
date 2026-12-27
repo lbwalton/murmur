@@ -29,7 +29,7 @@ The session publishes `session.json` (on until a time, or off) to the app group.
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The keyboard opens murmur through its window scene (`UIScene.open`).** That call compiles in a keyboard extension. On iOS 26 it works only with Full Access, which the pad already needs (KeyboardKit issues 966 and 968, checked 2026-10-12). When iOS refuses, the pill says Open murmur to start. If wrong: walk the responder chain to the application instead.
 2. **The link's scheme is the bundle id, `com.lbwalton.murmur.ios`,** carried by both targets as `MurmurURLScheme`. It never collides with Undertone or a self-built copy. If wrong: a short scheme, with the collision risk.
@@ -40,7 +40,7 @@ LaBroi can overturn any of these; each says what it costs if wrong.
 7. **A route change mid take (AirPods connecting) restarts the warm microphone on the new route.** The take goes on in the new format with nothing lost. If the input went away, the take ends with what it heard and the session goes cold. If wrong: takes would go silent after a route change.
 8. **The Recording screen has Stop, in live amber,** and closes itself when the take ends, so murmur never records with no way to stop. With the microphone off, it shows the fix and Close, and no guide.
 9. **The waveform here is plain bars in live amber.** The signature ink waveforms are IOS-010.
-10. **The battery answer ships without a number until LaBroi measures one.** Measuring is in the live check; the number goes into the doc after it, and the story stays open until then.
+10. **The battery answer ships without a number until LB measures one.** Measuring is in the live check; the number goes into the doc after it, and the story stays open until then.
 11. **The app says the session is off when it launches,** so a session never outlives the app that ran it.
 12. **End session in the keyboard is a long-press menu on the pill,** present only while a session runs. IOS-023 and IOS-024 add Note and Transform to the same menu.
 13. **The length lives in the app's own defaults;** the keyboard never needs it. `session.json` uses the after-first-unlock protection class, like the mailbox.
@@ -2233,7 +2233,7 @@ In `HANDOFF.md`, under `## Now`, after the IOS-008 live check, add:
 
 - [ ] **Step 3: The notes**
 
-In `ios/prd.json`, set IOS-009's `notes` to say what was built and verified, every ruling above, that the battery number and the live check wait for LaBroi (`passes` stays false), and the final gate counts. Run `npm run roadmap` if it reads `ios/prd.json`, and commit any change it makes.
+In `ios/prd.json`, set IOS-009's `notes` to say what was built and verified, every ruling above, that the battery number and the live check wait for LB (`passes` stays false), and the final gate counts. Run `npm run roadmap` if it reads `ios/prd.json`, and commit any change it makes.
 
 - [ ] **Step 4: Run the gates and commit**
 

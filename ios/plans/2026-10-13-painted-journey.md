@@ -44,7 +44,7 @@ The design skills were consulted: frontend-design, elite-saas-designer, and ui-s
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **Pictures from a page that is never on screen, shown as native images.** Only the ceremony shows the web view itself, under native text. Every word, the belt name, gate numbers, road labels, stamp names, and hints, is a native view, so Dynamic Type and VoiceOver work as everywhere else.
    - The stamps' numerals ("1k", "30") and the founder crown are part of the painted marks, as on desktop. Each stamp's VoiceOver label carries its name, and its hint when not earned.
@@ -3306,7 +3306,7 @@ In `ios/prd.json`, set IOS-018's `notes` to say:
 - what was built and verified;
 - the Mac and iPhone side-by-side numbers, with what produced them;
 - every ruling above;
-- that the live check waits for LaBroi (`passes` stays false);
+- that the live check waits for LB (`passes` stays false);
 - the gate counts.
 
 Write only the notes field. Then run `npm run roadmap`.

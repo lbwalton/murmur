@@ -1,6 +1,6 @@
 # murmur's App Store privacy answers
 
-What LaBroi files for murmur voice dictation under App Privacy in App Store Connect (ios/prd.json IOS-026), and why. Checked 2026-10-22 against Apple's App privacy details page (developer.apple.com/app-store/app-privacy-details).
+What LB files for murmur voice dictation under App Privacy in App Store Connect (ios/prd.json IOS-026), and why. Checked 2026-10-22 against Apple's App privacy details page (developer.apple.com/app-store/app-privacy-details).
 
 ## What to file
 

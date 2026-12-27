@@ -35,7 +35,7 @@ vi.mock('../window-watch', () => ({ writeAppLog: () => undefined }))
 vi.mock('../formatter', () => ({ resolvePolishConnection: () => null }))
 vi.mock('./decide', () => ({ askDecision: async () => ({ ok: false, reason: 'off' }) }))
 
-import { getHeldLines, rememberForSort, sortLastNote, sortNote } from './sorter'
+import { forgetSortMemory, getHeldLines, rememberForSort, sortLastNote, sortNote } from './sorter'
 
 type Reply = { content: string } | { status: number }
 
@@ -252,6 +252,9 @@ test("desktop's sorter sends shared/sort-scenarios.json's requests and leaves it
   const cfg = { baseUrl: 'https://mock.local/v1', model: 'scenario-sorter', apiKey: 'k' }
   const out: unknown[] = []
   for (const scenario of scenarios) {
+    // Sort again also covers older notes a sort stopped on (US-180), so
+    // no scenario may inherit an earlier one's.
+    forgetSortMemory()
     const base = mkdtempSync(join(tmpdir(), 'murmur-scenario-'))
     const todoFile = join(base, 'murmur', 'todo.md')
     const ideasFile = join(base, 'murmur', 'ideas.md')

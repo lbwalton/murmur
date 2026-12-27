@@ -19,7 +19,7 @@ struct NoteStore: NoteFolder, Equatable {
     /// writes fail, so a note is typed or kept elsewhere instead of lost.
     var lost = false
     /// The picked folder is murmur's own folder, the one the Mac made in a
-    /// vault (LaBroi, 2026-10-18), so the layout's murmur folder is this one.
+    /// vault (LB, 2026-10-18), so the layout's murmur folder is this one.
     var inside = false
 
     static let standard = NoteStore(root: URL.applicationSupportDirectory.appending(path: "notes", directoryHint: .isDirectory))

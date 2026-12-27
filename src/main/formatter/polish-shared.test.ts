@@ -2,10 +2,29 @@
 // The cleanup pass's words and numbers come from shared/polish.json
 // (ios/prd.json IOS-007): with other values swapped in, desktop follows.
 import { describe, expect, it, vi } from 'vitest'
-import { CORRECTIONS_PROMPT, POLISH_SYSTEM_PROMPT, SMART_LISTS_PROMPT, polishTranscript, validatePolish } from './llm'
+import {
+  CORRECTIONS_PROMPT,
+  IPHONE_CHECKS,
+  IPHONE_CORRECTIONS_PROMPT,
+  POLISH_SYSTEM_PROMPT,
+  SMART_LISTS_PROMPT,
+  polishTranscript,
+  validatePolish as judge
+} from './llm'
+
+// The iPhone's checks, unless a test names the desktop app's.
+const validatePolish = (
+  input: string,
+  candidate: string,
+  opts: { smartLists?: boolean; corrections?: boolean } = {}
+): ReturnType<typeof judge> => judge(input, candidate, { ...opts, checks: IPHONE_CHECKS })
 
 vi.mock('../../../shared/polish.json', () => ({
   default: {
+    checks: {
+      desktop: { takebacks: true, pausedCues: false, answered: false, emptyQuotes: false },
+      iphone: { takebacks: false, pausedCues: true, answered: true, emptyQuotes: true }
+    },
     systemPrompt: ['Line one.', 'Line two.'],
     smartListsPrompt: ['Lists line.'],
     correctionsPrompt: ['Corrections line.', 'Second line.'],
@@ -21,6 +40,19 @@ vi.mock('../../../shared/polish.json', () => ({
     answer: { slack: 2, addedShare: 0.5, droppedShare: 0.5 },
     questionMarks: '%',
     numberWords: ['fig'],
+    takebacks: {
+      prompt: ['Takebacks line.', 'Last line.'],
+      cues: ['mango'],
+      smallWords: ['tiny'],
+      lightWords: ['airy'],
+      factJoiners: ['plus'],
+      listLeadIns: ['want'],
+      numberWords: ['lime'],
+      maxCutWords: 3,
+      maxWordsAfterCue: 0,
+      maxRestatedNumberWords: 1,
+      minKeptWords: 2
+    },
     temperature: 0.7,
     timeoutMs: 5000
   }
@@ -32,7 +64,8 @@ describe('cleanup rules from shared/polish.json', () => {
   it('builds the prompts from the shared lines', () => {
     expect(POLISH_SYSTEM_PROMPT).toBe('Line one. Line two.')
     expect(SMART_LISTS_PROMPT).toBe('Lists line.')
-    expect(CORRECTIONS_PROMPT).toBe('Corrections line. Second line.')
+    expect(IPHONE_CORRECTIONS_PROMPT).toBe('Corrections line. Second line.')
+    expect(CORRECTIONS_PROMPT).toBe('Takebacks line. Last line.')
   })
 
   it('earns the deeper cut only for a shared correction cue', () => {
@@ -120,6 +153,20 @@ describe('cleanup rules from shared/polish.json', () => {
     // number word no longer counts once the shared list drops it.
     expect(validatePolish('fig a fig b fig', '7 a 7 b 7')).toMatchObject({ ok: true })
     expect(validatePolish('two a two b two', '2 a 2 b 2')).toEqual({ ok: false, reason: 'answered' })
+  })
+
+  it('lets the desktop app cut as deep as the shared takebacks say', () => {
+    const on = { corrections: true }
+    // A shared takebacks cue closes the cut, and 2 kept words are enough
+    // here; past the shared 3 word cut, or with a cue this file does not
+    // list, the length limits decide.
+    expect(judge('one two mango six seven', 'six seven', on)).toMatchObject({ ok: true })
+    expect(judge('one two three mango six seven', 'six seven', on)).toEqual({ ok: false, reason: 'length ratio' })
+    expect(judge('one two never mind six seven', 'six seven', on)).toEqual({ ok: false, reason: 'length ratio' })
+    // A number restated as a number, by the shared number words.
+    expect(judge('at lime lime five six seven eight', 'at lime five six seven eight', on)).toMatchObject({ ok: true })
+    // The iPhone has none of this yet.
+    expect(validatePolish('one two mango six seven', 'six seven', on)).toEqual({ ok: false, reason: 'length ratio' })
   })
 
   it('sends the shared temperature and checks the shared sentinel', async () => {

@@ -252,6 +252,7 @@ extension NotesVectors.ReplyCase: CustomTestStringConvertible {
     @Test func fillersAreTheSharedOnes() throws {
         let rules = try #require(NotesVectors.rules)
         #expect(Sorter.notAnItemWords == rules.notAnItem)
+        #expect(Sorter.fillerMarks == rules.fillerMarks)
     }
 
     @Test func filesReadAsOnDesktop() throws {

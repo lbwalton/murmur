@@ -3,7 +3,7 @@ import Foundation
 import Testing
 @testable import murmur
 
-/// Opening a note from its receipt (IOS-023, LaBroi 2026-10-18): in
+/// Opening a note from its receipt (IOS-023, LB 2026-10-18): in
 /// Obsidian when the notes are in a vault, in murmur otherwise.
 @Suite struct NoteLinkTests {
     let root = FileManager.default.temporaryDirectory.appending(path: "note-link-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -93,7 +93,7 @@ import Testing
 }
 
 /// Opening a note: Obsidian when it takes the link, murmur when it does
-/// not or there is none (LaBroi: "If the user doesn't have Obsidian, then
+/// not or there is none (LB: "If the user doesn't have Obsidian, then
 /// it should open to the app where it's saved locally").
 @MainActor @Suite struct NoteOpeningTests {
     let day = "murmur/inbox/2026-10-18.md"

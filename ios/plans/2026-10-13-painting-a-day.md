@@ -40,7 +40,7 @@ The design skills were consulted: frontend-design, elite-saas-designer, and ui-s
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The book's rules are ported to Swift with shared vectors;** the painting itself is desktop's code in the page. The book has to keep up with every take, painted or not.
 2. **Each install has its own seed, as on desktop.** The spec's "seeded by the date" is desktop's seed: the date mixed with the install's own number.
@@ -4760,7 +4760,7 @@ In `ios/prd.json`, set IOS-019's `notes` to say:
 - what was built and verified;
 - the side-by-side numbers, with what produced them;
 - every ruling above;
-- that the live check waits for LaBroi (`passes` stays false);
+- that the live check waits for LB (`passes` stays false);
 - the gate counts.
 
 Write only the notes field. Then run `npm run roadmap`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: GPL-3.0-only
 // Confirms an iPhone murmur Pro purchase from the order id on Apple's
-// receipt, so LaBroi can issue that buyer a desktop key (ios/prd.json
+// receipt, so LB can issue that buyer a desktop key (ios/prd.json
 // IOS-025). Founder tooling: reads his In-App Purchase key from the
 // environment and never prints it. Usage:
 //   node scripts/app-store-order.js <order-id> [buyer-email]

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// Links that open a note (ios/prd.json IOS-023, LaBroi 2026-10-18): a tap
+// Links that open a note (ios/prd.json IOS-023, LB 2026-10-18): a tap
 // on a note's receipt, in murmur or under the pill, opens the day's file
 // in Obsidian when the notes are in a vault, and in murmur when they are
 // not, or Obsidian is not there. murmur's link only shows a file, never

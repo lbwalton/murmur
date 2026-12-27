@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   buildKeyMap,
+  chordModifierCodes,
   chordRefusal,
   isPlainPress,
   isSafeBinding,
@@ -164,5 +165,27 @@ describe('isPlainPress', () => {
     expect(isPlainPress(ev({ metaKey: true }))).toBe(false)
     // Force Quit on the Mac.
     expect(isPlainPress(ev({ metaKey: true, altKey: true }))).toBe(false)
+  })
+})
+
+describe('chordModifierCodes', () => {
+  const codes = { ctrl: [29, 3613], alt: [56, 3640], shift: [42, 54], meta: [3675, 3676] }
+
+  it('names only the chord\'s own modifiers, left and right (US-203)', () => {
+    const chord = parseBinding('Alt+Shift+Cmd+W', { ...keyMap, w: 17 })
+    expect(chord).not.toBeNull()
+    expect(chordModifierCodes(chord!, codes)).toEqual([56, 3640, 42, 54, 3675, 3676])
+  })
+
+  it('names none for a chord without modifiers', () => {
+    expect(chordModifierCodes(parseBinding('F19', keyMap)!, codes)).toEqual([])
+  })
+})
+
+describe('the held keys pill', () => {
+  it('says the same words for Fix a word as for Transform and paste-last (US-203)', async () => {
+    const { KEYS_HELD_HINT } = await import('./keys-up')
+    const { FIX_HINTS } = await import('../../shared/learn')
+    expect(FIX_HINTS.held).toBe(KEYS_HELD_HINT)
   })
 })

@@ -135,7 +135,7 @@ import Testing
         #expect(ProCopy.markPerk == "The supporter mark, here and in Settings.")
     }
 
-    /// One Pro covers both devices (LaBroi, 2026-10-19): a desktop buyer
+    /// One Pro covers both devices (LB, 2026-10-19): a desktop buyer
     /// gets a free code here, and a buyer here gets a desktop key, both by
     /// email with the order id. A license key never unlocks anything here.
     @Test func theFooterSaysOneProCoversBothDevices() {

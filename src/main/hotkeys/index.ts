@@ -11,6 +11,7 @@ import {
   type KeyEventLike,
   type ParsedBinding,
   buildKeyMap,
+  chordModifierCodes,
   chordRefusal,
   isPlainPress,
   isSafeBinding,
@@ -18,6 +19,8 @@ import {
   parseBinding
 } from './binding'
 import { HotkeyDispatcher, type ModifierCodes } from './dispatch'
+import type { KeysUp } from './keys-up'
+import { type ChordKind, type ChordWarning, chordClash, chordWarning, saferChords } from './known-chords'
 import {
   type DictationCallbacks,
   HandsFreeMachine,
@@ -25,6 +28,15 @@ import {
   ToggleMachine,
   type TriggerMachine
 } from './machines'
+import {
+  ASK_WHILE_HELD_MS,
+  ModifierLedger,
+  SUSPECT_AFTER_MS,
+  type ModifierName,
+  type ModifierState,
+  type ReadModifiers
+} from './missed-release'
+import { readSystemModifiers } from './system-modifiers'
 
 const keyMap = buildKeyMap(UiohookKey as unknown as Record<string, unknown>)
 
@@ -43,6 +55,10 @@ let pasteBinding: ParsedBinding | null = null
 // paste must land once per press, so the chord latches until its key
 // comes back up.
 let pasteChordHeld = false
+// The fix a word chord (US-184): a press, like paste last, that asks
+// how the selected word should be written.
+let fixBinding: ParsedBinding | null = null
+let fixChordHeld = false
 // The note chord is a second dictation trigger with its own machine
 // and dispatcher, so hold and toggle behave exactly like the main
 // hotkey; the dictation module decides who owns a live session.
@@ -54,11 +70,37 @@ let noteDispatcher: HotkeyDispatcher | null = null
 let transformBinding: ParsedBinding | null = null
 let transformMachine: TriggerMachine | null = null
 let transformDispatcher: HotkeyDispatcher | null = null
-// Physical modifier keys down right now, by key code. A synthetic copy
-// sent while the user still holds a chord's modifiers arrives as a
-// different shortcut (Ctrl+Cmd+C is not copy), so the transform waits
-// on this before reading the selection.
-const heldModifiers = new Set<number>()
+// Latched like the paste chord, so key repeat while a transform take is
+// held never counts as a new press of it.
+let transformChordHeld = false
+// The modifiers the armed chords use: only these are worth asking the
+// system about when the hook has read one held too long (US-204).
+let watched: ModifierName[] = []
+// When each copy or paste chord last fired, and whether its modifiers
+// had all just gone down then: a press that came with an old modifier
+// whose release turns out to have been missed was typing (US-204).
+const chordPresses = new Map<KeyedChord, { at: number; fresh: boolean }>()
+// The smoke run answers for the system; it never asks the real one.
+let readModifiers: ReadModifiers = isSmoke ? async () => null : readSystemModifiers
+// Modifier keys down right now, by key code, as the hook reports them
+// and as the system corrects them when it missed a release (US-204). A
+// synthetic copy sent while the user still holds a chord's modifiers
+// arrives as a different shortcut (Ctrl+Cmd+C is not copy), so the
+// chords that copy or paste wait on this first.
+const keys = new ModifierLedger({
+  codes: MODIFIER_CODES,
+  read: () => readModifiers(),
+  // Delivered even while a binding is being captured: a release can only
+  // end a take, and a dispatcher left holding the key would let Option
+  // alone start a Ctrl+Option take later.
+  release: (code) => routeKeyUp({ keycode: code, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false }),
+  modifiersRepeat: process.platform !== 'darwin',
+  cleared: () => {
+    void import('../window-watch')
+      .then(({ writeAppLog }) => writeAppLog('[hotkeys] a missed key release was cleared'))
+      .catch(() => undefined)
+  }
+})
 let hookStarted = false
 let suppressed = false
 
@@ -94,34 +136,65 @@ function chordProblem(bindingString: string, takenStrings: string[]): ChordProbl
  */
 export function pasteBindingProblem(bindingString: string): ChordProblem {
   const s = getSettings()
-  return chordProblem(bindingString, [s.notes.binding, s.transform.binding])
+  return chordProblem(bindingString, [s.notes.binding, s.transform.binding, s.learn.fixBinding])
 }
 
 /** Same rules for the note chord, checked against the other chords. */
 export function noteBindingProblem(bindingString: string): ChordProblem {
   const s = getSettings()
-  return chordProblem(bindingString, [s.hotkey.pasteLastBinding, s.transform.binding])
+  return chordProblem(bindingString, [s.hotkey.pasteLastBinding, s.transform.binding, s.learn.fixBinding])
 }
 
 /** Same rules for the transform chord, checked against the other chords. */
 export function transformBindingProblem(bindingString: string): ChordProblem {
   const s = getSettings()
-  return chordProblem(bindingString, [s.hotkey.pasteLastBinding, s.notes.binding])
+  return chordProblem(bindingString, [s.hotkey.pasteLastBinding, s.notes.binding, s.learn.fixBinding])
+}
+
+/** Same rules for the fix a word chord, checked against the other chords. */
+export function fixBindingProblem(bindingString: string): ChordProblem {
+  const s = getSettings()
+  return chordProblem(bindingString, [s.hotkey.pasteLastBinding, s.notes.binding, s.transform.binding])
+}
+
+/** The chords whose action presses copy or paste for the person. */
+export type KeyedChord = 'fix' | 'transform' | 'pasteLast'
+
+/** The modifier names a binding holds. */
+function modifierNames(bound: ParsedBinding): ModifierName[] {
+  return (['ctrl', 'alt', 'shift', 'meta'] as const).filter((name) => bound[name])
 }
 
 /**
- * Resolve once no modifier key is physically down, or after timeoutMs.
- * Resolves true when released in time. The hook is the only source
- * that sees physical keys, so without it this resolves true at once.
+ * Resolve once a chord's own modifiers are up: 'released', or 'held'
+ * when they are still down after timeoutMs (US-203). Only its own: the
+ * person presses and releases those as part of the chord, so a stale
+ * key outside the chord never holds the copy or paste back. While they
+ * read down, the system is asked whether the hook missed their release
+ * (US-204); 'missed' means it had, before a press that came with an old
+ * modifier, so that press was typing and not the chord. No chord armed,
+ * or one without modifiers, has nothing to wait for.
  */
-export function waitForModifiersReleased(timeoutMs = 1_000): Promise<boolean> {
-  if (!hookStarted || heldModifiers.size === 0) return Promise.resolve(true)
+export function waitForChordReleased(chord: KeyedChord, timeoutMs: number): Promise<KeysUp> {
+  const bound = chord === 'fix' ? fixBinding : chord === 'transform' ? transformBinding : pasteBinding
+  const codes = bound ? chordModifierCodes(bound, MODIFIER_CODES) : []
+  const names = bound ? modifierNames(bound) : []
+  const press = chordPresses.get(chord)
+  const outcome = (): KeysUp => (press && !press.fresh && keys.clearedSince(codes, press.at) ? 'missed' : 'released')
+  // By key or by a flag the hook has not been caught out on: a stuck flag
+  // with no press seen still waits for the system's answer.
+  const held = (): boolean => names.some((name) => keys.held(name))
+  if (!hookStarted || !held()) return Promise.resolve(outcome())
   return new Promise((resolve) => {
-    const deadline = Date.now() + timeoutMs
+    const started = Date.now()
     const tick = (): void => {
-      if (heldModifiers.size === 0) resolve(true)
-      else if (Date.now() >= deadline) resolve(false)
-      else setTimeout(tick, 15)
+      const waited = Date.now() - started
+      if (!held()) resolve(outcome())
+      else if (waited >= timeoutMs) resolve('held')
+      else {
+        if (waited >= ASK_WHILE_HELD_MS) void keys.check()
+        setTimeout(tick, 15)
+      }
     }
     tick()
   })
@@ -141,6 +214,8 @@ export interface HotkeyCallbacks extends DictationCallbacks {
   lock?: () => void
   discard?: () => void
   pasteLast?: () => void
+  /** The fix a word chord was pressed. */
+  fixWord?: () => void
   /** The note chord's start and stop: a dictation whose words go to a file. */
   note?: DictationCallbacks & { lock?: () => void; discard?: () => void }
   /** The transform chord's start and stop: a take that edits the selection. */
@@ -161,7 +236,8 @@ function chordsKey(settings: Settings): string {
     settings.hotkey.binding,
     settings.hotkey.pasteLastBinding,
     settings.notes.binding,
-    settings.transform.binding
+    settings.transform.binding,
+    settings.learn.fixBinding
   ])
 }
 let appliedChords = ''
@@ -246,6 +322,33 @@ function apply(settings: Settings, callbacks: HotkeyCallbacks): void {
         : new ToggleMachine(callbacks.transform)
     transformDispatcher = new HotkeyDispatcher(transformBinding, transformMachine, MODIFIER_CODES)
   }
+  // Checked last, so a hand-edited duplicate disarms this chord and
+  // never 1 of the older ones.
+  fixBinding = armChord(
+    settings.learn.fixBinding,
+    parsed,
+    [pasteBinding, noteBinding, transformBinding].filter((b): b is ParsedBinding => b !== null)
+  )
+  fixChordHeld = false
+  transformChordHeld = false
+  const armed = [binding, pasteBinding, noteBinding, transformBinding, fixBinding]
+  watched = (['ctrl', 'alt', 'shift', 'meta'] as const).filter((name) => armed.some((b) => b?.[name]))
+}
+
+/** A key-up from the hook, or 1 the system says the hook missed. */
+function routeKeyUp(event: KeyEventLike): void {
+  dispatcher?.keyup(event)
+  noteDispatcher?.keyup(event)
+  transformDispatcher?.keyup(event)
+  if (pasteBinding && event.keycode === pasteBinding.code) pasteChordHeld = false
+  if (fixBinding && event.keycode === fixBinding.code) fixChordHeld = false
+  if (transformBinding && event.keycode === transformBinding.code) transformChordHeld = false
+}
+
+/** Note a copy or paste chord's press, and whether its modifiers had all
+ *  just gone down. */
+function noteFired(chord: KeyedChord, bound: ParsedBinding): void {
+  chordPresses.set(chord, { at: Date.now(), fresh: keys.fresh(modifierNames(bound)) })
 }
 
 export interface HotkeysStatus {
@@ -259,7 +362,36 @@ export interface HotkeysStatus {
   noteBindingValid: boolean
   /** Same truth for the transform chord. */
   transformBindingValid: boolean
+  /** Same truth for the fix a word chord. */
+  fixBindingValid: boolean
+  /** What the saved transform chord already does in the app in front
+   *  (US-189), with the chord murmur suggests instead, or null: a
+   *  warning on its rows, never a refusal. */
+  transformTextKey: ChordWarning | null
+  /** Same for the fix a word chord. */
+  fixTextKey: ChordWarning | null
 }
+
+/** What a saved chord already does on this computer, read from the
+ *  setting itself so a chord disarmed for another reason still says it. */
+function savedTextKey(bindingString: string, kind: ChordKind): ChordWarning | null {
+  const parsed = bindingString === '' ? null : parseBinding(bindingString, keyMap)
+  // A suggestion the dictation hotkey or another chord would turn down is left out.
+  const refused = (chord: string): boolean =>
+    (kind === 'fix' ? fixBindingProblem(chord) : transformBindingProblem(chord)) !== null
+  return parsed ? chordWarning(parsed, kind, process.platform, refused) : null
+}
+
+/** The suggested chords themselves warn about nothing and arm. */
+function saferChordsHold(kind: ChordKind): boolean {
+  return saferChords(kind, process.platform).every((chord) => {
+    const parsed = parseBinding(chord, keyMap)
+    return parsed !== null && isSafeBinding(parsed) && chordClash(parsed, process.platform) === null
+  })
+}
+
+/** Mac and Windows name a chord's other use; other systems name none. */
+const judged = process.platform === 'darwin' || process.platform === 'win32'
 
 function pasteBindingValid(): boolean {
   return getSettings().hotkey.pasteLastBinding === '' || pasteBinding !== null
@@ -273,34 +405,52 @@ function transformBindingValid(): boolean {
   return getSettings().transform.binding === '' || transformBinding !== null
 }
 
+function fixBindingValid(): boolean {
+  return getSettings().learn.fixBinding === '' || fixBinding !== null
+}
+
 export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
   apply(getSettings(), callbacks)
   onSettingsChanged((settings) => {
     if (chordsKey(settings) !== appliedChords) apply(settings, callbacks)
   })
 
-  onKeyDown = (event) => {
-    if (MODIFIER_BY_CODE.has(event.keycode)) heldModifiers.add(event.keycode)
+  onKeyDown = (raw) => {
+    // Every handler below sees the event without a flag the hook is
+    // known to have stuck on (US-204).
+    const event = keys.down(raw)
     if (suppressed) return
     // A plain Escape only: with a modifier it is a system shortcut.
     if (event.keycode === UiohookKey.Escape && isPlainPress(event)) callbacks.cancel?.()
+    if (transformBinding && matchesEvent(transformBinding, event) && !transformChordHeld) {
+      transformChordHeld = true
+      noteFired('transform', transformBinding)
+    }
     dispatcher?.keydown(event)
     noteDispatcher?.keydown(event)
     transformDispatcher?.keydown(event)
     if (pasteBinding && matchesEvent(pasteBinding, event)) {
       if (!pasteChordHeld) {
         pasteChordHeld = true
+        noteFired('pasteLast', pasteBinding)
         callbacks.pasteLast?.()
       }
     }
+    if (fixBinding && matchesEvent(fixBinding, event)) {
+      if (!fixChordHeld) {
+        fixChordHeld = true
+        noteFired('fix', fixBinding)
+        callbacks.fixWord?.()
+      }
+    }
+    // A modifier read held too long while keys go down: ask the system
+    // whether the hook missed its release.
+    keys.sweep(watched)
   }
-  onKeyUp = (event) => {
-    heldModifiers.delete(event.keycode)
+  onKeyUp = (raw) => {
+    const event = keys.up(raw)
     if (suppressed) return
-    dispatcher?.keyup(event)
-    noteDispatcher?.keyup(event)
-    transformDispatcher?.keyup(event)
-    if (pasteBinding && event.keycode === pasteBinding.code) pasteChordHeld = false
+    routeKeyUp(event)
   }
   uIOhook.on('keydown', onKeyDown)
   uIOhook.on('keyup', onKeyUp)
@@ -319,7 +469,7 @@ export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
   void import('../window-watch')
     .then(({ writeAppLog }) => {
       writeAppLog(
-        `[hotkeys] hookStarted=${hookStarted} bindingValid=${binding !== null} pasteBindingValid=${pasteBindingValid()} noteBindingValid=${noteBindingValid()} transformBindingValid=${transformBindingValid()}`
+        `[hotkeys] hookStarted=${hookStarted} bindingValid=${binding !== null} pasteBindingValid=${pasteBindingValid()} noteBindingValid=${noteBindingValid()} transformBindingValid=${transformBindingValid()} fixBindingValid=${fixBindingValid()}`
       )
     })
     .catch(() => undefined)
@@ -383,9 +533,20 @@ export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
       updateSettings({ transform: { binding: 'Ctrl+Shift+F18' } })
       const refused = transformDispatcher === null && !transformBindingValid() && noteBinding !== null
       const problem = transformBindingProblem('Ctrl+Shift+F17') === 'collides'
+      // A transform chord a text box also answers (US-189) still arms,
+      // and the status names it from the transform setting itself.
+      const safeKey = status().transformTextKey === null
+      updateSettings({ transform: { binding: 'Ctrl+T' } })
+      const named = status().transformTextKey
+      const textKey =
+        transformBinding !== null &&
+        transformBindingValid() &&
+        status().fixTextKey === null &&
+        (judged ? named !== null && named.does.length > 0 && named.safer.length === 1 : named === null) &&
+        saferChordsHold('transform')
       updateSettings({ transform: { binding: '' } })
       const cleared = transformDispatcher === null && transformBindingValid()
-      return armed && refused && problem && guarded && cleared
+      return armed && refused && problem && guarded && safeKey && textKey && cleared
     } finally {
       updateSettings({
         hotkey: { pasteLastBinding: before.hotkey.pasteLastBinding },
@@ -393,6 +554,132 @@ export function initHotkeys(callbacks: HotkeyCallbacks): HotkeysStatus {
         transform: { binding: before.transform.binding }
       })
     }
+  })
+
+  registerSmokeCheck('fixChord', async () => {
+    // The fix a word chord (US-184) arms under the shared rules: a
+    // valid chord arms and fires once per press, however long it is
+    // held; the other chords refuse its keys and it refuses theirs; a
+    // duplicate of another chord stays disarmed; and clearing it
+    // disarms it.
+    const { updateSettings } = await import('../settings')
+    const before = getSettings()
+    const fired = callbacks.fixWord
+    let presses = 0
+    callbacks.fixWord = () => {
+      presses += 1
+    }
+    try {
+      updateSettings({
+        hotkey: { pasteLastBinding: 'Ctrl+Shift+F17' },
+        notes: { binding: 'Ctrl+Shift+F18' },
+        transform: { binding: 'Ctrl+Shift+F16' },
+        learn: { fixBinding: 'Ctrl+Shift+F15' }
+      })
+      const armed = fixBinding?.code === keyMap.f15 && fixBindingValid()
+      const press = { keycode: keyMap.f15 as number, ctrlKey: true, shiftKey: true, altKey: false, metaKey: false }
+      onKeyDown?.(press)
+      onKeyDown?.(press)
+      onKeyUp?.(press)
+      onKeyDown?.(press)
+      onKeyUp?.(press)
+      const once = presses === 2
+      const guarded =
+        noteBindingProblem('Ctrl+Shift+F15') === 'collides' &&
+        pasteBindingProblem('Ctrl+Shift+F15') === 'collides' &&
+        transformBindingProblem('Ctrl+Shift+F15') === 'collides'
+      const problem = fixBindingProblem('Ctrl+Shift+F16') === 'collides' && fixBindingProblem('Ctrl+Shift+F14') === null
+      // A chord a text box also answers (US-189) still arms, and the
+      // status names what it does there; a safe chord names nothing.
+      const safeKey = status().fixTextKey === null
+      updateSettings({ learn: { fixBinding: process.platform === 'darwin' ? 'Ctrl+F' : 'Ctrl+K' } })
+      const named = status().fixTextKey
+      const textKey =
+        fixBinding !== null &&
+        fixBindingValid() &&
+        fixBindingProblem(getSettings().learn.fixBinding) === null &&
+        (judged ? named !== null && !named.types && named.safer.length === 1 : named === null) &&
+        saferChordsHold('fix')
+      updateSettings({ learn: { fixBinding: 'Ctrl+Shift+F18' } })
+      const refused = fixBinding === null && !fixBindingValid() && noteBinding !== null
+      updateSettings({ learn: { fixBinding: '' } })
+      const cleared = fixBinding === null && fixBindingValid()
+      return armed && once && guarded && problem && safeKey && textKey && refused && cleared
+    } finally {
+      callbacks.fixWord = fired
+      updateSettings({
+        hotkey: { pasteLastBinding: before.hotkey.pasteLastBinding },
+        notes: { binding: before.notes.binding },
+        transform: { binding: before.transform.binding },
+        learn: { fixBinding: before.learn.fixBinding }
+      })
+    }
+  })
+
+  registerSmokeCheck('missedRelease', async () => {
+    // A Ctrl and Shift whose release the hook missed (US-204): the
+    // system says they are up, so murmur releases them; the paste press
+    // that came with them reads as missed, a key typed with the stuck
+    // flags fires nothing, and a real press makes the chord work again.
+    const { updateSettings } = await import('../settings')
+    const before = getSettings()
+    const pasteBefore = callbacks.pasteLast
+    const readBefore = readModifiers
+    let presses = 0
+    callbacks.pasteLast = () => {
+      presses += 1
+    }
+    const allUp: ModifierState = { ctrl: false, alt: false, shift: false, meta: false }
+    readModifiers = async () => allUp
+    const CTRL = UiohookKey.Ctrl as number
+    const SHIFT = UiohookKey.Shift as number
+    const F17 = keyMap.f17 as number
+    // The flags the hook puts on each event: its mask after the event.
+    const key = (keycode: number, ctrl: boolean, shift = ctrl): KeyEventLike => ({
+      keycode,
+      ctrlKey: ctrl,
+      shiftKey: shift,
+      altKey: false,
+      metaKey: false
+    })
+    const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms))
+    try {
+      updateSettings({ hotkey: { pasteLastBinding: 'Ctrl+Shift+F17' } })
+      onKeyDown?.(key(CTRL, true, false))
+      onKeyDown?.(key(SHIFT, true))
+      await wait(SUSPECT_AFTER_MS + 100)
+      onKeyDown?.(key(F17, true))
+      const fired = presses === 1
+      const deadline = Date.now() + 2_000
+      while ((keys.isDown(CTRL) || keys.isDown(SHIFT)) && Date.now() < deadline) await wait(20)
+      const cleared = !keys.isDown(CTRL) && !keys.isDown(SHIFT)
+      onKeyUp?.(key(F17, true))
+      const missed = (await waitForChordReleased('pasteLast', 1_000)) === 'missed'
+      onKeyDown?.(key(F17, true))
+      onKeyUp?.(key(F17, true))
+      const quiet = presses === 1
+      onKeyDown?.(key(CTRL, true, false))
+      onKeyDown?.(key(SHIFT, true))
+      onKeyDown?.(key(F17, true))
+      const again = presses === 2
+      onKeyUp?.(key(F17, true))
+      onKeyUp?.(key(SHIFT, true, false))
+      onKeyUp?.(key(CTRL, false))
+      const released = (await waitForChordReleased('pasteLast', 1_000)) === 'released'
+      return fired && cleared && missed && quiet && again && released
+    } finally {
+      for (const code of [F17, SHIFT, CTRL]) onKeyUp?.(key(code, false))
+      readModifiers = readBefore
+      callbacks.pasteLast = pasteBefore
+      updateSettings({ hotkey: { pasteLastBinding: before.hotkey.pasteLastBinding } })
+    }
+  })
+
+  registerSmokeCheck('systemModifiers', async () => {
+    // On the Mac the system answers which modifiers are down (US-204);
+    // elsewhere it has no answer, which changes nothing.
+    const answer = await readSystemModifiers()
+    return process.platform === 'darwin' ? answer !== null : answer === null
   })
 
   return status()
@@ -404,7 +691,10 @@ function status(): HotkeysStatus {
     bindingValid: binding !== null,
     pasteBindingValid: pasteBindingValid(),
     noteBindingValid: noteBindingValid(),
-    transformBindingValid: transformBindingValid()
+    transformBindingValid: transformBindingValid(),
+    fixBindingValid: fixBindingValid(),
+    transformTextKey: savedTextKey(getSettings().transform.binding, 'transform'),
+    fixTextKey: savedTextKey(getSettings().learn.fixBinding, 'fix')
   }
 }
 
@@ -473,8 +763,7 @@ export function captureHotkeyViaHook(timeoutMs = 10_000): Promise<HookCaptureOut
 
     const timer = setTimeout(() => finish({ binding: null, reason: 'cancelled' }), timeoutMs)
 
-    const onDown = (e: { keycode: number; ctrlKey: boolean; altKey: boolean; shiftKey: boolean; metaKey: boolean }): void => {
-      console.log(`[capture:hook] down code=${e.keycode} flags=${Number(e.ctrlKey)}${Number(e.altKey)}${Number(e.shiftKey)}${Number(e.metaKey)}`)
+    const onDown = (e: { keycode: number }): void => {
       if (e.keycode === UiohookKey.Escape) {
         finish({ binding: null, reason: 'cancelled' })
         return
@@ -496,7 +785,6 @@ export function captureHotkeyViaHook(timeoutMs = 10_000): Promise<HookCaptureOut
     }
 
     const onUp = (e: { keycode: number }): void => {
-      console.log(`[capture:hook] up code=${e.keycode}`)
       const modifier = MODIFIER_BY_CODE.get(e.keycode)
       if (modifier && sawModifier) {
         // Releasing with no regular key pressed: that IS the combo.

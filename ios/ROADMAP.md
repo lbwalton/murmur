@@ -1,6 +1,6 @@
 # murmur for iPhone Roadmap
 
-> Generated from ios/prd.json (12/35 stories verified). Do not edit by hand: change ios/prd.json, then run `npm run roadmap`.
+> Generated from ios/prd.json (12/38 stories verified). Do not edit by hand: change ios/prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -48,3 +48,6 @@ Automated criteria pass; the remaining step is a human loop noted in ios/prd.jso
 - [ ] **IOS-033** iPhone parity: file only the item, and never a lone filler
 - [ ] **IOS-034** App Review: the microphone step asks plainly, and the keyboard types
 - [ ] **IOS-035** Dictate from the keyboard without opening murmur
+- [ ] **IOS-036** The Mac's newer cleanup rules on iPhone
+- [ ] **IOS-037** The Mac's newer sorting rules on iPhone
+- [ ] **IOS-038** Pick or type an OpenRouter cleanup model on iPhone

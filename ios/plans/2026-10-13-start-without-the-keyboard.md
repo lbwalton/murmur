@@ -34,7 +34,7 @@ This branch's head (c75db8b) adds IOS-015's review fixes. None of the files this
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The control is a button, Start murmur, not an on and off toggle.** End lives on the Live Activity. A button never shows a wrong state when a session lapses by itself. If wrong: a toggle with a value read from session.json.
 2. **Ready shows the still voice shape in quiet grey, and Recording shows it in amber.** The keyboard's resting dots all but vanish in the Dynamic Island's smallest spot. Amber stays a live state only. If wrong: one view.
@@ -1077,7 +1077,7 @@ In `HANDOFF.md`, under `## Now`, after the IOS-015 live check, add:
 
 - [ ] **Step 3: The notes**
 
-In `ios/prd.json`, set IOS-016's `notes` to say what was built and verified, every ruling above, that the live check waits for LaBroi (`passes` stays false), and the gate counts. Write only the notes field.
+In `ios/prd.json`, set IOS-016's `notes` to say what was built and verified, every ruling above, that the live check waits for LB (`passes` stays false), and the gate counts. Write only the notes field.
 
 - [ ] **Step 4: Run the gates and commit**
 

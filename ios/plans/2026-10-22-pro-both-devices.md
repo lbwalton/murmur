@@ -2,19 +2,19 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** What LaBroi decided on 2026-10-19 is what murmur says and what he can do: desktop Pro buyers get iPhone Pro free with an App Store offer code, iPhone buyers get a desktop key free, and he can confirm an iPhone purchase from its order id before issuing that key.
+**Goal:** What LB decided on 2026-10-19 is what murmur says and what he can do: desktop Pro buyers get iPhone Pro free with an App Store offer code, iPhone buyers get a desktop key free, and he can confirm an iPhone purchase from its order id before issuing that key.
 
-**Architecture:** `scripts/lib/app-store-order.js` builds the App Store Server API token and reads a Look Up Order ID answer into one plain verdict; `scripts/app-store-order.js` calls Apple with LaBroi's In-App Purchase key from the environment and prints the verdict and the `issue-license.js` line to run. `ProCopy.founders` becomes one line for both directions; `ios/docs/iphone.md` and `docs/pro.md` answer both questions.
+**Architecture:** `scripts/lib/app-store-order.js` builds the App Store Server API token and reads a Look Up Order ID answer into one plain verdict; `scripts/app-store-order.js` calls Apple with LB's In-App Purchase key from the environment and prints the verdict and the `issue-license.js` line to run. `ProCopy.founders` becomes one line for both directions; `ios/docs/iphone.md` and `docs/pro.md` answer both questions.
 
 **Tech Stack:** Node 22 (`node:crypto` ES256, `fetch`), vitest, SwiftUI copy, Swift Testing.
 
-**Spec:** ios/prd.json IOS-025, criteria 4 and 7 as LaBroi changed them on 2026-10-19 (its notes: "Still to change: ProCopy.founders and the iphone.md answer").
+**Spec:** ios/prd.json IOS-025, criteria 4 and 7 as LB changed them on 2026-10-19 (its notes: "Still to change: ProCopy.founders and the iphone.md answer").
 
 ## Global Constraints
 
 - Apple's Look Up Order ID, checked 2026-10-22: `GET https://api.storekit.apple.com/inApps/v1/lookup/{orderId}`, production only (no sandbox); a JWT signed ES256 with an In-App Purchase key (`kid`), claims `iss` (the team's issuer id), `iat`, `exp` (at most 60 minutes later), `aud` `appstoreconnect-v1`, `bid` (the bundle id); the answer is `{ status: 0 | 1, signedTransactions?: [JWS] }`, each transaction's payload carrying `bundleId`, `productId`, `purchaseDate`, and `revocationDate` once refunded.
 - The key never enters the repo or a log; the script reads `APP_STORE_IAP_KEY` (path to the .p8), `APP_STORE_IAP_KEY_ID`, and `APP_STORE_IAP_ISSUER` (falling back to `APPLE_API_ISSUER`, the same team), and never prints them.
-- The script only confirms; issuing the key stays `issue-license.js`, run by LaBroi.
+- The script only confirms; issuing the key stays `issue-license.js`, run by LB.
 - A desktop license key never unlocks anything on iPhone (criterion 5), and the copy never asks for one.
 - murmur lowercase; no em dashes or double hyphens; digits for numbers.
 - Gates before any commit: `npm run typecheck`, `npm run test`, `npm run ios:test`, `npm run ios:smoke`.
@@ -56,6 +56,6 @@
 
 ### Task 3: HANDOFF, notes, review gate, push
 
-- [ ] HANDOFF gains LaBroi's steps: make an In-App Purchase key in App Store Connect (Users and Access, Integrations, In-App Purchase), keep the .p8 beside the notary key and export the three variables the way `~/.config/apple-notary/env` does; set up the two free offers (founders, and one for every other desktop buyer); to answer an iPhone buyer, run `node scripts/app-store-order.js <order id>`, then the printed line.
+- [ ] HANDOFF gains LB's steps: make an In-App Purchase key in App Store Connect (Users and Access, Integrations, In-App Purchase), keep the .p8 beside the notary key and export the three variables the way `~/.config/apple-notary/env` does; set up the two free offers (founders, and one for every other desktop buyer); to answer an iPhone buyer, run `node scripts/app-store-order.js <order id>`, then the printed line.
 - [ ] IOS-025's notes say what was built; `passes` stays false (criterion 8 is live).
 - [ ] The review gate over the diff; fixes test first; push; CI; memory.

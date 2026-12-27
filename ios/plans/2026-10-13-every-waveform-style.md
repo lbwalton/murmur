@@ -30,7 +30,7 @@ The design skills were consulted: frontend-design, elite-saas-designer, and ui-s
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The brush is ported to Swift; the keyboard draws no web page.** A keyboard has a small memory budget and paints 30 times a second. The vectors hold the port to desktop. If wrong: two engines to keep in step (the vectors fail on drift).
 2. **The ink paints in points as desktop paints in CSS pixels.** Each mark is desktop's size; what desktop sizes by the wave (a dab's height, the ribbon's width, how far rings travel) follows the phone's pill, which is wider than desktop's, so marks sit farther apart. If wrong: a per style spacing change.
@@ -3810,7 +3810,7 @@ In `HANDOFF.md`, above the IOS-019 live check:
 
 - [ ] **Step 4: Record the story**
 
-In `ios/prd.json`, IOS-020's `notes` say how each criterion was verified: the vectors and test counts, the smoke, the side by side against desktop's ink shots, the frame times, the screens, these rulings, and the live check that waits on LaBroi (`passes` stays false). Run `npm run roadmap`.
+In `ios/prd.json`, IOS-020's `notes` say how each criterion was verified: the vectors and test counts, the smoke, the side by side against desktop's ink shots, the frame times, the screens, these rulings, and the live check that waits on LB (`passes` stays false). Run `npm run roadmap`.
 
 - [ ] **Step 5: Run the gates and commit**
 

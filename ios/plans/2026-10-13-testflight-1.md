@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Core dictation on LaBroi's own iPhone. `npm run ios:release` archives murmur with a build number from git, exports and checks the signed ipa, has Apple validate it, and uploads it to App Store Connect with the existing App Store Connect API key, all with no clicking in Xcode. `ios/RELEASING.md` is the runbook.
+**Goal:** Core dictation on LB's own iPhone. `npm run ios:release` archives murmur with a build number from git, exports and checks the signed ipa, has Apple validate it, and uploads it to App Store Connect with the existing App Store Connect API key, all with no clicking in Xcode. `ios/RELEASING.md` is the runbook.
 
 **Architecture:**
 - Small, pure helpers in `scripts/lib/ios.js` (tested with vitest):
@@ -20,7 +20,7 @@
 
 **Tech Stack:** Node (child_process), xcodebuild, xcrun altool, vitest.
 
-**Spec:** `ios/prd.json` IOS-015, `CLAUDE.md`, and the root `RELEASING.md` for desktop's runbook shape. Parently's uploads from this Mac use the same chain (archive, exportArchive with the system rsync first, altool), recorded in LaBroi's Parently notes.
+**Spec:** `ios/prd.json` IOS-015, `CLAUDE.md`, and the root `RELEASING.md` for desktop's runbook shape. Parently's uploads from this Mac use the same chain (archive, exportArchive with the system rsync first, altool), recorded in LB's Parently notes.
 
 **Proven before writing:** in a throwaway copy of `feature/ios` at 48a7d07:
 - The release helpers' 5 new vitest cases passed (18 in `scripts/lib/ios.test.js`).
@@ -30,13 +30,13 @@
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The build number is the commit count of HEAD.** It only grows, it needs no state, and it matches what a reader can recompute. If wrong: one helper.
 2. **Signing and upload use the API key by default.** `--xcode-account` signs with Xcode's account. This mirrors `register`.
 3. **Apple validates the ipa just before the upload,** so a refusal arrives before a build number is used.
-4. **The upload waits for LaBroi's yes, every time.** It sends the build to Apple. Parently's notes ask the same.
-5. **The internal group is murmur team,** made with the record in IOS-004; the runbook says how to add a build to it. (Corrected by the review gate: the first draft had LaBroi make a second group.)
+4. **The upload waits for LB's yes, every time.** It sends the build to Apple. Parently's notes ask the same.
+5. **The internal group is murmur team,** made with the record in IOS-004; the runbook says how to add a build to it. (Corrected by the review gate: the first draft had LB make a second group.)
 6. **The orientation warning stays.** "All interface orientations must be supported unless the app requires full screen" is about iPad multitasking, and murmur is iPhone only and portrait only. If wrong: one Info.plist key.
 
 ## Global Constraints
@@ -54,7 +54,7 @@ LaBroi can overturn any of these; each says what it costs if wrong.
 2. **An ipa signed for development or missing the app group goes up.** The release checks the unzipped ipa and stops. Verified by the `--no-upload` run (Task 2).
 3. **Homebrew's rsync breaking the export.** Pinned by `puts the system tools first` (Task 1) and the dry run (Task 2).
 4. **A key value printed or written to disk by the script.** Only ids and the path are passed. Pinned by `uploads with the key id and issuer, never the key file` (Task 1).
-5. **An upload that runs without LaBroi's yes.** `--no-upload` is the default way to prove a build, and the runbook and HANDOFF say to ask first (Task 3).
+5. **An upload that runs without LB's yes.** `--no-upload` is the default way to prove a build, and the runbook and HANDOFF say to ask first (Task 3).
 
 ---
 
@@ -381,7 +381,7 @@ How a build gets from this repo to TestFlight (ios/prd.json IOS-015). Desktop ha
 
 ## What the Mac needs once
 
-- The App Store Connect API key in the environment: `APPLE_API_KEY` (the path to the .p8 file), `APPLE_API_KEY_ID`, and `APPLE_API_ISSUER`. On LaBroi's Mac they live in `~/.config/apple-notary/env`, which `~/.zshenv` loads. Never print them, log them, or commit them.
+- The App Store Connect API key in the environment: `APPLE_API_KEY` (the path to the .p8 file), `APPLE_API_KEY_ID`, and `APPLE_API_ISSUER`. On LB's Mac they live in `~/.config/apple-notary/env`, which `~/.zshenv` loads. Never print them, log them, or commit them.
 - The Apple Distribution certificate for Eze Media LLC (team 4B55ZVBVKN) in the login keychain.
 - The App Store Connect record murmur voice dictation for `com.lbwalton.murmur.ios`, which exists (IOS-004).
 
@@ -395,7 +395,7 @@ Signing uses the API key with automatic provisioning: the first archive creates 
    - export compliance set (below);
    - the keyboard carrying the same build;
    - both bundles in the ipa signed for the App Store, with no test devices and profiles that carry the app group.
-3. **Upload.** `npm run ios:release` does all of that, then has Apple validate the ipa, then uploads it. Ask LaBroi before every upload: it sends the build to Apple.
+3. **Upload.** `npm run ios:release` does all of that, then has Apple validate the ipa, then uploads it. Ask LB before every upload: it sends the build to Apple.
 4. **Processing.** App Store Connect processes the build for 5 to 30 minutes. Apple emails lbwalton@gmail.com when it is ready, or when it is not and why.
 
 ## Export compliance
@@ -410,12 +410,12 @@ Paste this into the build's What to Test in App Store Connect, TestFlight, under
 
 ## Internal testing
 
-- In App Store Connect, open murmur voice dictation, then TestFlight. Once, create an internal group (murmur internal) with LaBroi in it and automatic distribution on, so every processed build reaches it.
+- In App Store Connect, open murmur voice dictation, then TestFlight. Once, create an internal group (murmur internal) with LB in it and automatic distribution on, so every processed build reaches it.
 - On the iPhone, install TestFlight from the App Store. The invite goes to lbwalton@gmail.com, the App Store Connect account; the phone's iCloud is a different Apple ID, so open the invite email on the phone, or sign in to TestFlight as lbwalton@gmail.com.
 
 ## Before inviting anyone else
 
-- LaBroi's live checks in HANDOFF.md pass on his own iPhone first.
+- LB's live checks in HANDOFF.md pass on his own iPhone first.
 - External testers need Beta App Review: fill in Test Information in App Store Connect (a feedback email, a contact, the privacy policy address, a beta description) and the app's privacy details. murmur collects nothing itself: takes go only to the provider you choose with your own key, and diagnostics are never sent by themselves.
 - Problems found in TestFlight become fixes or stories in ios/prd.json before the next build (IOS-015).
 ```
@@ -432,7 +432,7 @@ In `HANDOFF.md`, under `## Now`, after the IOS-013 live check, add:
 
 In `ios/README.md`, list `npm run ios:release` with the other commands and point to `ios/RELEASING.md`.
 
-In `ios/prd.json`, set IOS-015's `notes` to say what was built and verified, the rulings above, that the upload and the live check wait for LaBroi (`passes` stays false), and the gate counts. Write only the notes field.
+In `ios/prd.json`, set IOS-015's `notes` to say what was built and verified, the rulings above, that the upload and the live check wait for LB (`passes` stays false), and the gate counts. Write only the notes field.
 
 - [ ] **Step 4: Run the gates and commit**
 

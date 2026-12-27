@@ -38,7 +38,7 @@ The keys are UIKit, as Apple's input-mode list needs. A desktop vitest scans eve
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **Only a take the keyboard started reaches the mailbox.** A take made on the Dictate screen never turns up in another app. If wrong: drop the origin check in the bridge.
 2. **Claimed words are cleared from the mailbox**, so the shared drawer never holds words longer than it must (`conventions.privacy`). Insert last offers only an unclaimed take. If wrong: keep the words until the next take, as desktop's paste-last does.
@@ -50,7 +50,7 @@ LaBroi can overturn any of these; each says what it costs if wrong.
 8. **The pad's view lives in `ios/Shared`, so the app can preview and capture it.** The network test scans `Shared` too.
 9. **MurmurCore stays linked into the keyboard**, as IOS-001 criterion 3 requires. The network test checks that it never sends anything: it only builds requests, and the app sends them.
 10. **Password and phone number fields need no code:** iOS swaps in its own keyboard there. It is documented and part of the live check.
-11. **The memory check (criterion 8) needs Instruments on LaBroi's iPhone**, so it goes to HANDOFF.md with the live check, which waits for TestFlight 1 (IOS-015).
+11. **The memory check (criterion 8) needs Instruments on LB's iPhone**, so it goes to HANDOFF.md with the live check, which waits for TestFlight 1 (IOS-015).
 12. **The mailbox file uses the after-first-unlock protection class**, like the waiting takes.
 
 ## Global Constraints

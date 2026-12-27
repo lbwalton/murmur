@@ -22,9 +22,11 @@ const { encodePng } = require('../scripts/lib/draw')
 const { ensoSvgParts, loadBrush } = require('../scripts/lib/enso')
 const { markOnInkRgba } = require('../scripts/lib/icons')
 const { content, DOCS } = require('./content')
+const PRO = require('../shared/pro.json')
 const { clip, firstParagraph, renderDoc, slugify } = require('./markdown')
 const { headersFile } = require('./headers')
 const { REDIRECTS, redirectsFile } = require('./redirects')
+const { COUNTER_LINKS, COUNTER_PATHS, DOWNLOAD_PATHS } = require('./download')
 const { securityTxt } = require('./security-txt')
 const { DISPLAY_FACE_FILE, fetchDisplayFace } = require('../scripts/lib/display-face')
 
@@ -50,7 +52,7 @@ if ((process.env.CF_PAGES || process.env.SITE_DEPLOY) && !SUPPORT_EMAIL) {
   console.error('site: set SUPPORT_EMAIL (support@murmurapp.app) before a deploy build; the support page must carry it')
   process.exit(1)
 }
-const { links, facts, title, description, faq: allFaq, compare, privacy, support } = content(SITE_URL, { supportEmail: SUPPORT_EMAIL })
+const { links, facts, title, description, faq: allFaq, compare, privacy, security, support, terms } = content(SITE_URL, { supportEmail: SUPPORT_EMAIL })
 // The home answers: one that points at a doc (its doc) shows only when
 // that doc is on the site, since a deploy reads the docs at the release it
 // serves, which may not have it yet (the iPhone doc). Set once the docs
@@ -159,7 +161,6 @@ function jsonLd() {
         '@id': org,
         name: 'Eze Media LLC',
         url: `${SITE_URL}/`,
-        founder: { '@type': 'Person', name: 'LaBroi Walton' },
         ...(SUPPORT_EMAIL ? { contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SUPPORT_EMAIL } } : {}),
         sameAs: [links.repo]
       },
@@ -193,7 +194,7 @@ function jsonLd() {
           { '@type': 'Offer', name: 'murmur', price: '0', priceCurrency: 'USD' },
           { '@type': 'Offer', name: 'murmur Pro', price: String(facts.proPrice), priceCurrency: 'USD', url: links.doc('pro') },
           ...(facts.founders
-            ? [{ '@type': 'Offer', name: 'murmur Pro, founding member price', price: String(facts.founders.price), priceCurrency: 'USD', priceValidUntil: facts.founders.endsOn, url: facts.founders.buy }]
+            ? [{ '@type': 'Offer', name: 'murmur Pro, founders window price', price: String(facts.founders.price), priceCurrency: 'USD', priceValidUntil: facts.founders.endsOn, url: facts.founders.buy }]
             : [])
         ],
         author: { '@id': org },
@@ -299,19 +300,23 @@ function footerHtml() {
         <a href="/wispr-flow-alternative/">murmur vs Wispr Flow</a>
         <a href="/support/">support</a>
         <a href="/privacy/">privacy</a>
+        <a href="/terms/">terms</a>
+        <a href="/security/">security</a>
         <a href="${links.releases}" target="_blank" rel="noopener noreferrer">releases</a>
         <a href="${links.repo}" target="_blank" rel="noopener noreferrer">source</a>
       </nav>
     </footer>`
 }
 
-/** The founders price line (LaBroi, 2026-10-24), under the download on
- *  home and atop the Pro doc while the window is open; nothing after. */
+/** The founders price line (LB, 2026-10-24), under the download on
+ *  home and atop the Pro doc while the window is open; nothing after.
+ *  Every website purchase in the window makes a founding member, with
+ *  or without the code (2026-11-15). */
 function foundersHtml(onPro) {
   const f = facts.founders
   if (!f) return ''
   const pro = onPro ? 'murmur Pro' : '<a href="/docs/pro/">murmur Pro</a>, the optional one-time upgrade,'
-  return `<p class="founders"><strong>Founding member price:</strong> ${pro} is $${f.price} through ${f.ends}, then $${facts.proPrice}. Founding members keep 10% off every future paid product. <a href="${escapeHtml(f.buy)}" target="_blank" rel="noopener noreferrer">Get Pro for $${f.price}</a>, with the code ${f.code} already filled in.</p>`
+  return `<p class="founders"><strong>Founders window:</strong> ${pro} is $${f.price} with the code ${f.code} through ${f.ends}, then $${facts.proPrice}. Everyone who buys Pro on the website by then is a founding member, code or not, and keeps 10% off every future paid product we make. <a href="${escapeHtml(f.buy)}" target="_blank" rel="noopener noreferrer">Get Pro for $${f.price}</a>, with the code ${f.code} already filled in.</p>`
 }
 
 function fontPreload(font) {
@@ -333,8 +338,10 @@ function page(tokens, font) {
     PILL_BARS: pillBars(),
     FAQ: faqHtml(),
     FOUNDERS: foundersHtml(false),
-    MAC_URL: links.mac,
-    WINDOWS_URL: links.windows,
+    // Through the download counter Worker at /dl (US-194), which forwards
+    // to the newest release's installer.
+    MAC_URL: COUNTER_LINKS.mac,
+    WINDOWS_URL: COUNTER_LINKS.windows,
     WINDOWS_SCREEN_URL: links.windowsScreen.slice(SITE_URL.length),
     MACOS: facts.macos.replace(' Ventura', ''),
     WINDOWS: facts.windows
@@ -389,8 +396,10 @@ const AI_CRAWLERS = [
   'Bytespider'
 ]
 
+// Crawlers stay off the download links (US-169, and /dl since US-194): a
+// fetch there is not a person downloading murmur, and it would count as one.
 function robotsTxt() {
-  const blocks = ['*', ...AI_CRAWLERS].map((agent) => `User-agent: ${agent}\nAllow: /\n`)
+  const blocks = ['*', ...AI_CRAWLERS].map((agent) => `User-agent: ${agent}\nDisallow: /download/\nDisallow: /dl/\nAllow: /\n`)
   return `${blocks.join('\n')}\nSitemap: ${SITE_URL}/sitemap.xml\n`
 }
 
@@ -400,6 +409,8 @@ function sitemapXml(docs) {
     ['/', site, '1.0'],
     ['/wispr-flow-alternative/', compareDate(), '0.9'],
     ['/privacy/', privacy.updated, '0.5'],
+    ['/security/', security.updated, '0.5'],
+    ['/terms/', terms.updated, '0.4'],
     ['/support/', gitDate('site/content.js'), '0.6'],
     ['/docs/', [...docs.map((d) => d.updated), gitDate('site/content.js')].sort().at(-1), '0.8'],
     ...docs.map((d) => [`/docs/${d.name}/`, d.updated, '0.7'])
@@ -420,7 +431,7 @@ function llmsTxt(docs) {
 
 ## Facts
 - Platforms: ${facts.macos} (Apple silicon and Intel, one universal download); ${facts.windows} (x64 and ARM, one installer)
-- Price: the app is free; murmur Pro is an optional one-time purchase of $${facts.proPrice} (provider profiles, early access)${facts.founders ? `; through ${facts.founders.ends}, it is $${facts.founders.price} with the code ${facts.founders.code}, and buyers at that price are founding members with 10% off every future paid product` : ''}
+- Price: the app is free; murmur Pro is an optional one-time purchase of $${facts.proPrice} (provider profiles, early access)${facts.founders ? `; through ${facts.founders.ends}, it is $${facts.founders.price} with the code ${facts.founders.code}, and everyone who buys it on the website by then, with or without the code, is a founding member with 10% off every future paid product Eze Media LLC makes` : ''}
 - Privacy: records only while the hotkey is held; audio goes only to the provider the user configured; history, stats, and settings stay on the computer; no account, no murmur server, no telemetry
 - Cleanup fails open: if the cleanup model errors, the plain transcript is still inserted, so a dictation is never lost
 - Current version: ${version}
@@ -441,6 +452,8 @@ ${docs.map((d) => `- ${d.title}: ${links.doc(d.name)}`).join('\n')}
 - ${links.compare} : murmur compared with Wispr Flow
 - ${SITE_URL}/support/ : how to get help
 - ${SITE_URL}/privacy/ : what leaves each device, and why (murmur collects nothing)
+- ${SITE_URL}/security/ : for security reviewers: data flow, keys, updates, signing, what murmur does not have, and how to report a problem
+- ${SITE_URL}/terms/ : terms of service: the app's license, buying murmur Pro, refunds, and what Eze Media LLC is responsible for
 
 ## Compared with Wispr Flow
 ${c.answer}
@@ -453,7 +466,7 @@ Wispr Flow's plans, prices, platforms, and requirements checked ${c.checked} aga
 
 ${qa}
 
-${hasFilm() ? `## Film\n- One drop (15 s): ${SITE_URL}/film/one-drop.mp4. ${FILM_TEXT}\n\n` : ''}## Contact
+${hasFilm() ? `## Film\n- One drop (15 s): ${SITE_URL}/film/one-drop.mp4?v=${fileHash('film/one-drop.mp4')}. ${FILM_TEXT}\n\n` : ''}## Contact
 - Issues and support: ${links.issues}${SUPPORT_EMAIL ? `\n- Email: ${SUPPORT_EMAIL}` : ''}
 `
 }
@@ -514,6 +527,7 @@ function subpage({ path, pageTitle, pageDescription, current, body, data, font }
     <link rel="stylesheet" href="/fonts.css" />
     <link rel="stylesheet" href="/styles.css" />
     <link rel="stylesheet" href="/pages.css" />
+    <script src="/ref.js" defer></script>
     ${data ? `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>` : ''}
   </head>
   <body>
@@ -553,9 +567,13 @@ const DOC_NAMES = new Set(DOCS.map(([name]) => name))
 const isQuestion = (heading) => /\?(\s*\([^)]*\))?$/.test(heading)
 
 /** A link inside a doc: another doc becomes its page here, a page's own
- *  anchors stay, the web stays the web, and any other repo file goes to
+ *  anchors stay, the web stays the web (the checkout with the founders
+ *  code while the window is open), and any other repo file goes to
  *  GitHub. */
 function resolveDocLink(href) {
+  // The docs link the plain checkout; while the founders window is open
+  // every one of those links carries the code (US-172).
+  if (href === PRO.buyUrl) return { href: facts.checkout, external: true }
   if (/^(https?:|mailto:)/.test(href)) return { href, external: /^https?:/.test(href) }
   if (href.startsWith('#')) return { href, external: false }
   const doc = /^(?:\.\/)?([a-z0-9-]+)\.md(#[^\s]*)?$/.exec(href)
@@ -768,7 +786,7 @@ function comparePage(font) {
 }
 
 /** A page of questions and short answers, like a doc: privacy and support
- *  (IOS-026), each heading a question with GitHub's anchor. */
+ *  (IOS-026), security (US-124), and the terms (US-206), each heading a question with GitHub's anchor. */
 function infoPage({ path, name, info, font }) {
   const answer = (item) =>
     `<p>${answerHtml(item.a)}</p>${
@@ -780,6 +798,7 @@ function infoPage({ path, name, info, font }) {
         <nav class="crumbs" aria-label="Breadcrumb"><a href="/">murmur</a> <span aria-hidden="true">/</span> <span aria-current="page">${name}</span></nav>
         <h1>${escapeHtml(info.h1)}</h1>
         <p class="lede">${escapeHtml(info.lede)}</p>
+        ${info.summary ? `<ul class="points" id="summary">\n          ${info.summary.map(([lead, rest]) => `<li><strong>${escapeHtml(lead)}</strong> ${answerHtml(rest)}</li>`).join('\n          ')}\n        </ul>` : ''}
         ${info.items.map((item) => `<h2 id="${slugify(item.q)}">${escapeHtml(item.q)}</h2>\n        ${answer(item)}`).join('\n\n        ')}
         ${info.updated ? `<p class="sources">Last changed ${info.updated}.</p>` : ''}
       </article>`
@@ -834,6 +853,8 @@ function checkLinks(pages) {
       const local = href.startsWith(`${SITE_URL}/`) ? href.slice(SITE_URL.length) : href
       if (!local.startsWith('/') || local.startsWith('//')) continue
       const [target, anchor] = local.split('#')
+      // The download links are the counters', not pages (US-169, US-194).
+      if ([...DOWNLOAD_PATHS, ...COUNTER_PATHS].includes(target.split('?')[0])) continue
       if (/\.[a-z0-9]+$/i.test(target)) {
         files.add(target)
         continue
@@ -922,15 +943,19 @@ async function fetchFont() {
 // ---------------------------------------------------- fingerprints ---
 
 /**
- * Every script, stylesheet, and the font gets a ?v= of its own content
- * in the files that point at it. The page itself is never cached
- * (Pages serves it with max-age=0), so a deploy reaches returning
- * visitors on their next load even though the zone keeps assets for
- * hours, and an old script can never meet a new page.
+ * Every script, stylesheet, the font, and the film get a ?v= of their
+ * own content in the files that point at them. The page itself is never
+ * cached (Pages serves it with max-age=0), so a deploy reaches returning
+ * visitors on their next load even though these files are kept for a
+ * year (headers.js), and an old script can never meet a new page.
  */
-function fingerprint() {
+function fileHash(file) {
   const { createHash } = require('node:crypto')
-  const hash = (file) => createHash('sha256').update(readFileSync(join(out, file))).digest('hex').slice(0, 10)
+  return createHash('sha256').update(readFileSync(join(out, file))).digest('hex').slice(0, 10)
+}
+
+function fingerprint() {
+  const hash = fileHash
   const stamp = (file, refs) => {
     let text = readFileSync(join(out, file), 'utf8')
     for (const ref of refs) {
@@ -945,8 +970,10 @@ function fingerprint() {
         .join(`'./${ref}?v=${v}'`)
         .split(`(${ref})`)
         .join(`(${ref}?v=${v})`)
+        .split(`${SITE_URL}/${ref}"`)
+        .join(`${SITE_URL}/${ref}?v=${v}"`)
       // A reference written some other way would stay unstamped and
-      // stale for hours; the build stops instead.
+      // stale for a year; the build stops instead.
       if (!text.includes(`${ref}?v=${v}`)) throw new Error(`site: ${file} has no stampable reference to ${ref}`)
     }
     writeFileSync(join(out, file), text)
@@ -961,13 +988,14 @@ function fingerprint() {
     'styles.css',
     'pill.css',
     'app.js',
+    'ref.js',
     'hero.js',
     'fonts/bricolage-grotesque-display.woff2',
     'film/one-drop.mp4',
     'film/one-drop-poster.png'
   ])
   for (const file of subpageFiles) {
-    stamp(file, ['tokens.css', 'fonts.css', 'styles.css', 'pages.css', 'fonts/bricolage-grotesque-display.woff2'])
+    stamp(file, ['tokens.css', 'fonts.css', 'styles.css', 'pages.css', 'ref.js', 'fonts/bricolage-grotesque-display.woff2'])
   }
 }
 
@@ -992,6 +1020,8 @@ async function main() {
     ...docs.map((d) => [`/docs/${d.name}/`, `docs/${d.name}/index.html`, docPage(docs, d, font.file)]),
     ['/wispr-flow-alternative/', 'wispr-flow-alternative/index.html', comparePage(font.file)],
     ['/privacy/', 'privacy/index.html', infoPage({ path: '/privacy/', name: 'privacy', info: privacy, font: font.file })],
+    ['/security/', 'security/index.html', infoPage({ path: '/security/', name: 'security', info: security, font: font.file })],
+    ['/terms/', 'terms/index.html', infoPage({ path: '/terms/', name: 'terms', info: terms, font: font.file })],
     ['/support/', 'support/index.html', infoPage({ path: '/support/', name: 'support', info: support, font: font.file })],
     ['/404', '404.html', notFoundPage(font.file)]
   ]
@@ -1006,6 +1036,7 @@ async function main() {
   copyFileSync(join(src, 'styles.css'), join(out, 'styles.css'))
   copyFileSync(join(src, 'pages.css'), join(out, 'pages.css'))
   copyFileSync(join(src, 'app.js'), join(out, 'app.js'))
+  copyFileSync(join(src, 'ref.js'), join(out, 'ref.js'))
   copyFileSync(join(src, 'hero.js'), join(out, 'hero.js'))
   writeFileSync(join(out, 'brush.js'), brushJs())
   writeFileSync(join(out, 'paint.css'), paintCss())

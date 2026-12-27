@@ -17,8 +17,8 @@ import Testing
     }
 
     /// Three steps in order, then the practice take: your key comes before
-    /// the keyboard and the first take (LaBroi, 2026-10-16), and the keyboard
-    /// and Full Access are one trip to Settings (LaBroi, 2026-10-17).
+    /// the keyboard and the first take (LB, 2026-10-16), and the keyboard
+    /// and Full Access are one trip to Settings (LB, 2026-10-17).
     @Test func theStepsGoInOrder() {
         #expect(Setup.Step.allCases.map(\.rawValue) == ["microphone", "key", "keyboard", "practice"])
         let fresh = setup()

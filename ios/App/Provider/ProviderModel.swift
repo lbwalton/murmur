@@ -62,7 +62,7 @@ final class ProviderModel {
         update {
             $0.transcription.baseUrl = preset.url(for: .transcription)
             $0.transcription.sttModel = preset.sttModels.first?.id ?? $0.transcription.sttModel
-            $0.transcription.llmModel = preset.llmModels.first?.id ?? $0.transcription.llmModel
+            $0.transcription.llmModel = preset.suggestedCleanupModels.first ?? $0.transcription.llmModel
         }
     }
 
@@ -73,7 +73,7 @@ final class ProviderModel {
         }
         update {
             $0.cleanup.baseUrl = preset.url(for: .cleanup)
-            $0.cleanup.llmModel = preset.llmModels.first?.id ?? $0.cleanup.llmModel
+            $0.cleanup.llmModel = preset.suggestedCleanupModels.first ?? $0.cleanup.llmModel
         }
     }
 

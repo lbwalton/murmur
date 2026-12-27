@@ -1691,25 +1691,25 @@
       "name": "one spelling",
       "entries": [
         {
-          "from": "labroy",
-          "to": "LaBroi"
+          "from": "shivon",
+          "to": "Siobhan"
         }
       ],
-      "hint": "Preferred spellings, apply ONLY where these words already occur: \"labroy\" is written \"LaBroi\"."
+      "hint": "Preferred spellings, apply ONLY where these words already occur: \"shivon\" is written \"Siobhan\"."
     },
     {
       "name": "two spellings, trimmed",
       "entries": [
         {
-          "from": " labroy ",
-          "to": "LaBroi"
+          "from": " shivon ",
+          "to": "Siobhan"
         },
         {
           "from": "murmer",
           "to": "murmur"
         }
       ],
-      "hint": "Preferred spellings, apply ONLY where these words already occur: \"labroy\" is written \"LaBroi\"; \"murmer\" is written \"murmur\"."
+      "hint": "Preferred spellings, apply ONLY where these words already occur: \"shivon\" is written \"Siobhan\"; \"murmer\" is written \"murmur\"."
     },
     {
       "name": "entries missing either side are skipped",

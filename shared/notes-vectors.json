@@ -517,6 +517,39 @@
         "buy",
         "milk"
       ]
+    },
+    {
+      "sentence": "Buy milk, right, call Bob.",
+      "sides": [
+        {
+          "left": "Buy milk",
+          "right": "right, call Bob."
+        },
+        {
+          "left": "Buy milk, right",
+          "right": "call Bob."
+        }
+      ],
+      "leadWords": [
+        "Buy",
+        "milk",
+        "right"
+      ]
+    },
+    {
+      "sentence": "Oh: um, buy tape, and glue.",
+      "sides": [
+        {
+          "left": "Oh: um, buy tape",
+          "right": "glue."
+        }
+      ],
+      "leadWords": [
+        "Oh",
+        "um",
+        "buy",
+        "tape"
+      ]
     }
   ],
   "cuts": [
@@ -720,6 +753,18 @@
       "pieces": [
         "Okay, so, um, buy milk",
         "eggs"
+      ]
+    },
+    {
+      "sentence": "Buy milk, right, call Bob.",
+      "confirmed": [
+        1,
+        2
+      ],
+      "lead": null,
+      "pieces": [
+        "Buy milk",
+        "right, call Bob"
       ]
     }
   ],

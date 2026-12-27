@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (95/119 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (145/206 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -99,6 +99,56 @@
 - [x] **US-116** File only the item on a decision connection too
 - [x] **US-118** A security contact, headers every scanner can read, and the HSTS preload written down
 - [x] **US-119** A silent take never types invented words
+- [x] **US-125** A scored test set for messy speech
+- [x] **US-128** See what cleanup changed, and take it back
+- [x] **US-129** A quality log that never holds your words
+- [x] **US-130** Report this take
+- [x] **US-136** Choose how updates arrive
+- [x] **US-138** History encrypted on disk
+- [x] **US-140** Warn before sending over plain http
+- [x] **US-142** Checksums and a parts list with every release
+- [x] **US-147** Home with a rail: find any take fast
+- [x] **US-148** History settings move into Settings
+- [x] **US-149** Choices you can tell apart
+- [x] **US-150** Glass over your desktop
+- [x] **US-151** Look: themes, glass levels and motion
+- [x] **US-152** Clearer cleanup on another provider
+- [x] **US-153** Build tool security alert, November: minimatch
+- [x] **US-154** Provider and keys, rebuilt around profiles
+- [x] **US-155** Every Settings section grouped, with rows in a well
+- [x] **US-156** The look on every page
+- [x] **US-157** Key rows, Test, asking first, and renaming profiles
+- [x] **US-158** Every model the provider offers, in the Model list
+- [x] **US-160** Profiles stay small: the card in use, then 1 row of names
+- [x] **US-161** Profiles as cards on an arc, a view you can pick
+- [x] **US-162** Every saved key looks like the speech key
+- [x] **US-163** A problem in 1 part of Settings never blacks out the window
+- [x] **US-164** Shortcuts: every key combo in 1 place
+- [x] **US-165** Shortcuts: a way back from each shortcut's own row
+- [x] **US-166** Icons on a dictation's row, and a gold label for your dictations
+- [x] **US-171** The repo never names its owner
+- [x] **US-172** Every checkout link fills in FOUNDERS while the founders window is open
+- [x] **US-173** Titles on gold cards wear an ink tag
+- [x] **US-174** 5 belt themes
+- [x] **US-177** Your level reads like your other numbers
+- [x] **US-178** Update now from the menu
+- [x] **US-186** Rice paper wears through the day
+- [x] **US-190** Glass on Windows: the desktop shows through on Windows 11
+- [x] **US-191** Behind the cards: Solid, a choice for everyone
+- [x] **US-189** Fix a word: warn on shortcuts that edit text, open at once, paste only over the word
+- [x] **US-194** The download links go through the /dl counter, which keeps the site's privacy promises
+- [x] **US-195** A ?ref= tag travels with the visitor from page to page and onto the download buttons
+- [x] **US-196** cross-spawn moves to 7.1.2, closing Dependabot alert 23
+- [x] **US-197** The /dl counter answers with the site's security headers
+- [x] **US-198** A broken /dl counter setting still downloads
+- [x] **US-199** minimatch moves to 11.0.10, closing Dependabot alert 25
+- [x] **US-200** The release steps end with a site deploy
+- [x] **US-201** Windows wears the Mac's glass sheet: measured from a recording on the work PC
+- [x] **US-202** tar moves to 7.5.24, closing Dependabot alert 35
+- [x] **US-203** Fix a word, Transform and paste-last wait for you to let go of the shortcut
+- [x] **US-204** A key release the hook missed no longer turns typing into shortcuts
+- [x] **US-206** Terms of service on the site
+- [x] **US-207** Every build carries its open source notices
 
 ## Built, awaiting live verification
 
@@ -112,6 +162,9 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-095** The founder practices: gates, practice belt, and promotions
 - [ ] **US-099** Deleting asks first, in red
 - [ ] **US-109** Work networks that inspect secure traffic: every request rides Chromium's network stack
+- [ ] **US-145** Hide words
+- [ ] **US-167** Every website purchase in the founders window makes a founding member, and the privacy page names purchase emails
+- [ ] **US-168** The website never names the founder
 
 ## To do
 
@@ -131,3 +184,37 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-108** murmur Pro on the site: the mark, a pro link, and a /pro/ page
 - [ ] **US-112** Security patches for the dependencies GitHub flagged
 - [ ] **US-117** Hands-free: double-tap the hotkey to keep talking without holding it
+- [ ] **US-120** The privacy page says the important parts first
+- [ ] **US-121** A year-long cache for fingerprinted files
+- [ ] **US-122** The repo's security basics
+- [ ] **US-123** A weekly outside check, an incident plan, and the rules file
+- [ ] **US-124** A public security page
+- [ ] **US-126** Restarts and restated thoughts come out clean
+- [ ] **US-127** Apply corrections and smart lists on for everyone
+- [ ] **US-131** Long dictation reads like it was written
+- [ ] **US-132** Writing style by kind of app
+- [ ] **US-133** Measure what the recognizer hears
+- [ ] **US-134** Paste on Windows without PowerShell
+- [ ] **US-135** Close the mic between takes, and say so plainly
+- [ ] **US-137** Keep history for 24 hours, or not at all
+- [ ] **US-139** Every IPC call proves where it came from
+- [ ] **US-141** Stronger fuses and fewer Mac permissions
+- [ ] **US-143** A policy file IT can deploy
+- [ ] **US-144** Rescan and sign off
+- [ ] **US-146** Cleanup with your ChatGPT plan
+- [ ] **US-159** Pro: color the fog
+- [ ] **US-169** The website counts download clicks, never who
+- [ ] **US-170** The business model is written down, and the license is stated right
+- [ ] **US-175** Pro themes: Sakura wind, Snowfall, Lantern river
+- [ ] **US-176** Day and night: a theme that follows your clock
+- [ ] **US-181** A spoken task stays 1 item: no lone fillers, topic leads, or half clauses as checkboxes
+- [ ] **US-180** A long note sorts in parts
+- [ ] **US-182** Report a problem
+- [ ] **US-179** A long mic name stays inside the Microphone card
+- [ ] **US-183** Import and export the dictionary
+- [ ] **US-184** Fix a word: select it, press a chord, type the spelling
+- [ ] **US-185** Learn from my fixes: murmur suggests the words you keep correcting
+- [ ] **US-192** Ember: flames that rise and lick upward
+- [ ] **US-193** Red storm: clouds drift across the moon while it turns
+- [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
+- [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it

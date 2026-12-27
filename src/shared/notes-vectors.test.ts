@@ -48,7 +48,10 @@ const sentences = [
   'Buy milk, oh well, call Bob.',
   'Call the pharmacy, ER, and urgent care.',
   'Um, okay.',
-  `${'Okay, '.repeat(30)}buy milk, and eggs.`
+  `${'Okay, '.repeat(30)}buy milk, and eggs.`,
+  // US-181: right is a filler too, and a colon may sit between fillers.
+  'Buy milk, right, call Bob.',
+  'Oh: um, buy tape, and glue.'
 ]
 
 const cuts: Array<{ sentence: string; confirmed: number[]; start?: number }> = [
@@ -68,7 +71,8 @@ const cuts: Array<{ sentence: string; confirmed: number[]; start?: number }> = [
   // US-114: fillers alone between two cuts ride with the next piece.
   { sentence: 'Buy milk, oh well, call Bob.', confirmed: [1, 2] },
   { sentence: 'Call the pharmacy, ER, and urgent care.', confirmed: [1, 2] },
-  { sentence: 'Okay, so, um, buy milk, and eggs.', confirmed: [1] }
+  { sentence: 'Okay, so, um, buy milk, and eggs.', confirmed: [1] },
+  { sentence: 'Buy milk, right, call Bob.', confirmed: [1, 2] }
 ]
 
 const replies: Array<{

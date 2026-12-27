@@ -51,7 +51,7 @@ struct ProviderScreen: View {
                 ModelField(
                     label: "Cleanup model",
                     value: $model.cleanupModel,
-                    options: model.cleanupPreset?.llmModels.map(\.id) ?? []
+                    options: model.cleanupPreset?.suggestedCleanupModels ?? []
                 )
                 if model.cleanupSharesKey {
                     Text("Uses your transcription key.")

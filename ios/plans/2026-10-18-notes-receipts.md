@@ -1,8 +1,8 @@
-# Notes follow-ups from LaBroi's live check (IOS-023)
+# Notes follow-ups from LB's live check (IOS-023)
 
-**Goal:** The four fixes LaBroi asked for on build 479 (2026-10-18): a note receipt that opens the note, Note as a checkmark switch, picking the murmur folder itself, and folder wording that says which folder to pick.
+**Goal:** The four fixes LB asked for on build 479 (2026-10-18): a note receipt that opens the note, Note as a checkmark switch, picking the murmur folder itself, and folder wording that says which folder to pick.
 
-**Spec:** ios/prd.json IOS-023, acceptance 9 to 11 (added 2026-10-18), and LaBroi's answers in the session: the note opens in Obsidian (his pick), and in murmur "if the user doesn't have Obsidian".
+**Spec:** ios/prd.json IOS-023, acceptance 9 to 11 (added 2026-10-18), and LB's answers in the session: the note opens in Obsidian (his pick), and in murmur "if the user doesn't have Obsidian".
 
 ## Global constraints
 
@@ -28,7 +28,7 @@
 ## Task 2: Picking the murmur folder itself
 
 - `NoteStore.inside: Bool`: the picked folder is murmur's own folder, so `url(_:)` drops the layout's leading `murmur` component.
-- `NoteStore.picked(_ url: URL) -> NoteStore` decides it: the folder is named murmur (any case) and holds no `.obsidian` folder. `NotesFolderChoice.store()` uses it, so the pick LaBroi already made takes effect without picking again.
+- `NoteStore.picked(_ url: URL) -> NoteStore` decides it: the folder is named murmur (any case) and holds no `.obsidian` folder. `NotesFolderChoice.store()` uses it, so the pick LB already made takes effect without picking again.
 - Tests (NoteFolderTests): `pickingTheMurmurFolderWritesIntoIt`, `aVaultNamedMurmurStillNests`, `anyOtherFolderNests`.
 
 ## Task 3: Links to a note

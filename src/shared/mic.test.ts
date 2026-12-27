@@ -15,7 +15,7 @@ import {
 
 const FOLLOW = { id: '', label: '' }
 
-// LaBroi's Mac on 2026-10-23, the way Chromium lists it.
+// LB's Mac on 2026-10-23, the way Chromium lists it.
 const wave: MicDevice = { deviceId: 'w1', groupId: 'gw', label: 'Elgato Wave:3' }
 const dock: MicDevice = { deviceId: 'c1', groupId: 'gc', label: 'CalDigit TS4 Audio - Front' }
 const built: MicDevice = { deviceId: 'b1', groupId: 'gb', label: 'MacBook Pro Microphone' }
@@ -139,7 +139,19 @@ describe('sanitizeMicReport', () => {
       current: 'Elgato Wave:3',
       standIn: 'yes'
     })
-    expect(report).toEqual({ devices: [{ id: 'w1', label: 'Elgato Wave:3' }], current: 'Elgato Wave:3', standIn: false })
-    expect(sanitizeMicReport(null)).toEqual({ devices: [], current: '', standIn: false })
+    expect(report).toEqual({
+      devices: [{ id: 'w1', label: 'Elgato Wave:3' }],
+      current: 'Elgato Wave:3',
+      standIn: false,
+      open: false,
+      openMs: null
+    })
+    expect(sanitizeMicReport(null)).toEqual({ devices: [], current: '', standIn: false, open: false, openMs: null })
+  })
+
+  it('keeps whether the mic is open and a sane press time (US-135)', () => {
+    expect(sanitizeMicReport({ open: true, openMs: 212.6 })).toMatchObject({ open: true, openMs: 213 })
+    expect(sanitizeMicReport({ open: 'yes', openMs: -5 })).toMatchObject({ open: false, openMs: null })
+    expect(sanitizeMicReport({ openMs: Number.NaN })).toMatchObject({ openMs: null })
   })
 })

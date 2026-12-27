@@ -100,4 +100,4 @@
 
 - [ ] **Step 1: Write the docs answer**: in Dictate and New note, the pill moves with your voice while a take records, in the look you chose; flat bars mean murmur hears nothing, so check the microphone; Reduce Motion shows a still pill.
 - [ ] **Step 2: Run all gates**, then the review gate: an independent opus reviewer over the whole IOS-031 range against CLAUDE.md, DESIGN.md, conventions, and the Review Focus above. Fix confirmed findings test-first.
-- [ ] **Step 3: Record** how each criterion was verified in IOS-031's notes (passes stays false for the live check), add the live check to HANDOFF.md as numbered plain steps, run `npm run roadmap`, commit, push to PR #11, and ask LaBroi before any TestFlight upload.
+- [ ] **Step 3: Record** how each criterion was verified in IOS-031's notes (passes stays false for the live check), add the live check to HANDOFF.md as numbered plain steps, run `npm run roadmap`, commit, push to PR #11, and ask LB before any TestFlight upload.

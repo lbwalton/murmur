@@ -21,7 +21,7 @@ enum NotesCopy {
     static let noTasks = "No tasks yet. Say one in a note and a sort files it here."
     static let noIdeas = "No ideas yet. Say one in a note and a sort files it here."
     static let noNotes = "No notes yet."
-    /// What a tap on a note's receipt does (LaBroi, 2026-10-18).
+    /// What a tap on a note's receipt does (LB, 2026-10-18).
     static let opensInObsidian = "Opens the note in Obsidian"
     static let opensHere = "Opens the note"
     static let howTo = "Tap New note and talk, or press and hold the pill on the murmur keyboard and tap Note: your next take is kept here instead of typed."

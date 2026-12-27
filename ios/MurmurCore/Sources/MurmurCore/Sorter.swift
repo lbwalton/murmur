@@ -552,14 +552,17 @@ public enum Sorter {
     )
     static let connector = "(?:" + ["and then", "and also", "and", "then", "also"].map(JS.caseless).joined(separator: "|") + ")"
     static let seam = JS.regex("[,;]\(JS.space)+(?:\(connector)\(JS.space)+)?|\(JS.space)+\(connector)\(JS.space)+")
-    /// shared/sorter.json's notAnItem, in its order (a test holds the two
-    /// together): spoken fillers and joining words, never an item alone.
-    static let notAnItemWords = ["and", "then", "also", "oh", "ah", "um", "uhm", "uh", "uhh", "erm", "hmm", "mhm", "well", "so", "okay", "ok", "yeah", "anyway", "actually"]
+    /// shared/sorter.json's notAnItem, in its order, and its fillerMarks, the
+    /// punctuation around them (a test holds both to the file): spoken
+    /// fillers and joining words, never an item alone.
+    static let notAnItemWords = ["and", "then", "also", "oh", "ah", "um", "uhm", "uh", "uhh", "erm", "hmm", "mhm", "well", "so", "okay", "ok", "yeah", "anyway", "anyways", "actually", "basically", "otherwise", "right", "alright"]
+    static let fillerMarks = ".,;:!?\u{2026}\u{2014}\u{2013}-"
     /// A side of fillers alone (US-114). Every separator belongs to one
     /// quantifier only, so a long run of fillers matches in linear time.
     static let notAnItem = JS.regex(
-        "^[\(JS.spaceMembers).,;!?]*(?:(?:" + notAnItemWords.map(JS.caseless).joined(separator: "|") + ")\(JS.boundary)[\(JS.spaceMembers).,;!?]*)+\(JS.end)"
+        "^\(fillerGap)*(?:(?:" + notAnItemWords.map(JS.caseless).joined(separator: "|") + ")\(JS.boundary)\(fillerGap)*)+\(JS.end)"
     )
+    private static let fillerGap = "[\(JS.spaceMembers)" + fillerMarks.map { "\\\($0)" }.joined() + "]"
     static let asciiWord = JS.regex("[A-Za-z0-9_]")
     static let word = JS.regex("\(JS.nonSpace)+")
     static let trailingJoiners = JS.regex("[,;]+\(JS.end)")

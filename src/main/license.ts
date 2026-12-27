@@ -10,7 +10,9 @@
 import { createPublicKey, verify as cryptoVerify } from 'node:crypto'
 import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { app, ipcMain } from 'electron'
+import { app } from 'electron'
+import { ipc } from './ipc'
+import { MAX_KEY_CHARS } from './ipc-rules'
 import pro from '../../shared/pro.json'
 import { registerSmokeCheck } from './smoke'
 
@@ -114,16 +116,26 @@ export function removeLicense(): LicenseStatus {
   return readStatus()
 }
 
+/** Where Get Pro goes: the configured Payment Link, with the FOUNDERS
+ *  code already filled in until the founders window closes (US-172), so
+ *  its $10 off is applied without typing it. Empty when no link is set. */
+export function checkoutUrl(now = Date.now()): string {
+  if (!pro.buyUrl) return ''
+  if (now >= Date.parse(pro.founders.closes)) return pro.buyUrl
+  return `${pro.buyUrl}?prefilled_promo_code=${encodeURIComponent(pro.founders.code)}`
+}
+
 export function initLicense(): void {
-  ipcMain.handle('license:status', () => readStatus())
-  ipcMain.handle('license:buy', async () => {
+  ipc.handle('license:status', () => readStatus())
+  ipc.handle('license:buy', async () => {
     // Only ever the configured Payment Link, never an arbitrary URL.
-    if (!pro.buyUrl) return
+    const url = checkoutUrl()
+    if (!url) return
     const { shell } = await import('electron')
-    await shell.openExternal(pro.buyUrl)
+    await shell.openExternal(url)
   })
-  ipcMain.handle('license:set', (_event, key: unknown) => {
-    if (typeof key !== 'string') return readStatus()
+  ipc.handle('license:set', (_event, key: unknown) => {
+    if (typeof key !== 'string' || key.length > MAX_KEY_CHARS) return readStatus()
     const payload = verifyLicense(key, pro.publicKey)
     if (!payload) return readStatus()
     writeFileSync(licenseFile(), key.trim())
@@ -132,9 +144,9 @@ export function initLicense(): void {
     rmSync(retainedFile(), { force: true })
     return readStatus()
   })
-  ipcMain.handle('license:deactivate', () => deactivateLicense())
-  ipcMain.handle('license:reactivate', () => reactivateLicense())
-  ipcMain.handle('license:remove', () => removeLicense())
+  ipc.handle('license:deactivate', () => deactivateLicense())
+  ipc.handle('license:reactivate', () => reactivateLicense())
+  ipc.handle('license:remove', () => removeLicense())
 
   registerSmokeCheck('licenseSwitch', () => {
     // Pure file mechanics on the hermetic smoke profile: a deactivate

@@ -19,7 +19,7 @@ The smoke gains three checks: the gate on a generated tone and silence, a take t
 
 **Tech Stack:** Swift 6 with strict concurrency, SwiftUI with Observation, Swift Testing, AVFoundation (AVAudioSession, AVAudioEngine, AVAudioConverter), Foundation's URLSession and URLProtocol, Synchronization's `Mutex`.
 
-**Spec:** `ios/prd.json` IOS-006, with `conventions` (design, privacy, verify, docs, parity, stories), approved by LaBroi on 2026-10-10. Also `CLAUDE.md` and `DESIGN.md`. Desktop code this follows:
+**Spec:** `ios/prd.json` IOS-006, with `conventions` (design, privacy, verify, docs, parity, stories), approved by LB on 2026-10-10. Also `CLAUDE.md` and `DESIGN.md`. Desktop code this follows:
 - `src/main/transcribe/provider.ts`: the request, the kinds, and the one retry.
 - `src/main/transcribe/recovery.ts`: the folder, the records, keeping 20, and the WAV length.
 - `src/main/retry.ts`: one at a time, and the audio goes only once its words are safe.
@@ -42,7 +42,7 @@ The smoke gains three checks: the gate on a generated tone and silence, a take t
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **A transient failure (server, network, timeout) gets one more try, and a 4xx never does, as on desktop.** "One WAV" means one WAV per take; the second try resends the same WAV. If wrong: `retries = 0`.
 2. **The timeout is URLRequest's 30 second timeout, as Test connection's is.** It ends a request that goes quiet for 30 seconds, so a long take that is still uploading steadily is not cut off. Desktop counts 30 seconds in total. If wrong: a task with a deadline around the request.
@@ -61,13 +61,13 @@ LaBroi can overturn any of these; each says what it costs if wrong.
 
 ## Global Constraints
 
-- Swift 6 with strict concurrency; SwiftUI for screens; iOS 26 minimum (`stack`). No third-party Swift packages without LaBroi's OK.
+- Swift 6 with strict concurrency; SwiftUI for screens; iOS 26 minimum (`stack`). No third-party Swift packages without LB's OK.
 - It must compile with Swift 6.3 (Xcode 26.6, CI's `macos-26`) as well as Swift 6.4 (Xcode 27, local). Bind SwiftUI fields by key path, and never hand `Binding(get:set:)` a closure: Swift 6.3 crashes turning a main-actor closure into Binding's setter (27146b7).
 - MurmurCore stays UI-free and tests with `swift test --package-path ios/MurmurCore` on the Mac, no simulator.
 - Privacy (`conventions.privacy`): your words and audio go only to the provider you chose. Audio between takes is never kept or sent. History, and here the waiting takes, stay in the app's own container, never the app group. Logs never hold your words or any key.
 - Design (`conventions.design`): night studio tokens only, from the generated `Tokens.swift`.
   - Use the system font with Dynamic Type, a VoiceOver label on every control, and tap targets of at least 44 by 44 points. Text contrast is WCAG AA or better.
-  - Copy is plain and sentence case, with lowercase murmur. Errors say what happened and what to do, in clean red. Red is only for record, errors, and the button that confirms a delete (DESIGN.md), and gold is the iPhone's color for tappable actions (LaBroi, 2026-10-12).
+  - Copy is plain and sentence case, with lowercase murmur. Errors say what happened and what to do, in clean red. Red is only for record, errors, and the button that confirms a delete (DESIGN.md), and gold is the iPhone's color for tappable actions (LB, 2026-10-12).
   - Each state ships a preview.
 - Before building any screen, consult the `frontend-design`, `elite-saas-designer`, and `ui-skills-root` skills (CLAUDE.md). They were consulted for this plan.
 - Behavior lives in `shared/` (`conventions.parity`). This story reads `shared/speech-gate.json` and `shared/hallucinations.json` and adds no rule files.

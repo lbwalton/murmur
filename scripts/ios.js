@@ -270,7 +270,7 @@ async function register() {
 
 /** TestFlight (IOS-015): archives murmur for the App Store with a build
  *  number from git, exports the signed ipa, and checks it. Nothing is sent
- *  unless --upload is given (only after LaBroi says yes): then Apple
+ *  unless --upload is given (only after LB says yes): then Apple
  *  validates the ipa and it is uploaded, all with the App Store Connect API
  *  key from the environment. Signing can use the account signed in to
  *  Xcode with --xcode-account. */
@@ -345,7 +345,7 @@ async function release() {
   }
   console.log(`ios: murmur ${version} (${build}), commit ${commit}, with ${extensions.length} extension${extensions.length === 1 ? "" : "s"}, is checked and ready at ${ipa}`)
   if (!options.upload) {
-    console.log('ios: nothing was sent. After LaBroi says yes: npm run ios:release -- --upload')
+    console.log('ios: nothing was sent. After LB says yes: npm run ios:release -- --upload')
     return 0
   }
   // altool reads the key file from the folder it is in.

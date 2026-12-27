@@ -30,7 +30,7 @@ Add, edit, search, and delete both. Deleting asks first, in red, and each empty 
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The lists stay in the cleanup settings every take already runs through,** and applying them is unchanged (desktop's order). This story only adds the editing and the hint.
 2. **The transcription hint is the dictionary's spellings,** in order and each once, as one line. It stops before about 600 characters (about 150 tokens), under the providers' 224-token limit, and an empty dictionary sends no prompt. Desktop does not send a transcription prompt today; the iPhone does because IOS-013 asks for it. If wrong: desktop could follow in its own story, or the phone could drop the prompt.
@@ -38,7 +38,7 @@ LaBroi can overturn any of these; each says what it costs if wrong.
 4. **One screen holds both lists,** Words then Expansions, with one search across both. Add sits in each list's header. A tap edits in a sheet, and a swipe or VoiceOver's Delete asks from the row, in red.
 5. **The screen is reached from Settings,** just after Cleanup, as "Dictionary and expansions".
 6. **Each empty list gets one sentence and one example:**
-   - la broy becomes LaBroi;
+   - shiv on becomes Siobhan;
    - my address becomes 1 Main Street, Springfield.
 7. **The live check waits for TestFlight 1** (IOS-015).
 
@@ -84,13 +84,13 @@ import Testing
     /// The dictionary's spellings, in order and each once, as one line.
     @Test func theHintListsEachSpellingOnce() {
         let entries = [
-            DictionaryEntry(from: "la broy", to: "LaBroi"),
+            DictionaryEntry(from: "shiv on", to: "Siobhan"),
             DictionaryEntry(from: "eze media", to: "Eze Media"),
-            DictionaryEntry(from: "labroy", to: "LaBroi"),
+            DictionaryEntry(from: "shivon", to: "Siobhan"),
             DictionaryEntry(from: "  ", to: "Nothing"),
             DictionaryEntry(from: "murmer", to: "murmur")
         ]
-        #expect(transcriptionHint(entries) == "LaBroi, Eze Media, murmur.")
+        #expect(transcriptionHint(entries) == "Siobhan, Eze Media, murmur.")
     }
 
     @Test func anEmptyDictionarySendsNoHint() {
@@ -115,9 +115,9 @@ In `TranscriptionTests.swift`, at the end of `itPostsOneWavWithTheModelAndKey`, 
     /// The dictionary's spellings ride along as a prompt (IOS-013); an empty
     /// one sends none.
     @Test func theSpellingHintRidesAlongAsAPrompt() throws {
-        let hinted = try #require(Transcription.request(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "LaBroi, Eze Media.", boundary: "b"))
+        let hinted = try #require(Transcription.request(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "Siobhan, Eze Media.", boundary: "b"))
         let text = String(decoding: try #require(hinted.httpBody), as: UTF8.self)
-        #expect(text.contains("name=\"prompt\"\r\n\r\nLaBroi, Eze Media.\r\n"))
+        #expect(text.contains("name=\"prompt\"\r\n\r\nSiobhan, Eze Media.\r\n"))
         let blank = try #require(Transcription.request(wav: wav, baseUrl: groq, model: "m", key: key, prompt: "  ", boundary: "b"))
         #expect(!String(decoding: try #require(blank.httpBody), as: UTF8.self).contains("name=\"prompt\""))
     }
@@ -295,15 +295,15 @@ In `ios/AppTests/TakeModelTests.swift`, after `aSpokenTakeComesBackAsWords`, add
     /// The dictionary's spellings go to transcription as a hint (IOS-013);
     /// without a dictionary, no hint goes.
     @Test func theDictionaryHintsTheSpellings() async throws {
-        let provider = FakeProvider.says("LaBroi called.")
+        let provider = FakeProvider.says("Siobhan called.")
         let model = model(provider)
         await take(model)
         #expect(!String(decoding: try #require(provider.requests.last?.httpBody), as: UTF8.self).contains("name=\"prompt\""))
         var settings = CleanupStore(defaults: defaults).load()
-        settings.dictionary = [DictionaryEntry(from: "la broy", to: "LaBroi")]
+        settings.dictionary = [DictionaryEntry(from: "shiv on", to: "Siobhan")]
         CleanupStore(defaults: defaults).save(settings)
         await take(model)
-        #expect(String(decoding: try #require(provider.requests.last?.httpBody), as: UTF8.self).contains("name=\"prompt\"\r\n\r\nLaBroi.\r\n"))
+        #expect(String(decoding: try #require(provider.requests.last?.httpBody), as: UTF8.self).contains("name=\"prompt\"\r\n\r\nSiobhan.\r\n"))
     }
 ```
 
@@ -374,11 +374,11 @@ import Testing
     /// either side is empty.
     @Test func aWordIsSavedAndKept() {
         let words = model()
-        #expect(words.saveWord(DictionaryEntry(from: "  la broy ", to: " LaBroi ")))
+        #expect(words.saveWord(DictionaryEntry(from: "  shiv on ", to: " Siobhan ")))
         #expect(!words.saveWord(DictionaryEntry(from: "eze", to: "  ")))
         #expect(!words.saveWord(DictionaryEntry(from: " ", to: "Eze")))
-        #expect(words.dictionary == [DictionaryEntry(from: "la broy", to: "LaBroi")])
-        #expect(model().dictionary == [DictionaryEntry(from: "la broy", to: "LaBroi")])
+        #expect(words.dictionary == [DictionaryEntry(from: "shiv on", to: "Siobhan")])
+        #expect(model().dictionary == [DictionaryEntry(from: "shiv on", to: "Siobhan")])
         #expect(CleanupStore(defaults: defaults).load().dictionary.count == 1)
     }
 
@@ -386,12 +386,12 @@ import Testing
     /// listens for replaces that one: a word is never listed twice.
     @Test func editingReplacesAndNothingIsListedTwice() {
         let words = model()
-        words.saveWord(DictionaryEntry(from: "la broy", to: "Labroi"))
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "siobhan"))
         words.saveWord(DictionaryEntry(from: "eze media", to: "Eze Media"))
-        words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"), at: 0)
-        #expect(words.dictionary.map(\.to) == ["LaBroi", "Eze Media"])
-        words.saveWord(DictionaryEntry(from: "LA BROY", to: "LaBroi W."))
-        #expect(words.dictionary.map(\.to) == ["LaBroi W.", "Eze Media"])
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"), at: 0)
+        #expect(words.dictionary.map(\.to) == ["Siobhan", "Eze Media"])
+        words.saveWord(DictionaryEntry(from: "SHIV ON", to: "Siobhan W."))
+        #expect(words.dictionary.map(\.to) == ["Siobhan W.", "Eze Media"])
         words.deleteWord(at: 0)
         #expect(words.dictionary.map(\.to) == ["Eze Media"])
         #expect(model().dictionary.map(\.to) == ["Eze Media"])
@@ -411,11 +411,11 @@ import Testing
     /// place in the full list.
     @Test func searchFindsEitherSide() {
         let words = model()
-        words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"))
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"))
         words.saveWord(DictionaryEntry(from: "eze media", to: "Eze Media"))
         words.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street"))
         #expect(words.words(matching: "media").map(\.index) == [1])
-        #expect(words.words(matching: "BROY").map(\.entry.to) == ["LaBroi"])
+        #expect(words.words(matching: "SHIV").map(\.entry.to) == ["Siobhan"])
         #expect(words.words(matching: "").count == 2)
         #expect(words.expansions(matching: "main").map(\.index) == [0])
         #expect(words.expansions(matching: "nothing").isEmpty)
@@ -425,13 +425,13 @@ import Testing
     /// the raw text with its casing kept, and the expansion last.
     @Test func aTakesWordsRunThroughBoth() async throws {
         let words = model()
-        words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"))
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"))
         words.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street, Springfield"))
         var settings = CleanupStore(defaults: defaults).load()
         settings.polish = false
         let rules = try BundledRules.takeRules().cleanup
-        let finished = await Cleanup.finish("la broy lives at my address", settings: settings, rules: rules, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
-        #expect(finished.contains("LaBroi lives at 1 Main Street, Springfield"))
+        let finished = await Cleanup.finish("shiv on lives at my address", settings: settings, rules: rules, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
+        #expect(finished.contains("Siobhan lives at 1 Main Street, Springfield"))
     }
 }
 ```
@@ -580,7 +580,7 @@ At the end of `ios/AppTests/WordsTests.swift`, add:
         for line in [WordsCopy.wordsEmpty, WordsCopy.expansionsEmpty] {
             #expect(line.components(separatedBy: "For example").count == 2)
         }
-        #expect(WordsCopy.deleteQuestion("LaBroi") == "Delete LaBroi?")
+        #expect(WordsCopy.deleteQuestion("Siobhan") == "Delete Siobhan?")
     }
 
     @Test func everyLineFollowsTheWritingRules() {
@@ -824,7 +824,7 @@ enum WordsCopy {
     static let addExpansion = "Add"
     static let search = "Search words and expansions"
     static let noMatch = "Nothing here matches your search."
-    static let wordsEmpty = "Teach murmur a word it gets wrong. For example, when it hears la broy, write LaBroi."
+    static let wordsEmpty = "Teach murmur a word it gets wrong. For example, when it hears shiv on, write Siobhan."
     static let expansionsEmpty = "Say a short trigger and get longer text. For example, say my address to get 1 Main Street, Springfield."
     static let delete = "Delete"
     static let deleteWord = "Delete word"
@@ -834,8 +834,8 @@ enum WordsCopy {
     static let writeAs = "Write it as"
     static let whenSaid = "When you say"
     static let write = "Write"
-    static let heardPlaceholder = "la broy"
-    static let spellingPlaceholder = "LaBroi"
+    static let heardPlaceholder = "shiv on"
+    static let spellingPlaceholder = "Siobhan"
     static let triggerPlaceholder = "my address"
     static let textPlaceholder = "1 Main Street, Springfield"
     static let wordFooter = "murmur writes it this way, with this casing, wherever you say it, and tells your provider how it is spelled."
@@ -863,7 +863,7 @@ enum WordsCopy {
 #Preview("A few") {
     let defaults = UserDefaults(suiteName: "words-preview-few")!
     let model = WordsModel(store: CleanupStore(defaults: defaults))
-    model.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"))
+    model.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"))
     model.saveWord(DictionaryEntry(from: "eze media", to: "Eze Media"))
     model.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street, Springfield"))
     return NavigationStack { WordsScreen(model: model) }.preferredColorScheme(.dark)
@@ -914,15 +914,15 @@ In `SmokeRunner.runAndExit`'s list, after `("history", checkHistory),`, add `("d
     @MainActor private static func dictionaryFailure() async -> String? {
         guard let defaults = UserDefaults(suiteName: "murmur.smoke.\(UUID().uuidString)"), let rules = try? BundledRules.takeRules() else { return "no scratch defaults or rules" }
         let words = WordsModel(store: CleanupStore(defaults: defaults))
-        guard words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi")),
+        guard words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan")),
               words.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street, Springfield"))
         else { return "an entry would not save" }
         var settings = CleanupStore(defaults: defaults).load()
         guard settings.dictionary.count == 1, settings.expansions.count == 1 else { return "the entries were not kept" }
         settings.polish = false
-        let finished = await Cleanup.finish("la broy lives at my address", settings: settings, rules: rules.cleanup, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
-        guard finished.contains("LaBroi lives at 1 Main Street, Springfield") else { return "the take came out as \(finished)" }
-        guard transcriptionHint(settings.dictionary) == "LaBroi." else { return "the spelling hint was \(String(describing: transcriptionHint(settings.dictionary)))" }
+        let finished = await Cleanup.finish("shiv on lives at my address", settings: settings, rules: rules.cleanup, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
+        guard finished.contains("Siobhan lives at 1 Main Street, Springfield") else { return "the take came out as \(finished)" }
+        guard transcriptionHint(settings.dictionary) == "Siobhan." else { return "the spelling hint was \(String(describing: transcriptionHint(settings.dictionary)))" }
         return nil
     }
 ```
@@ -950,7 +950,7 @@ At the end of `ios/docs/iphone.md`, add:
 ```markdown
 ## How do I teach murmur a word on iPhone?
 
-In murmur, tap the gear at the top right, then Dictionary and expansions. Under Words, tap Add. In When murmur hears, type what murmur writes wrong (la broy), and in Write it as, type it your way (LaBroi), then tap Save.
+In murmur, tap the gear at the top right, then Dictionary and expansions. Under Words, tap Add. In When murmur hears, type what murmur writes wrong (shiv on), and in Write it as, type it your way (Siobhan), then tap Save.
 
 murmur writes the word your way wherever you say it, with your casing kept even at the start of a sentence. It also tells your provider how the word is spelled, so the speech model gets it right more often to begin with. Tap a word to change it; swipe left on it to delete it, and murmur asks first.
 
@@ -971,7 +971,7 @@ In the IOS-012 live check's step (6), change `Provider and key, Cleanup, Session
 
 - [ ] **Step 3: The notes**
 
-In `ios/prd.json`, set IOS-013's `notes` to say what was built and verified, every ruling above, that the live check waits for LaBroi (`passes` stays false), and the final gate counts. Write only the notes field.
+In `ios/prd.json`, set IOS-013's `notes` to say what was built and verified, every ruling above, that the live check waits for LB (`passes` stays false), and the final gate counts. Write only the notes field.
 
 - [ ] **Step 4: Run the gates and commit**
 

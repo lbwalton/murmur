@@ -9,10 +9,12 @@
 // with a reason in the log. Never the text itself in the log.
 import { applyDictionary } from '../../shared/dictionary'
 import hallucinations from '../../../shared/hallucinations.json'
+import type { SessionEvent } from '../../shared/history'
 import { isHallucination, stripTrailingHallucinations } from '../../shared/speech-gate'
 import { playCue } from '../audio'
 import type { PolishConfig } from '../formatter/llm'
 import { TRANSFORM_MAX_CHARS, transformText } from '../formatter/transform'
+import { KEYS_HELD_HINT, KEYS_UP_WAIT_MS } from '../hotkeys/keys-up'
 import { insertText, readSelection } from '../insertion'
 import { setOverlayPhase } from '../overlay'
 import { getSettings } from '../settings'
@@ -33,7 +35,16 @@ export type TransformOutcome =
   | 'copied'
   | 'unreadable'
   | 'empty'
+  /** The chord's modifiers were still down when the wait ran out, so
+   *  nothing was copied or sent (US-203). */
+  | 'held'
+  /** The chord press came with a modifier whose release the hook had
+   *  missed: most likely a T typed with a stuck Ctrl, so nothing was
+   *  copied, sent or said (US-204). */
+  | 'missed'
   | 'too-long'
+  /** The log could not take it, so nothing was sent. */
+  | 'unlogged'
   | 'no-connection'
   | 'rejected'
   | 'transcribe-failed'
@@ -46,10 +57,15 @@ export interface TransformDeps {
   /** The spoken instruction, transcribed. Called only after the
    *  selection was read, so an unreadable selection sends nothing. */
   transcribe: () => Promise<TranscribeResult>
+  /** The instruction was logged but never sent: it is all that remains
+   *  of the take, so the caller can hold its recording. */
+  onUnsent?: (event: SessionEvent | null) => void
   /** Test seams: the copy keystroke, the model fetch, the connection. */
   sendCopy?: () => Promise<boolean>
   /** How long to wait for the copy to land; smoke shortens it. */
   copyWaitMs?: number
+  /** How long the copy waits for the chord's modifiers to come up. */
+  keysUpWaitMs?: number
   fetchImpl?: typeof fetch
   connection?: PolishConfig | null
 }
@@ -68,6 +84,19 @@ function fail(hint: string | null): void {
   playCue('error')
 }
 
+// The log refused the take, so nothing goes to the model: the selection
+// stays as it was, and the caller keeps the recording for Retry.
+async function unlogged(error: unknown): Promise<TransformOutcome> {
+  console.error('[murmur] could not log a transform:', error)
+  await log('the history log refused the take; nothing sent')
+  fail(null)
+  return 'unlogged'
+}
+
+// recordSession returns null while history never opened, which leaves
+// the take as unrecorded as a throw does.
+const HISTORY_CLOSED = new Error('history is not open')
+
 async function resolveConnection(): Promise<{ config: PolishConfig; slot: string } | null> {
   const { resolveTransformConnection } = await import('../formatter')
   return resolveTransformConnection(getSettings())
@@ -79,9 +108,26 @@ async function resolveConnection(): Promise<{ config: PolishConfig; slot: string
  */
 export async function performTransform(deps: TransformDeps): Promise<TransformOutcome> {
   // A copy sent while the chord's modifiers are still down arrives as
-  // another shortcut. In toggle mode the stop press is still held here.
-  const { waitForModifiersReleased } = await import('../hotkeys')
-  if (!(await waitForModifiersReleased())) await log('modifiers still held; copying anyway')
+  // another shortcut. In toggle mode the stop press can still be held
+  // here, so the copy waits for its modifiers to come up; past the wait
+  // nothing is copied or sent, and the pill says to let go (US-203). A
+  // press that came with a modifier the hook had wrongly kept down is
+  // most likely typing: nothing is copied, sent or said (US-204). Such a
+  // take can pass the speech gate on keyboard noise alone (it did on
+  // 2026-12-05), so passing it proves nothing.
+  const { waitForChordReleased } = await import('../hotkeys')
+  const keysUpMs = deps.keysUpWaitMs ?? KEYS_UP_WAIT_MS
+  const keysUp = await waitForChordReleased('transform', keysUpMs)
+  if (keysUp === 'missed') {
+    await log('dropped: its keys were not down; the hook had missed a release')
+    setOverlayPhase('idle')
+    return 'missed'
+  }
+  if (keysUp === 'held') {
+    await log(`modifiers still held after ${keysUpMs}ms; nothing copied`)
+    fail(KEYS_HELD_HINT)
+    return 'held'
+  }
 
   const selection = await readSelection({
     ...(deps.sendCopy ? { sendCopy: deps.sendCopy } : {}),
@@ -114,13 +160,20 @@ export async function performTransform(deps: TransformDeps): Promise<TransformOu
   if (original.length > TRANSFORM_MAX_CHARS) {
     // Nothing goes to the model, and the thought is not lost: the
     // spoken instruction becomes the newest entry, one paste-last away.
-    recordSession({
-      startedAt: deps.startedAt,
-      rawText: heard.text,
-      finalText: instruction,
-      kind: 'transform',
-      unsent: true
-    })
+    let unsent: SessionEvent | null
+    try {
+      unsent = recordSession({
+        startedAt: deps.startedAt,
+        rawText: heard.text,
+        finalText: instruction,
+        kind: 'transform',
+        unsent: true
+      })
+    } catch (error) {
+      return unlogged(error)
+    }
+    if (unsent === null) return unlogged(HISTORY_CLOSED)
+    deps.onUnsent?.(unsent)
     await log(`selection too long chars=${original.length} max=${TRANSFORM_MAX_CHARS}; nothing sent`)
     fail(tooLongHint(original.length))
     return 'too-long'
@@ -129,13 +182,19 @@ export async function performTransform(deps: TransformDeps): Promise<TransformOu
   // Recoverability before anything else: the original is recorded
   // before the model sees it, so paste-last restores it whatever the
   // model or the paste does next.
-  recordSession({
-    startedAt: deps.startedAt,
-    rawText: instruction,
-    finalText: original,
-    kind: 'transform',
-    persist: settings.transform.keepOriginals
-  })
+  let recorded: SessionEvent | null
+  try {
+    recorded = recordSession({
+      startedAt: deps.startedAt,
+      rawText: instruction,
+      finalText: original,
+      kind: 'transform',
+      persist: settings.transform.keepOriginals
+    })
+  } catch (error) {
+    return unlogged(error)
+  }
+  if (recorded === null) return unlogged(HISTORY_CLOSED)
   if (!settings.transform.keepOriginals) await log('original held in memory only')
 
   const resolved =
@@ -284,15 +343,20 @@ export function initTransform(): void {
       // Too long: the instruction is saved, the model is never called.
       clipboard.writeText(before)
       sentBody = ''
+      let unsentAt: number | null = null
       const long = await run({
         transcribe: heard('shorten this a lot'),
         sendCopy: copyOf('a'.repeat(TRANSFORM_MAX_CHARS + 1)),
         fetchImpl: model('x'),
-        connection
+        connection,
+        onUnsent: (event) => {
+          unsentAt = event?.at ?? null
+        }
       })
       const last = readHistory().at(-1)
       const tooLong =
         long === 'too-long' &&
+        unsentAt === last?.at &&
         sentBody === '' &&
         last?.unsent === true &&
         last.finalText === 'shorten this a lot' &&
@@ -307,19 +371,22 @@ export function initTransform(): void {
         updateSettings({ transform: { keepOriginals: false } })
         clipboard.writeText(before)
         const secret = 'Private smoke selection never on disk.'
+        const { readFileSync } = await import('node:fs')
+        const { join } = await import('node:path')
+        const { app } = await import('electron')
+        const historyFile = join(app.getPath('userData'), 'history.jsonl')
+        // Sealed words would pass a search, so the file must not change.
+        const historyBefore = readFileSync(historyFile, 'utf8')
         await run({
           transcribe: heard('tighten this'),
           sendCopy: copyOf(secret),
           fetchImpl: model('Private.'),
           connection
         })
-        const { readFileSync } = await import('node:fs')
-        const { join } = await import('node:path')
-        const { app } = await import('electron')
-        const onDisk = readFileSync(join(app.getPath('userData'), 'history.jsonl'), 'utf8')
+        const unchanged = readFileSync(historyFile, 'utf8') === historyBefore
         setOverlayPhase('idle')
         await pasteLastDictation()
-        memoryOnly = !onDisk.includes(secret) && (await clipboard.readText()) === secret
+        memoryOnly = unchanged && (await clipboard.readText()) === secret
       } finally {
         updateSettings({ transform: { keepOriginals: keep } })
       }

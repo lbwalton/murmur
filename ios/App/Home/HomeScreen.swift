@@ -49,7 +49,7 @@ struct HomeScreen: View {
                 .listRowBackground(Tokens.panel)
             }
             // Notes sit near the top: an iPhone has no hotkey, so New note
-            // is one tap from Home (LaBroi, 2026-10-14).
+            // is one tap from Home (LB, 2026-10-14).
             if let notes {
                 Section {
                     NavigationLink {

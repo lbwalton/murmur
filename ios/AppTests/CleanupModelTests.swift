@@ -37,7 +37,7 @@ import Testing
 
     /// The dictionary and expansions (edited in IOS-013) ride along untouched.
     @Test func changingALevelKeepsTheDictionary() {
-        let entries = [DictionaryEntry(from: "labroy", to: "LaBroi")]
+        let entries = [DictionaryEntry(from: "shivon", to: "Siobhan")]
         CleanupStore(defaults: defaults).save(CleanupSettings(dictionary: entries))
         let model = model()
         model.level = .off

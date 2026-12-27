@@ -19,6 +19,18 @@ let bundledCatalog: ProviderCatalog? = try? SharedData(directory: repoShared).de
         #expect(catalog.presets(for: .cleanup).map(\.id) == ["groq", "openai", "mistral", "deepseek", "cerebras", "openrouter"])
     }
 
+    /// OpenRouter's model is typed, though the catalog lists 3 for desktop,
+    /// whose list also takes any id (IOS-038); every other preset suggests
+    /// the catalog's.
+    @Test func openRouterSuggestsNoModelSoAnyIdCanBeTyped() throws {
+        let presets = try #require(bundledCatalog).presets(for: .cleanup)
+        let openRouter = try #require(presets.first { $0.id == "openrouter" })
+        #expect(!openRouter.llmModels.isEmpty && openRouter.suggestedCleanupModels.isEmpty)
+        for preset in presets where preset.id != "openrouter" {
+            #expect(preset.suggestedCleanupModels == preset.llmModels.map(\.id))
+        }
+    }
+
     @Test(arguments: [
         ("https://api.groq.com/openai/v1", "groq"), ("https://api.groq.com/openai/v1/", "groq"),
         ("http://localhost:11434/v1", "local"), ("https://api.example.com/v1", nil)

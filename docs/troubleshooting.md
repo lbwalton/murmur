@@ -1,16 +1,50 @@
 # Troubleshooting
 
-Short answers first, details after. If a problem is not listed here, open an issue at github.com/lbwalton/murmur/issues.
+Short answers first, details after. If a problem is not listed here, use **Report a problem** in murmur (see [How do I report a problem?](#how-do-i-report-a-problem)), or open an issue at github.com/lbwalton/murmur/issues.
 
 ## How do I send diagnostics when something goes wrong?
 
 Settings, System, Diagnostics, **Save report**. That writes one plain text file you can open and read before deciding to share it: the app version, your OS, whether the hotkey hook is running, a summary of your settings (counts of dictionary and expansion entries, never their contents), and the recent activity log. The log records what happened to each dictation (captured, no speech with the measured input level, transcription failure with its status, delivered or left on the clipboard) but never your words and never key material. Nothing is ever sent automatically: the report exists only where you save it and goes only where you send it. **Open log folder** shows the live log file itself.
 
+## How do I report a problem?
+
+Click the murmur icon in the menu bar on a Mac, or in the tray on Windows, and pick **Report a problem…**. It is also under Settings, System, **Report a problem**. A panel opens with a box for what happened, an optional box for what you expected, a screenshot of murmur's window, and the details murmur adds, all on screen and all yours to change. **Open on GitHub** opens a new issue in your browser with everything filled in. **Email it instead** opens a message to support@murmurapp.app in your mail app, for when you have no GitHub account. Nothing goes until you press Submit new issue or Send there: murmur itself sends nothing (added November 2026).
+
+**The screenshot** is of murmur's own window, never your whole screen, so murmur needs no Screen Recording permission. From Settings it shows the page you were on when you clicked. From the menu it shows the window if it was open; if it was closed, the panel says so. To take one, or a better one, press **Retake**: the panel steps aside, you go to what you want to show, and press **Take screenshot**. **Remove** leaves it out. With Hide words on, your words are hidden in the screenshot as they are on screen, and a screenshot taken before you turned Hide words on is removed. A link cannot carry a picture, so murmur copies it for you: on GitHub, click in the Screenshot box and press Cmd+V (Ctrl+V on Windows). In an email, paste it into the message, or attach it with **Save screenshot…**. Open on GitHub and Email it instead put the screenshot (or the report, when it is too long for a link) on your clipboard, in place of what was there, and the panel says so before you click.
+
+**The details** are only these: murmur's version, your system and its version (Mac or Windows, Intel or Apple silicon), the Electron and Chrome versions, the display scale, the window's size and zoom, whether the window is glass or solid (and why, when murmur knows), the page and Settings section you were on, your language, which provider each connection uses (a provider murmur knows, like Groq, by name; any other as custom endpoint) and its model, your formatting level and insert mode, whether hands-free is on, and whether the mic stays ready and follows the system default or one you picked. Then the last 30 lines of murmur's log, which says what happened to each dictation and never holds your words or keys. Before you see it, your home folder becomes ~, a web address keeps only a known provider's host (any other reads custom endpoint), mic names read [mic], note file names come out, and any line that could hold a name or a path is left out. Never included: your keys, base URLs, custom endpoint addresses, dictionary, expansions, mic names, or dictations. The screenshot is not filtered: it shows whatever was on screen, such as your dictated words, or masked keys and server addresses on Provider and keys, so check it too.
+
+**GitHub issues are public:** anyone can read them, and they stay up. Check the screenshot and the details first, and use email if you would rather not post in public. You can edit your issue on GitHub after you post it. We read every report. An emailed report is kept 90 days, then cleared within about 30 days, the same as a reported take.
+
+A link has a length limit (GitHub turns away a link past it), so murmur keeps links to 7,000 characters on a Mac and, to be safe, 2,000 on Windows, where a very long link has not been tested. A long report leaves out its oldest log lines first. If it is still too long, murmur copies the whole report and opens a short form, or a blank message, for you to paste it into, and the panel tells you before you click. Facts about GitHub's issue links were checked against GitHub's docs on 2026-11-21.
+
+## What if Settings says "This section hit a problem"?
+
+Press **Try again**. If the note comes back, press **Reload window**. Dictation keeps working the whole time: the note only means 1 part of the window could not draw itself, and every other section, the rail, search and the other pages still work. The same note on Home, Analytics, Wrap-up or Journey says "This page hit a problem"; going to another page and back tries it again. If the whole window is affected, it says "This window hit a problem" with **Reload window**, instead of going black (added November 2026).
+
+Each note writes 1 line to the log (Settings, System, Diagnostics, **Open log folder**, then murmur.log): which part broke, the kind of error and the start of its message, cut before anything the message quotes. murmur puts no settings or keys in it, and the log stays on your computer until you save a report and send it. If it keeps happening, **Save report** and send it with the issue.
+
+## How do I tell you a take came out wrong?
+
+Open the home tab and click **report** (the flag) on that take. murmur shows what you said, what it typed, and a box for what it should have been, plus your version, your formatting switches, and your model names. What you said, what it typed, and what it should have been can all be edited here, and the rest in your mail app, so take out anything private.
+
+**Open in my mail app** starts an email to support@murmurapp.app in your own mail app, and nothing goes until you press send there. murmur itself sends nothing, and your audio, keys, base URLs, other takes, and your dictionary and expansion lists are never included. What murmur typed can hold an expansion that fired or a dictionary spelling, so read it first. A very long take may be too long for a mail link: then **Copy report and open mail** copies it, and you paste it in.
+
+We read reports to improve murmur. They are kept 90 days, then cleared within about 30 days. A report becomes a test case only if you agree, rewritten without names or details.
+
+## What does a [quality] line in the log mean?
+
+Each take writes 1 line saying how cleanup went, and it never holds your words: the formatting level, whether Smart lists and Apply corrections were on, the model, the outcome (cleaned, skipped, or why cleanup fell back), the word counts before and after, and how many correction cue words there were before and after. `hint=1` means a cue word such as "actually" survived. That is a hint and not a mistake, since many cue words are real.
+
+The diagnostics report adds these up for the last 30 days, or as far back as the log reaches: takes, how often cleanup fell back and why, and how often a cue word survived. The log stays on your computer, and it leaves only if you send it yourself.
+
 ## What happens when a dictation fails, and how do I retry it?
 
-murmur keeps the recording, and it waits on the home tab under **waiting to retry**. Fix whatever stopped it (most often: save your key in the API keys list under Settings, Provider and keys), then click **retry** beside the take, or **retry all** when several are waiting.
+murmur keeps the recording, and it waits on the home tab under **waiting to retry**. Fix whatever stopped it (most often: save your key in the Key row under Settings, Provider and keys, Speech), then click **retry** beside the take, or **retry all** when several are waiting.
 
 A take waits there when its transcription failed: no API key was saved, the provider did not accept the key, murmur could not reach the provider, the provider did not answer in time or had a problem on its end, or it refused the audio or the model name. The pill shows an error when this happens. A cleanup model that misbehaves never lands a take here: cleanup fails open, and your words arrive without it.
+
+A take can also wait there after it was transcribed. If murmur could not write the words to your history, for example on a full disk, and they reached no app, the row says transcribed, but its words could not be saved. Only the recording is left, so **retry** sends it to your provider again. If the words still cannot be saved, the take stays listed and the audio stays with it.
 
 What a retry does: it sends the saved audio to your provider with your current settings and runs the same cleanup as a live dictation. Where the words go depends on what you were doing when you spoke:
 
@@ -18,13 +52,19 @@ What a retry does: it sends the saved audio to your provider with your current s
 - **A note** is filed into your notes folder like any note, under the day and time you spoke it, sorting included.
 - **A transform** keeps your spoken instruction in the log. The text you had selected is gone, so nothing is changed.
 
-If a retry fails again, the take stays with the new reason. A take that turns out to hold no speech says so; **discard** asks once (delete audio?, in red) and then deletes it on a second click (a quick double click counts as one click, so it never deletes by accident). A retried dictation counts toward your stats on the day you spoke it.
+A recording waits until you retry or discard it, or until the limit you set under Keep history for removes it. At most 20 wait at once, and the oldest go first. If a retry fails again, the take stays with the new reason. A take that turns out to hold no speech says so; **discard** asks once (delete audio?, in red) and then deletes it on a second click (a quick double click counts as one click, so it never deletes by accident). A retried dictation counts toward your stats on the day you spoke it.
 
 The audio never leaves your computer except to your own provider when you retry, exactly as for a live dictation. It lives in the recovery folder inside murmur's data folder, and murmur keeps the 20 most recent takes.
 
 ## How do I clear every recording waiting to retry?
 
 Click **discard all** at the top of **waiting to retry** on the home tab (it shows when two or more are waiting). murmur asks first, in place, with the count: for example, Discard all 8 recordings waiting to retry? **keep them** is selected, so pressing Enter or Escape leaves everything as it was; click the red **discard 8** to delete them. The audio is deleted from your computer and those takes can no longer be retried, so retry any you still want first. Only the recordings counted when the question opened are deleted, so one that fails while the question is open is kept. The home tab then says how many were discarded, and names any that could not be deleted (they stay listed).
+
+## Why did my note not sort, or sort only part of it?
+
+Your note is safe either way: a sort runs after the note is written to your inbox, and a sort that stops never removes or changes a word there. A notification beside the note receipt says "Sort did not finish" or "Sorted part of your note", with the note's time and the reason, and Settings, Notes, Last note says how many lines are left, an older note's included. Click Sort again there to send just those lines.
+
+The usual reason for a long note is the provider's size or rate limit: Groq's free plan allows 8,000 tokens a minute on its gpt-oss models (the Free Plan tab of Groq's rate limits page, verified 2026-11-21), and a long brain dump asks for more. murmur sends a long note in parts, splits a part the provider calls too large, and waits out a rate limit once per part, up to 2 minutes for the whole note; what is still left after that waits for Sort again. If it keeps stopping with http 429, wait a minute and click Sort again, or put the sort on its own provider under Settings, Notes, Sorting. The diagnostics log has the provider's own words for each refusal (`[sort] failed reason=http 413 ... said="..."`), and [Notes](./notes.md) explains every step.
 
 ## Does murmur work on a work network that inspects secure traffic, like Zscaler?
 
@@ -33,8 +73,18 @@ Yes. Many companies run a security service (Zscaler, Netskope, and others) that 
 If dictation still fails on a work network:
 
 1. Open your provider's address in your browser, for example `https://api.groq.com/openai/v1/models`. A short error about a missing or invalid API key means the network lets the provider through. A page from your company's security service saying the site is blocked means your company blocks that provider: ask IT to allow it, or switch to a provider your company allows.
-2. Press **Test** on the Connection row under Settings, Provider and keys. A network error names the network's own reason in parentheses. `net::ERR_CERT_AUTHORITY_INVALID` means your computer does not trust the certificate the network presented, which IT fixes by installing the company's root certificate. `net::ERR_PROXY_CONNECTION_FAILED` means the proxy your computer is set to use did not answer.
+2. Press **Test** on the Key row under Settings, Provider and keys, Speech. A network error names the network's own reason in parentheses. `net::ERR_CERT_AUTHORITY_INVALID` means your computer does not trust the certificate the network presented, which IT fixes by installing the company's root certificate. `net::ERR_PROXY_CONNECTION_FAILED` means the proxy your computer is set to use did not answer.
 3. Send diagnostics (above). The log names the same reason for each failed dictation.
+
+## Why did a letter I typed fire a murmur shortcut, like paste last on L?
+
+Your computer lost the moment you let go of a modifier key, so murmur's key listener still thought you were holding it. With Ctrl stuck that way, typing L reads as Ctrl+L, T as Ctrl+T, and N as Ctrl+N, and Option on its own reads as Ctrl+Option. Tapping the stuck key once (Ctrl, in that example) clears it at once.
+
+murmur now clears it for you on the Mac. When a key your shortcuts use has read as held for more than a second while you type, murmur asks macOS which modifier keys your hands are holding. If macOS says the key is up, murmur lets it go and stops trusting the listener's word about it until you really press it again. The question reads only the 4 modifier keys (Shift, Control, Option, Command), never a letter, and takes about a tenth of a second.
+
+Until murmur notices, usually a fraction of a second after you start typing, shortcut letters can still fire. Most of what they start comes to nothing: a paste or a Fix a word does nothing, and a dictation, note, or Transform take ends when you let go of the key, at most with the no-speech tone. There are 2 exceptions. If the stuck key went down less than a second before the letter, murmur cannot tell it from a real shortcut, so the paste, fix, or Transform goes through. And with Tap to start, tap to stop, a take started that way (a dictation from Option on its own, a note, or a Transform) keeps recording until you press its shortcut again, which finishes it the usual way.
+
+The listener holds its own list of held keys and changes a key's entry only when that key's own press or release reaches it. macOS can drop a release when it briefly switches the listener off, for example while murmur is busy for a moment, and the listener then reports the key held until it sees it again. Each time murmur clears one, the diagnostics log gets the line `[hotkeys] a missed key release was cleared`, which names no key. On Windows murmur has no way to ask yet, so tap the key once if it happens there.
 
 ## Why did murmur type words I never said, or words in another language, after a quiet take?
 

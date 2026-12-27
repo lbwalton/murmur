@@ -3,9 +3,11 @@
 // paths, safeStorage cipher, IPC handlers, and smoke checks. Keys live
 // one per provider base URL; the legacy single-slot files migrate into
 // the ring at boot.
-import { app, ipcMain, safeStorage } from 'electron'
+import { app, safeStorage } from 'electron'
+import { ipc } from '../ipc'
+import { MAX_KEY_CHARS, MAX_URL_CHARS, boundedText } from '../ipc-rules'
 import bundledCatalog from '../../../shared/provider-catalog.json'
-import { validateCatalog } from '../../shared/catalog'
+import { modelListed, validateCatalog } from '../../shared/catalog'
 import { IpcChannels } from '../../shared/ipc'
 import type { Settings } from '../../shared/settings'
 import { appFetch } from '../net'
@@ -88,37 +90,43 @@ export function initSettings(): void {
       .map((p) => ({ baseUrl: p.baseUrl, prefixes: p.keyPrefixes ?? [] }))
   })
 
-  ipcMain.handle(IpcChannels.settingsGet, () => settingsStore?.get())
-  ipcMain.handle(IpcChannels.settingsUpdate, (_event, partial: unknown) => {
+  ipc.handle(IpcChannels.settingsGet, () => settingsStore?.get())
+  ipc.handle(IpcChannels.settingsUpdate, (_event, partial: unknown) => {
     // provider.profiles is written ONLY by the dedicated Pro-gated
     // profiles handlers; the generic channel must never carry it, or a
     // renderer could inject entries whose ids feed file paths.
     if (partial && typeof partial === 'object') {
-      const p = partial as { provider?: { profiles?: unknown } }
-      if (p.provider && typeof p.provider === 'object') delete p.provider.profiles
+      const p = partial as { provider?: { profiles?: unknown; activeProfile?: unknown } }
+      if (p.provider && typeof p.provider === 'object') {
+        delete p.provider.profiles
+        // Which profile is active is the profiles handlers' word too (US-154).
+        delete p.provider.activeProfile
+      }
     }
     return updateSettings(partial)
   })
 
   // The ring speaks for the ACTIVE provider: saving files the key
   // under the current base URL, clearing removes only that one.
-  ipcMain.handle(IpcChannels.apiKeySet, (_event, key: unknown) => {
+  ipc.handle(IpcChannels.apiKeySet, (_event, key: unknown) => {
     const baseUrl = settingsStore?.get().provider.baseUrl ?? ''
-    if (baseUrl !== '') ring?.set(baseUrl, String(key))
+    const value = boundedText(key, MAX_KEY_CHARS)
+    if (baseUrl !== '' && value !== null) ring?.set(baseUrl, value)
     return ringStatus()
   })
-  ipcMain.handle(IpcChannels.apiKeyClear, () => {
+  ipc.handle(IpcChannels.apiKeyClear, () => {
     ring?.clear(settingsStore?.get().provider.baseUrl ?? '')
     return ringStatus()
   })
-  ipcMain.handle(IpcChannels.apiKeyStatus, () => ringStatus())
-  ipcMain.handle('apikey:removeFor', (_event, baseUrl: unknown) => {
-    if (typeof baseUrl === 'string' && baseUrl !== '') ring?.clear(baseUrl)
+  ipc.handle(IpcChannels.apiKeyStatus, () => ringStatus())
+  ipc.handle('apikey:removeFor', (_event, baseUrl: unknown) => {
+    const url = boundedText(baseUrl, MAX_URL_CHARS)
+    if (url !== null && url !== '') ring?.clear(url)
     return ringStatus()
   })
   // The unassigned pre-ring key: the user assigns it to whatever
   // provider is active, or removes it entirely.
-  ipcMain.handle('apikey:assignLegacy', () => {
+  ipc.handle('apikey:assignLegacy', () => {
     const key = legacyStore?.get()
     const baseUrl = settingsStore?.get().provider.baseUrl ?? ''
     // Assigning must never overwrite a provider's existing key: that
@@ -131,19 +139,20 @@ export function initSettings(): void {
     }
     return ringStatus()
   })
-  ipcMain.handle('apikey:removeLegacy', () => {
+  ipc.handle('apikey:removeLegacy', () => {
     legacyStore?.clear()
     return ringStatus()
   })
 
   // The cleanup connection's key rides the same ring, keyed by the
   // cleanup base URL; a not-yet-migrated polish key still answers.
-  ipcMain.handle('polishkey:set', (_event, key: unknown) => {
+  ipc.handle('polishkey:set', (_event, key: unknown) => {
     const baseUrl = settingsStore?.get().polish.baseUrl ?? ''
-    if (baseUrl !== '') ring?.set(baseUrl, String(key))
+    const value = boundedText(key, MAX_KEY_CHARS)
+    if (baseUrl !== '' && value !== null) ring?.set(baseUrl, value)
     return polishKeyStatus()
   })
-  ipcMain.handle('polishkey:clear', () => {
+  ipc.handle('polishkey:clear', () => {
     const current = settingsStore?.get()
     const polishUrl = current?.polish.baseUrl ?? ''
     const strip = (u: string): string => u.replace(/\/$/, '')
@@ -155,7 +164,7 @@ export function initSettings(): void {
     polishLegacyStore?.clear()
     return polishKeyStatus()
   })
-  ipcMain.handle('polishkey:status', () => polishKeyStatus())
+  ipc.handle('polishkey:status', () => polishKeyStatus())
 
   function polishKeyStatus(): { present: boolean; masked: string | null } {
     const baseUrl = settingsStore?.get().polish.baseUrl ?? ''
@@ -166,11 +175,21 @@ export function initSettings(): void {
 
   // Connection test: a cheap authorized GET against the provider's model
   // list. Proves base URL and key together without spending audio.
-  const probeConnection = async (
-    baseUrl: string,
-    key: string | null
-  ): Promise<{ ok: boolean; detail: string }> => {
-    if (!key) return { ok: false, detail: 'no key saved yet' }
+  // With model ids, the same list says whether the provider offers each
+  // (US-154), so Test can name what answered and catch a typo'd model.
+  // listed and model describe the first; models carries every one asked.
+  type Probe = {
+    ok: boolean
+    detail: string
+    listed: boolean | null
+    model?: string
+    models?: Array<{ id: string; listed: boolean | null }>
+  }
+  const MAX_MODEL_LIST_BYTES = 16_000_000
+  const probeConnection = async (baseUrl: string, key: string | null, wanted: string[] = []): Promise<Probe> => {
+    const asked = wanted.map((m) => m.trim()).filter((m, i, all) => m !== '' && all.indexOf(m) === i)
+    const about = asked.length === 0 ? {} : { model: asked[0] }
+    if (!key) return { ok: false, detail: 'no key saved yet', listed: null, ...about }
     const controller = new AbortController()
     const timer = setTimeout(() => controller.abort(), 10_000)
     try {
@@ -181,50 +200,72 @@ export function initSettings(): void {
       if (response.status === 401 || response.status === 403) {
         // The real status matters: 403 can mean a blocked network or
         // account state, not a wrong key.
-        return { ok: false, detail: `key rejected (http ${response.status})` }
+        return { ok: false, detail: `key rejected (http ${response.status})`, listed: null, ...about }
       }
-      return response.ok
-        ? { ok: true, detail: 'connected' }
-        : { ok: false, detail: `http ${response.status}` }
+      if (!response.ok) return { ok: false, detail: `http ${response.status}`, listed: null, ...about }
+      if (asked.length === 0) return { ok: true, detail: 'connected', listed: null }
+      // A list too big to read says nothing either way.
+      const size = Number(response.headers.get('content-length') ?? 0)
+      const body = size > MAX_MODEL_LIST_BYTES ? '' : await response.text()
+      const models = asked.map((id) => ({ id, listed: body === '' ? null : modelListed(body, id) }))
+      return { ok: true, detail: 'connected', listed: models[0].listed, model: asked[0], models }
     } catch (error) {
       const aborted = error instanceof Error && error.name === 'AbortError'
-      if (aborted) return { ok: false, detail: 'timed out' }
+      if (aborted) return { ok: false, detail: 'timed out', listed: null, ...about }
       // The network's own reason (net::ERR_CERT_AUTHORITY_INVALID on an
       // inspecting work network) says more than network error alone.
-      return { ok: false, detail: error instanceof Error ? `network error (${error.message})` : 'network error' }
+      return {
+        ok: false,
+        detail: error instanceof Error ? `network error (${error.message})` : 'network error',
+        listed: null,
+        ...about
+      }
     } finally {
       clearTimeout(timer)
     }
   }
-  ipcMain.handle('provider:test', async () => {
-    return probeConnection(settingsStore?.get().provider.baseUrl ?? '', getApiKey())
+  // The speech test also asks about the cleanup model while cleanup runs
+  // on speech, since that is the only Test that model has (US-154).
+  ipc.handle('provider:test', async () => {
+    const current = settingsStore?.get()
+    const provider = current?.provider
+    const cleanupHere = current?.polish.enabled !== true
+    return probeConnection(provider?.baseUrl ?? '', getApiKey(), [
+      provider?.sttModel ?? '',
+      cleanupHere ? (provider?.llmModel ?? '') : ''
+    ])
   })
-  ipcMain.handle('provider:testPolish', async () => {
+  ipc.handle('provider:testPolish', async () => {
     const polish = settingsStore?.get().polish
-    if (!polish?.baseUrl) return { ok: false, detail: 'no cleanup base URL set' }
-    return probeConnection(polish.baseUrl, getPolishApiKey())
+    if (!polish?.baseUrl) return { ok: false, detail: 'no cleanup base URL set', listed: null }
+    return probeConnection(polish.baseUrl, getPolishApiKey(), [polish.llmModel])
   })
 
   // Generic slot access for connections that are not the speech or
   // cleanup slot (the sort connection, US-051): the ring keyed by base
   // URL, and a clear that never deletes a key another slot shares.
-  ipcMain.handle('apikey:setFor', (_event, baseUrl: unknown, key: unknown) => {
-    if (typeof baseUrl === 'string' && baseUrl !== '') ring?.set(baseUrl, String(key))
+  ipc.handle('apikey:setFor', (_event, baseUrl: unknown, key: unknown) => {
+    const url = boundedText(baseUrl, MAX_URL_CHARS)
+    const value = boundedText(key, MAX_KEY_CHARS)
+    if (url !== null && url !== '' && value !== null) ring?.set(url, value)
     return keyStatusFor(baseUrl)
   })
-  ipcMain.handle('apikey:statusFor', (_event, baseUrl: unknown) => keyStatusFor(baseUrl))
-  ipcMain.handle('apikey:clearFor', (_event, baseUrl: unknown) => {
-    if (typeof baseUrl === 'string' && baseUrl !== '' && !sharedSlotUrl(baseUrl)) ring?.clear(baseUrl)
+  ipc.handle('apikey:statusFor', (_event, baseUrl: unknown) => keyStatusFor(baseUrl))
+  ipc.handle('apikey:clearFor', (_event, baseUrl: unknown) => {
+    const url = boundedText(baseUrl, MAX_URL_CHARS)
+    if (url !== null && url !== '' && !sharedSlotUrl(url)) ring?.clear(url)
     return keyStatusFor(baseUrl)
   })
-  ipcMain.handle('provider:testFor', async (_event, baseUrl: unknown) => {
-    if (typeof baseUrl !== 'string' || baseUrl === '') return { ok: false, detail: 'no base URL set' }
-    return probeConnection(baseUrl, ring?.get(baseUrl) ?? null)
+  ipc.handle('provider:testFor', async (_event, baseUrl: unknown, model: unknown) => {
+    if (typeof baseUrl !== 'string' || baseUrl === '' || baseUrl.length > MAX_URL_CHARS) {
+      return { ok: false, detail: 'no base URL set', listed: null }
+    }
+    return probeConnection(baseUrl, ring?.get(baseUrl) ?? null, [boundedText(model, MAX_URL_CHARS) ?? ''])
   })
 
   function keyStatusFor(baseUrl: unknown): { present: boolean; masked: string | null } {
-    if (typeof baseUrl !== 'string' || baseUrl === '') return { present: false, masked: null }
-    return ring?.status(baseUrl) ?? { present: false, masked: null }
+    if (boundedText(baseUrl, MAX_URL_CHARS) === null || baseUrl === '') return { present: false, masked: null }
+    return ring?.status(baseUrl as string) ?? { present: false, masked: null }
   }
 
   // The speech slot and an enabled cleanup slot own their keys; a

@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Everything murmur needs to go up for App Review is written, generated, and checked in the repo, so LaBroi's part is filing it in App Store Connect, creating the review key, approving the site deploy, and submitting.
+**Goal:** Everything murmur needs to go up for App Review is written, generated, and checked in the repo, so LB's part is filing it in App Store Connect, creating the review key, approving the site deploy, and submitting.
 
 **Architecture:** The listing lives in `ios/store/listing.json` and the review notes and privacy answers beside it in `ios/store/`, checked by `scripts/lib/ios-store.js` (lengths, bytes, voice, brand) under vitest. Screenshots come from `npm run ios:store-shots`: a debug-only `--store-shots` launch seeds murmur's simulator with sample takes, a key that is not a key, and a finished first run, and an XCUITest target walks the app and saves each screen; the script strips alpha, checks the size, and leaves them in `ios/build/store-shots` (already git-ignored). The site gains `/privacy/` and `/support/` pages written in `site/content.js`, linked from every footer, with the deploy build refusing to run without the support address. `ios/docs/iphone.md` moves to `docs/iphone.md` and joins `DOCS`.
 
@@ -12,11 +12,11 @@
 
 ## Global Constraints
 
-- murmur is always lowercase, in the listing too ("murmur voice dictation"). No em dashes, double hyphens, or spaced hyphens in any copy. Digits for numbers in copy written in LaBroi's voice.
+- murmur is always lowercase, in the listing too ("murmur voice dictation"). No em dashes, double hyphens, or spaced hyphens in any copy. Digits for numbers in copy written in LB's voice.
 - Apple's limits, checked 2026-10-22 against developer.apple.com (App information and Platform version information): name and subtitle at most 30 characters; promotional text at most 170; description at most 4000, plain text; keywords at most 100 bytes, each more than 2 characters, no app or company names, not repeating the app name; the support URL must lead to real contact information; a privacy policy URL is required for iOS.
 - Screenshots, checked 2026-10-22 (Screenshot specifications): at least 1 for iPhone with Dynamic Island (medium display), 1206 by 2622 portrait for iPhone 17, up to 10, PNG or JPEG, no alpha channel. iPad screenshots wait for IOS-027 (the app is iPhone only: `TARGETED_DEVICE_FAMILY: "1"`).
 - App privacy, checked 2026-10-22 (App privacy details): "collect" means sending data off the device so the developer or its third-party partners (code added to the app: analytics, ads, SDKs, vendors) can keep it past the real-time request. murmur adds no such code; takes go from the phone to the provider the person picked, under their own key. StoreKit purchases are Apple's.
-- Nothing goes to App Store Connect, the site, or GitHub releases without LaBroi's yes. Filing the label, pasting the listing, uploading screenshots, deploying the site, and submitting are his steps in HANDOFF.md, spelled out in chat as numbered plain steps.
+- Nothing goes to App Store Connect, the site, or GitHub releases without LB's yes. Filing the label, pasting the listing, uploading screenshots, deploying the site, and submitting are his steps in HANDOFF.md, spelled out in chat as numbered plain steps.
 - The `--store-shots` mode exists only in Debug builds (`#if DEBUG`), and the release check proves the archived binary does not carry it.
 - No binary assets in the repo: screenshots stay in `ios/build/`.
 - Public site pages run the seo-geo-aeo checklist (title, description, canonical, JSON-LD, sitemap, llms.txt) and the design skills inside night studio; the docs and their headings stay phrased as questions.
@@ -77,9 +77,9 @@
 - Create: `ios/store/review-notes.md`
 - Modify: `scripts/lib/ios-store.js`, `scripts/lib/ios-store.test.js`
 
-- [ ] **Step 1: Write the failing test:** the notes stay under App Store Connect's review notes limit (check the limit on Apple's page and record it with the date), name Full Access (the keyboard types only dictated words and makes no network requests), the background microphone (the orange dot, and a session the person starts and ends), and the review key (a key with a low spend limit LaBroi makes for review and revokes after), with no key in the file.
+- [ ] **Step 1: Write the failing test:** the notes stay under App Store Connect's review notes limit (check the limit on Apple's page and record it with the date), name Full Access (the keyboard types only dictated words and makes no network requests), the background microphone (the orange dot, and a session the person starts and ends), and the review key (a key with a low spend limit LB makes for review and revokes after), with no key in the file.
 - [ ] **Step 2: Run** it. Expected: FAIL.
-- [ ] **Step 3: Write the notes**, each claim checked against the code (the keyboard target's network use: `git grep` the extension for URLSession and fetch; the session's limits from IOS-009's notes), and the steps a reviewer follows: paste the key in Provider and key, add the keyboard, dictate in Notes. Check with EXA how the review key's provider caps spend (Groq's console or OpenRouter's per-key limit), with the date, and write LaBroi's step for it in HANDOFF.md.
+- [ ] **Step 3: Write the notes**, each claim checked against the code (the keyboard target's network use: `git grep` the extension for URLSession and fetch; the session's limits from IOS-009's notes), and the steps a reviewer follows: paste the key in Provider and key, add the keyboard, dictate in Notes. Check with EXA how the review key's provider caps spend (Groq's console or OpenRouter's per-key limit), with the date, and write LB's step for it in HANDOFF.md.
 - [ ] **Step 4: Run** the test. Expected: PASS.
 - [ ] **Step 5: Commit** with the gates.
 
@@ -110,7 +110,7 @@
 
 ### Task 7: HANDOFF, notes, review gate, push
 
-- [ ] **Step 1:** HANDOFF.md gains the IOS-026 steps for LaBroi, in order: create the review key with a spend limit; approve and run the site deploy; in App Store Connect, file the privacy label (Data Not Collected), paste the listing and categories, upload the screenshots, fill the age rating and App Review contact, paste the review notes and the key; pick build 530 or later; submit; release when approved; revoke the key.
+- [ ] **Step 1:** HANDOFF.md gains the IOS-026 steps for LB, in order: create the review key with a spend limit; approve and run the site deploy; in App Store Connect, file the privacy label (Data Not Collected), paste the listing and categories, upload the screenshots, fill the age rating and App Review contact, paste the review notes and the key; pick build 530 or later; submit; release when approved; revoke the key.
 - [ ] **Step 2:** IOS-026's notes record what was built and how it was verified; `passes` stays false (criteria 2, 7, and the filing parts of 1, 3, and 4 are his).
 - [ ] **Step 3:** The review gate: an independent opus reviewer over the whole diff; fix confirmed findings test first.
-- [ ] **Step 4:** Gates, push to PR #11, wait for CI, update memory, and send LaBroi the HANDOFF steps as numbered plain steps.
+- [ ] **Step 4:** Gates, push to PR #11, wait for CI, update memory, and send LB the HANDOFF steps as numbered plain steps.

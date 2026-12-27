@@ -18,7 +18,7 @@ The app adds:
 
 **Tech Stack:** Swift 6 with strict concurrency, SwiftUI with Observation, Swift Testing, Foundation's URLSession and URLProtocol, and on desktop TypeScript with vitest.
 
-**Spec:** `ios/prd.json` IOS-007, with `conventions` (parity, design, privacy, verify, docs), approved by LaBroi on 2026-10-10. Also `CLAUDE.md` and `DESIGN.md`. Desktop code this follows:
+**Spec:** `ios/prd.json` IOS-007, with `conventions` (parity, design, privacy, verify, docs), approved by LB on 2026-10-10. Also `CLAUDE.md` and `DESIGN.md`. Desktop code this follows:
 - `src/main/formatter/llm.ts`: the prompt, `validatePolish`, and `polishTranscript`.
 - `src/main/formatter/index.ts`: `maybePolish` and `resolvePolishConnection`.
 - `src/main/dictation.ts`: `finishTranscript`.
@@ -39,7 +39,7 @@ The app adds:
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **Polish gets its own on/off switch at Full, on by default**, as the story asks. Desktop has no switch: at Full it always polishes when there is a key. So the default matches desktop. If wrong: drop the toggle.
 2. **Polish, Smart lists, and Numbers show only at Full**, because they only act there (`shared/format-spec.json`). The Off and Light lines say what each level does. If wrong: show them dimmed instead.
@@ -57,7 +57,7 @@ LaBroi can overturn any of these; each says what it costs if wrong.
 
 ## Global Constraints
 
-- Swift 6 with strict concurrency; SwiftUI; iOS 26 minimum. No third-party packages without LaBroi's OK.
+- Swift 6 with strict concurrency; SwiftUI; iOS 26 minimum. No third-party packages without LB's OK.
 - It must compile with Swift 6.3 (CI's Xcode 26.6) as well as 6.4: bind SwiftUI fields by key path, and never hand `Binding(get:set:)` a closure (27146b7).
 - MurmurCore stays UI-free and tests with `swift test --package-path ios/MurmurCore`.
 - Parity (`conventions.parity`): "Behavior lives in shared/ and nowhere else. When iOS needs a rule desktop keeps only in TypeScript (the cleanup and transform prompts and their checks, ...), it moves into shared/ first, desktop reads it from there with unchanged behavior, and both platforms test against the same vectors."
@@ -815,25 +815,25 @@ Expected: FAIL, because `shared/polish-vectors.json` does not exist.
       "name": "one spelling",
       "entries": [
         {
-          "from": "labroy",
-          "to": "LaBroi"
+          "from": "shivon",
+          "to": "Siobhan"
         }
       ],
-      "hint": "Preferred spellings, apply ONLY where these words already occur: \"labroy\" is written \"LaBroi\"."
+      "hint": "Preferred spellings, apply ONLY where these words already occur: \"shivon\" is written \"Siobhan\"."
     },
     {
       "name": "two spellings, trimmed",
       "entries": [
         {
-          "from": " labroy ",
-          "to": "LaBroi"
+          "from": " shivon ",
+          "to": "Siobhan"
         },
         {
           "from": "murmer",
           "to": "murmur"
         }
       ],
-      "hint": "Preferred spellings, apply ONLY where these words already occur: \"labroy\" is written \"LaBroi\"; \"murmer\" is written \"murmur\"."
+      "hint": "Preferred spellings, apply ONLY where these words already occur: \"shivon\" is written \"Siobhan\"; \"murmer\" is written \"murmur\"."
     },
     {
       "name": "entries missing either side are skipped",
@@ -1002,7 +1002,7 @@ struct PolishVectors: Decodable, Sendable {
     }
 
     @Test func hintsGoInTheSystemPromptOnly() throws {
-        let hint = #"Preferred spellings, apply ONLY where these words already occur: "labroy" is written "LaBroi"."#
+        let hint = #"Preferred spellings, apply ONLY where these words already occur: "shivon" is written "Siobhan"."#
         let request = try #require(Polish.request(input, baseUrl: "https://api.example.com/v1", model: "m", key: key, smartLists: false, hints: [hint], rules: try rules()))
         #expect(try sent(request).messages[0].content.hasSuffix(hint))
         #expect(try sent(request).messages[1].content == input)
@@ -1059,7 +1059,7 @@ struct PolishVectors: Decodable, Sendable {
 
     /// An echo of the hint text never reaches the document.
     @Test func anEchoedHintFallsBack() async throws {
-        let hint = #"Preferred spellings, apply ONLY where these words already occur: "labroy" is written "LaBroi"."#
+        let hint = #"Preferred spellings, apply ONLY where these words already occur: "shivon" is written "Siobhan"."#
         let echo = "Send the report tomorrow. Preferred spellings apply to the whole team on it, please."
         #expect(try await run(input, send: says(echo), hints: [hint]) == .fellBack("hint echo"))
         #expect(try await run(input, send: says(hint), hints: [hint]) != .polished(hint))
@@ -1446,13 +1446,13 @@ final class FakeChat: Sendable {
     /// hint, and its casing wins over whatever polish returned; expansions
     /// run last.
     @Test func theDictionaryAndExpansionsWrapPolish() async throws {
-        let settings = CleanupSettings(dictionary: [DictionaryEntry(from: "labroy", to: "LaBroi")], expansions: [ExpansionEntry(trigger: "my email", text: "user@example.com")])
-        let chat = FakeChat.says("Tell labroi the plan and send it to my email.")
-        let text = try await finish(settings, connection: groq, chat: chat, text: "tell labroy the plan and send it to my email")
-        #expect(text == "Tell LaBroi the plan and send it to user@example.com.")
+        let settings = CleanupSettings(dictionary: [DictionaryEntry(from: "shivon", to: "Siobhan")], expansions: [ExpansionEntry(trigger: "my email", text: "user@example.com")])
+        let chat = FakeChat.says("Tell siobhan the plan and send it to my email.")
+        let text = try await finish(settings, connection: groq, chat: chat, text: "tell shivon the plan and send it to my email")
+        #expect(text == "Tell Siobhan the plan and send it to user@example.com.")
         let system = try JSONSerialization.jsonObject(with: try #require(chat.asked.withLock { $0[0].httpBody })) as? [String: Any]
         let prompt = ((system?["messages"] as? [[String: String]])?.first)?["content"] ?? ""
-        #expect(prompt.hasSuffix(#""labroy" is written "LaBroi"."#))
+        #expect(prompt.hasSuffix(#""shivon" is written "Siobhan"."#))
     }
 
     @Test func aSeparateCleanupProviderNeedsItsOwnKey() throws {
@@ -2683,7 +2683,7 @@ import Testing
 
     /// The dictionary and expansions (edited in IOS-013) ride along untouched.
     @Test func changingALevelKeepsTheDictionary() {
-        let entries = [DictionaryEntry(from: "labroy", to: "LaBroi")]
+        let entries = [DictionaryEntry(from: "shivon", to: "Siobhan")]
         CleanupStore(defaults: defaults).save(CleanupSettings(dictionary: entries))
         let model = model()
         model.level = .off

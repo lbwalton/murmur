@@ -6,7 +6,7 @@ import UIKit
 
 /// A screen built as it opens asks for its model as soon as it shows. A
 /// route with nothing to draw before its model never ran the task that
-/// builds it, and stayed blank (Add your key in first run, LaBroi on
+/// builds it, and stayed blank (Add your key in first run, LB on
 /// TestFlight build 473, 2026-10-16).
 @MainActor @Suite struct RouteTests {
     /// Shows the route in a window, as the app does, and waits up to two

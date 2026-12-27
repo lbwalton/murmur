@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Checks the App Store listing in ios/store/listing.json (ios/prd.json
-// IOS-026) against Apple's limits and murmur's voice before LaBroi pastes
+// IOS-026) against Apple's limits and murmur's voice before LB pastes
 // it into App Store Connect. Apple's limits, checked 2026-10-22 against
 // App Store Connect Help (App information; Platform version information):
 // name and subtitle at most 30 characters, promotional text at most 170,

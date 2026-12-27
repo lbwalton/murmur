@@ -1,6 +1,6 @@
 # A spoken No that takes back the last sentence (IOS-030 fix)
 
-**Found:** LaBroi's first IOS-030 try on build 493 (2026-10-19). With Apply corrections on, "Let's go to Italy. No, let's go to Japan and stay for a week." typed unchanged.
+**Found:** LB's first IOS-030 try on build 493 (2026-10-19). With Apply corrections on, "Let's go to Italy. No, let's go to Japan and stay for a week." typed unchanged.
 
 **Root cause, measured** (live probe, gpt-oss-120b on Groq through OpenRouter, the shipped prompt):
 
@@ -21,7 +21,7 @@
 - PolishTests: the Swift rules read the two new keys; the vectors count rises.
 - corrections.probe.test.ts: four held-out No corrections (his sentence and three like it) and three traps where No is an answer or ordinary content; misses now name their fallback reason, which showed parallel runs hit HTTP 429.
 
-**Done when:** the probe (one run at a time) fixes the four No cases with all traps kept and no old case lost, every gate is green, the review gate passes, and docs (docs/settings.md, ios/docs/iphone.md) say when no counts. Then a TestFlight build, on LaBroi's yes.
+**Done when:** the probe (one run at a time) fixes the four No cases with all traps kept and no old case lost, every gate is green, the review gate passes, and docs (docs/settings.md, ios/docs/iphone.md) say when no counts. Then a TestFlight build, on LB's yes.
 
 **Review gate (2026-10-19, pass one), all taken:**
 
@@ -36,7 +36,7 @@ The fuzz generator's random numbers had collapsed into a short cycle (about 450 
 
 1. should-fix: a kept No still earned credit when an everyday no (no idea, no budget) left the answer. Now the paused count is the input's paused cues less every time the answer still says the word.
 2. should-fix: a piece of marks alone (...) counted as the pause before. The piece before must now have a letter or number.
-3. should-fix (docs) and an optional narrowing called LaBroi's: Well, no, or Unfortunately, no, after a question still counted. Taken in code, since it only fails open more: a No never counts after a word that opens a sentence (the first piece, or one after a sentenceEnd mark, ".!?" in shared/polish.json). A one-word opener corrected in place (Monday, no, Tuesday) cuts too little to need the deeper floor, so it costs almost nothing.
+3. should-fix (docs) and an optional narrowing called LB's: Well, no, or Unfortunately, no, after a question still counted. Taken in code, since it only fails open more: a No never counts after a word that opens a sentence (the first piece, or one after a sentenceEnd mark, ".!?" in shared/polish.json). A one-word opener corrected in place (Monday, no, Tuesday) cuts too little to need the deeper floor, so it costs almost nothing.
 4. nit: comment wording (the input's paused cues; exactly zero).
 
 Verified after: every new condition has a vector and was broken on purpose (5 desktop, 2 Swift), the direct count compared on 180,000 strings (0 differences, 27,396 with a counted No), and the probe: every answer that came back was right (86 and 84 of 90 corrections, the rest HTTP 429), 70 of 70 traps kept both ways.

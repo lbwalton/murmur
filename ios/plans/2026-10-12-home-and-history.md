@@ -30,7 +30,7 @@ Tap a take to copy it. Deleting asks first, in red, and Clear all says the real 
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **History holds only takes that came back as words.** Each records when it was spoken, how long it recorded, its words and word count, and whether it came from a retry. Waiting takes stay in their own list, shown on Home as "N takes waiting to retry". If wrong: failed takes could be listed too.
 2. **History lives as JSON lines in the app's Application Support,** out of iCloud backups, writable after first unlock, never in the app group. A damaged line costs that line only.
@@ -1021,7 +1021,7 @@ In `HANDOFF.md`, under `## Now`, after the IOS-011 live check, add:
 
 - [ ] **Step 3: The notes**
 
-In `ios/prd.json`, set IOS-012's `notes` to say what was built and verified, every ruling above, that the live check waits for LaBroi (`passes` stays false), and the final gate counts. Write only the notes field.
+In `ios/prd.json`, set IOS-012's `notes` to say what was built and verified, every ruling above, that the live check waits for LB (`passes` stays false), and the final gate counts. Write only the notes field.
 
 - [ ] **Step 4: Run the gates and commit**
 

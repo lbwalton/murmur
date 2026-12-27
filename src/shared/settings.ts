@@ -10,7 +10,40 @@ import {
 import { LOOP_LEVEL_DEFAULT, type OverlayLook, normalizeLoopLevel, normalizeOverlayLook } from './overlay-state'
 import { DEFAULT_FILED_HEADING_TEMPLATE } from './sorter'
 import { DEFAULT_TYPING_WPM, clampTypingWpm } from './timeback'
+import { type GlassLevel, type Ground, type Motion, normalizeGlass, normalizeGround, normalizeMotion, normalizeTheme } from './themes'
 import { normalizeZoom } from './zoom'
+
+export type MicMode = 'ready' | 'press'
+
+export const UPDATE_MODES = ['auto', 'ask', 'off'] as const
+export type UpdateMode = (typeof UPDATE_MODES)[number]
+
+/** A connection a profile carries, shaped like the cleanup slot. */
+export interface ProfileConnection {
+  enabled: boolean
+  baseUrl: string
+  llmModel: string
+}
+
+/**
+ * A saved provider setup (murmur Pro). Since US-154 a profile holds the
+ * whole setup: speech, cleanup, and the notes sorting and Transform
+ * connections. Keys never live in a profile: the key ring serves each
+ * base URL's key. A profile saved before US-154 has only the speech
+ * fields and applies only those, until it is saved again.
+ */
+export interface ProviderProfile {
+  id: string
+  name: string
+  baseUrl: string
+  sttModel: string
+  llmModel: string
+  polish?: ProfileConnection
+  sort?: ProfileConnection & { protocol: 'chat' | 'decide'; threshold: number }
+  transform?: ProfileConnection
+}
+
+export type ProfilesView = 'row' | 'arc'
 
 export interface Settings {
   hotkey: {
@@ -34,7 +67,13 @@ export interface Settings {
     /** Saved provider setups (murmur Pro): switch endpoint, models,
      *  and the matching key in one click. The active fields above stay
      *  the single source of truth for what runs. */
-    profiles: Array<{ id: string; name: string; baseUrl: string; sttModel: string; llmModel: string }>
+    profiles: ProviderProfile[]
+    /** The profile last applied or saved (US-154), so the window can
+     *  say when the setup has changed since. Empty when none is. */
+    activeProfile: string
+    /** How Profiles shows them (US-160, US-161): the card in use and a
+     *  row of names, or cards on an arc. Anything else reads as row. */
+    profilesView: ProfilesView
   }
   /** Separate cleanup connection, so speech and cleanup can run on
    *  different providers (Groq speech, DeepSeek cleanup). It joins the
@@ -79,7 +118,16 @@ export interface Settings {
   }
   cosmetics: {
     accent: string
+    /** The window's theme, an id in shared/themes.json (US-151). */
     uiTheme: string
+    /** Behind the cards: the theme's painting, the desktop through the
+     *  glass, or solid ink with the gold glow (US-191). 1 choice shared by
+     *  every theme; on a theme with no painting, Painting reads as Desktop. */
+    ground: Ground
+    /** How much the glass lets through; murmur Pro. Clear for everyone. */
+    glass: GlassLevel
+    /** How fast a theme's painting moves; off stands it still. */
+    motion: Motion
     /** Activity-wall fill: 'orange' (the default), 'belt' (follows
      *  rank), or any earned belt-color accent id. Unknown or locked
      *  ids fall back to orange at render time. */
@@ -89,6 +137,18 @@ export interface Settings {
     heatInverted: boolean
   }
   dictionary: Array<{ from: string; to: string }>
+  /** Keeping the dictionary current (US-184, US-185). */
+  learn: {
+    /** Learn from my fixes: off until the person turns it on. After a
+     *  take is pasted, murmur looks at the box it typed into for about
+     *  a minute and counts spelling fixes; a fix seen in enough takes
+     *  becomes a suggestion, never a word added on its own. macOS only
+     *  for now: on Windows it is never read. */
+    watch: boolean
+    /** Fix a word: the chord that takes the selected word and asks how
+     *  it should be written. Empty means the chord is disarmed. */
+    fixBinding: string
+  }
   expansions: Array<{ trigger: string; text: string }>
   sounds: {
     enabled: boolean
@@ -96,6 +156,13 @@ export interface Settings {
   }
   history: {
     retentionDays: number
+    /** Seal the words in history.jsonl (US-138). It protects the file on
+     *  disk: words still show on Home. */
+    encrypt: boolean
+    /** Keep dictated words out of murmur's windows and notifications
+     *  while sharing a screen or filming (US-145). Stored, so a restart
+     *  mid-recording reveals nothing. Copy and paste-last still work. */
+    hideWords: boolean
   }
   recap: {
     enabled: boolean
@@ -185,7 +252,13 @@ export interface Settings {
   /** Refresh the bundled provider catalog (rates, presets, nuances)
    *  from the murmur repo at launch: a read-only file fetch to the same
    *  GitHub host the updater already contacts, carrying no user data. */
+  /** Whether the mic stays ready or opens on the press (US-135). */
+  micMode: MicMode
+  /** How updates arrive (US-136). Off also stops every update request. */
+  updates: UpdateMode
   catalogRefresh: boolean
+  /** Plain http hosts the person confirmed sending to (US-140). */
+  trustedHttpHosts: string[]
   /** Last app version whose what's new section the user opened; the
    *  home tab shows a quiet marker while it trails the running one. */
   whatsNewSeenVersion: string
@@ -237,7 +310,9 @@ export const DEFAULT_SETTINGS: Settings = {
     // Groq decommissioned the llama defaults 2026-08-16; gpt-oss-120b is
     // their documented replacement (console.groq.com/docs/deprecations).
     llmModel: 'openai/gpt-oss-120b',
-    profiles: []
+    profiles: [],
+    activeProfile: '',
+    profilesView: 'row'
   },
   polish: {
     enabled: false,
@@ -265,17 +340,26 @@ export const DEFAULT_SETTINGS: Settings = {
   cosmetics: {
     accent: 'amber',
     uiTheme: 'ember',
+    ground: 'scene',
+    glass: 'clear',
+    motion: 'normal',
     heat: 'orange',
     heatInverted: false
   },
   dictionary: [],
+  learn: {
+    watch: false,
+    fixBinding: ''
+  },
   expansions: [],
   sounds: {
     enabled: true,
     volume: 0.5
   },
   history: {
-    retentionDays: 90
+    retentionDays: 90,
+    encrypt: true,
+    hideWords: false
   },
   recap: {
     enabled: false,
@@ -320,7 +404,10 @@ export const DEFAULT_SETTINGS: Settings = {
   autostart: false,
   showDockIcon: false,
   windowZoom: 1,
+  micMode: 'ready',
+  updates: 'auto',
   catalogRefresh: true,
+  trustedHttpHosts: [],
   whatsNewSeenVersion: '',
   onboarding: {
     completed: false
@@ -374,12 +461,38 @@ function stringPair(value: unknown, a: string, b: string): boolean {
   return typeof v[a] === 'string' && typeof v[b] === 'string'
 }
 
+function isConnection(value: unknown): boolean {
+  if (!isPlainObject(value)) return false
+  return typeof value.enabled === 'boolean' && stringPair(value, 'baseUrl', 'llmModel')
+}
+
+// A profile's cleanup, sort, and Transform parts come as a set (US-154).
+// One malformed part makes the profile speech only, the shape every
+// profile had before, so applying it never half switches a setup.
+function wholeOrSpeechOnly(profile: Record<string, unknown>): Record<string, unknown> {
+  const { polish, sort, transform, ...speech } = profile
+  if (polish === undefined && sort === undefined && transform === undefined) return speech
+  const sortOk =
+    isConnection(sort) &&
+    ((sort as Record<string, unknown>).protocol === 'chat' || (sort as Record<string, unknown>).protocol === 'decide') &&
+    typeof (sort as Record<string, unknown>).threshold === 'number'
+  if (!isConnection(polish) || !sortOk || !isConnection(transform)) return speech
+  return profile
+}
+
 function sanitizeEntryLists(out: Record<string, unknown>): Record<string, unknown> {
   if (Array.isArray(out.dictionary)) {
     out.dictionary = out.dictionary.filter((e) => stringPair(e, 'from', 'to'))
   }
   if (Array.isArray(out.expansions)) {
     out.expansions = out.expansions.filter((e) => stringPair(e, 'trigger', 'text'))
+  }
+  // Anything unknown means Automatic: a damaged file must never quietly
+  // stop security fixes.
+  if ('updates' in out && !UPDATE_MODES.includes(out.updates as UpdateMode)) out.updates = 'auto'
+  if ('micMode' in out && out.micMode !== 'press') out.micMode = 'ready'
+  if (Array.isArray(out.trustedHttpHosts)) {
+    out.trustedHttpHosts = out.trustedHttpHosts.filter((host) => typeof host === 'string')
   }
   // Reminder times feed a scheduler that runs every minute, so a
   // non-string here would throw on a timer forever (review gate
@@ -403,6 +516,15 @@ function sanitizeEntryLists(out: Record<string, unknown>): Record<string, unknow
   // A zoom off the steps (a hand edit, a corrupt file) would leave the
   // window too small or too big to read; snap it to the nearest step.
   if ('windowZoom' in out) out.windowZoom = normalizeZoom(out.windowZoom)
+  // A theme that no longer exists, or a look choice outside its set,
+  // falls back to the default rather than wearing nothing (US-151).
+  const cosmetics = out.cosmetics as Record<string, unknown> | undefined
+  if (cosmetics) {
+    cosmetics.uiTheme = normalizeTheme(cosmetics.uiTheme)
+    cosmetics.ground = normalizeGround(cosmetics.ground)
+    cosmetics.glass = normalizeGlass(cosmetics.glass)
+    cosmetics.motion = normalizeMotion(cosmetics.motion)
+  }
   // A look outside the three would leave the pill undrawn.
   const overlay = out.overlay as Record<string, unknown> | undefined
   if (overlay) {
@@ -411,12 +533,19 @@ function sanitizeEntryLists(out: Record<string, unknown>): Record<string, unknow
   }
   const provider = out.provider as Record<string, unknown> | undefined
   if (provider && Array.isArray(provider.profiles)) {
-    provider.profiles = provider.profiles.filter(
-      (p) =>
-        stringPair(p, 'id', 'name') &&
-        stringPair(p, 'baseUrl', 'sttModel') &&
-        typeof (p as Record<string, unknown>).llmModel === 'string'
-    )
+    const profiles = provider.profiles
+      .filter(
+        (p) =>
+          stringPair(p, 'id', 'name') &&
+          stringPair(p, 'baseUrl', 'sttModel') &&
+          typeof (p as Record<string, unknown>).llmModel === 'string'
+      )
+      .map((p) => wholeOrSpeechOnly(p as Record<string, unknown>))
+    provider.profiles = profiles
+    // A pointer at a profile that is gone points at nothing.
+    if (typeof provider.activeProfile === 'string' && !profiles.some((p) => p.id === provider.activeProfile)) {
+      provider.activeProfile = ''
+    }
   }
   return out
 }

@@ -33,7 +33,7 @@ import Testing
     @Test func theReportSaysWhatHelps() throws {
         try ring.save(try #require(APIKey("gsk_groqgroq1111")), for: groq)
         var settings = CleanupStore(defaults: defaults).load()
-        settings.dictionary = [DictionaryEntry(from: "la broy", to: "LaBroi"), DictionaryEntry(from: "eze", to: "Eze")]
+        settings.dictionary = [DictionaryEntry(from: "shiv on", to: "Siobhan"), DictionaryEntry(from: "eze", to: "Eze")]
         settings.expansions = [ExpansionEntry(trigger: "my address", text: "1 Main Street")]
         settings.corrections = true
         CleanupStore(defaults: defaults).save(settings)
@@ -49,7 +49,7 @@ import Testing
         ] {
             #expect(text.contains(line), "missing \(line)")
         }
-        #expect(!text.contains("LaBroi") && !text.contains("la broy") && !text.contains("Main Street") && !text.contains("gsk_"))
+        #expect(!text.contains("Siobhan") && !text.contains("shiv on") && !text.contains("Main Street") && !text.contains("gsk_"))
     }
 
     /// A custom address is never written, only that it is custom.

@@ -29,7 +29,7 @@ The design skills were consulted: frontend-design, elite-saas-designer, and ui-s
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The card is desktop's code in the page;** the screen around it is native. Its words are part of the saved image, as on desktop, and VoiceOver reads them from the screen.
 2. **Desktop's month is ported to MurmurCore** with shared vectors, which IOS-022's analytics extend.
@@ -968,7 +968,7 @@ In `HANDOFF.md`, after the IOS-020 live check:
 - [ ] IOS-021 live check, once a TestFlight build with it is on your iPhone (added 2026-10-13). (1) In murmur, open the Journey from Home and tap Share card. A card painted from your last 30 days should appear: your painted belt, your rank in big letters, your words and days on the mat, and a burst of brush strokes on the right, the biggest days in orange. (2) Tap Save card, then Save Image. The first time, iPhone asks to let murmur add to your photos: allow it. The card should be in Photos. (3) Share it once, for real or to yourself in Messages. (4) Tell Claude what you saw.
 ```
 
-In `ios/prd.json`, IOS-021's `notes` say how each criterion was verified: the vectors and test counts, the smoke, the side by side against desktop's Chromium, the screens, these rulings, and the live check that waits on LaBroi (`passes` stays false). Run `npm run roadmap`.
+In `ios/prd.json`, IOS-021's `notes` say how each criterion was verified: the vectors and test counts, the smoke, the side by side against desktop's Chromium, the screens, these rulings, and the live check that waits on LB (`passes` stays false). Run `npm run roadmap`.
 
 - [ ] **Step 6: Run the gates and commit**
 

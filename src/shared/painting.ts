@@ -85,7 +85,7 @@ export type PaintingBook = Record<string, PaintingRecord>
 
 /** The brushwork tier a belt paints at: washes from blue, splatter from
  *  purple, a second motif from brown, and the heaviest washes and
- *  splatter from black. LaBroi asked for heavier ink washes and splatter
+ *  splatter from black. LB asked for heavier ink washes and splatter
  *  at the higher belts (2026-10-08); the steps between are a design call. */
 export function tierFor(belt: string): number {
   switch (belt) {
@@ -113,7 +113,7 @@ export function shiftDay(day: string, offset: number): string {
  *  word count is the selection it rewrote, so it counts its spoken
  *  instruction instead. */
 export function takeWords(event: SessionEvent): number {
-  const words = event.kind === 'transform' ? countWords(event.rawText ?? '') : event.words
+  const words = event.kind === 'transform' ? (event.instructionWords ?? countWords(event.rawText ?? '')) : event.words
   return Number.isFinite(words) && words > 0 ? Math.floor(words) : 0
 }
 

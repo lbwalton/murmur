@@ -92,7 +92,7 @@ With slack 1, addedShare 0.4, droppedShare 0.5: 59 of 59 answers caught (45 by a
 - Modify: `docs/settings.md`, `ios/docs/iphone.md`, `ios/App/Cleanup/CleanupCopy.swift` and its test if the line changes
 - Modify: `ios/prd.json` notes, `HANDOFF.md` (criterion 8's live check), `ROADMAP.md` via `npm run roadmap`
 
-- [ ] **Step 1:** Run the probe live on both models with the rule in place; record counts and any miss in IOS-032's notes for LaBroi.
+- [ ] **Step 1:** Run the probe live on both models with the rule in place; record counts and any miss in IOS-032's notes for LB.
 - [ ] **Step 2:** Run the corrections probe (both list settings) and confirm its earlier numbers.
 - [ ] **Step 3:** Docs: what polish catches, phrased as the question users ask; drop the iPhone line that says a short answer can still get through.
 - [ ] **Step 4:** Review gate, fixes, push, wait for CI.

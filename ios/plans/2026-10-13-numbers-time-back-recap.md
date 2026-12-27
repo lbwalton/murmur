@@ -31,7 +31,7 @@ The design skills were consulted: frontend-design, elite-saas-designer, and ui-s
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **Thumbs start at 36 words a minute.** Palin, Feit, Kim, Kristensson, and Oulasvirta, "How do People Type on Mobile Devices? Observations from a Study with 37,000 Volunteers", MobileHCI 2019 (https://doi.org/10.1145/3338286.3340120): 36.17 on average, checked 2026-10-13 against the paper itself. Desktop's 40 for keyboards stays as it is (it cites nothing). If wrong: another default, one constant.
 2. **Desktop's marks and its typical-day sentence move into shared modules** that both platforms import; desktop is pixel-identical.
@@ -3477,7 +3477,7 @@ In `HANDOFF.md`, after the IOS-021 live check:
 - [ ] IOS-022 live check, once a TestFlight build with it is on your iPhone (added 2026-10-13). (1) Dictate a few takes, then open murmur. On Home, Back today shows how much time your takes saved you today, and under it how this month and your lifetime add up. (2) Tap Your numbers. You should see this month, a row of 14 brush dabs (today in gold), a wall of orange blots you can swipe sideways, and your lifetime, with a cost estimate. (3) Tap the gear, then Time back and recap. Typing speed should read 36 words a minute. Turn on Daily recap; iPhone asks to let murmur send notifications: allow it. Tap Send one now, leave murmur, and a "murmur recap" notification should arrive in a couple of seconds. (4) Set the time a few minutes ahead, wait, and the real recap should arrive with your day's numbers. (5) Tell Claude what you saw, and whether 36 words a minute feels right for your thumbs.
 ```
 
-In `ios/prd.json`, IOS-022's `notes` say how each criterion was verified: the vectors and test counts, the smoke, the pixel-identical desktop captures, the iPhone's numbers against desktop's for the same takes, the screens, these rulings, and the live check that waits on LaBroi (`passes` stays false). Run `npm run roadmap`.
+In `ios/prd.json`, IOS-022's `notes` say how each criterion was verified: the vectors and test counts, the smoke, the pixel-identical desktop captures, the iPhone's numbers against desktop's for the same takes, the screens, these rulings, and the live check that waits on LB (`passes` stays false). Run `npm run roadmap`.
 
 - [ ] **Step 4: Run the gates and commit**
 

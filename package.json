@@ -1,6 +1,6 @@
 {
   "name": "murmur",
-  "version": "0.1.17",
+  "version": "0.1.24",
   "description": "Push-to-talk dictation that lives in your tray. BYOK, Windows and macOS.",
   "license": "GPL-3.0-only",
   "author": "Eze Media LLC",
@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node scripts/check-headers.js && node scripts/check-design.js && vitest run",
     "test:watch": "vitest",
+    "probe:cleanup": "vitest run --config vitest.probe.config.ts",
     "smoke": "npm run build && node scripts/smoke.js",
     "roadmap": "node scripts/roadmap.js",
     "ios:generate": "node scripts/ios.js generate",
@@ -23,13 +24,15 @@
     "ios:store-shots": "node scripts/ios.js store-shots",
     "ios:register": "node scripts/ios.js register",
     "ios:release": "node scripts/ios.js release",
-    "dist:mac": "node scripts/fetch-display-face.js --require && node scripts/gen-icons.js --require-brush && electron-vite build && electron-builder --mac",
-    "dist:win": "node scripts/fetch-display-face.js --require && node scripts/gen-icons.js --require-brush && electron-vite build && electron-builder --win",
+    "dist:mac": "install-electron && node scripts/gen-notices.js --check && node scripts/fetch-display-face.js --require && node scripts/gen-icons.js --require-brush && electron-vite build && electron-builder --mac",
+    "dist:win": "install-electron && node scripts/gen-notices.js --check && node scripts/fetch-display-face.js --require && node scripts/gen-icons.js --require-brush && electron-vite build && electron-builder --win",
     "check:design": "node scripts/check-design.js",
     "check:headers": "node scripts/check-headers.js",
     "notices": "node scripts/gen-notices.js",
     "release:stable": "node scripts/stable-assets.js",
-    "site": "node site/build.js"
+    "release:manifest": "node scripts/release-manifest.js",
+    "site": "node site/build.js",
+    "site:downloads": "node scripts/site-downloads.js"
   },
   "build": {
     "appId": "com.lbwalton.murmur",
@@ -78,7 +81,7 @@
       "entitlements": "build/entitlements.mac.plist",
       "entitlementsInherit": "build/entitlements.mac.plist",
       "extendInfo": {
-        "NSMicrophoneUsageDescription": "murmur records your voice while you hold the hotkey and sends it only to the transcription provider you configured.",
+        "NSMicrophoneUsageDescription": "murmur uses the microphone to hear what you dictate. Unless you choose otherwise in Settings, it keeps the mic ready so your first word is not cut off. Nothing is saved or sent until you press your hotkey, and your voice goes only to the transcription provider you configured.",
         "LSUIElement": true
       },
       "notarize": true
@@ -106,21 +109,22 @@
     }
   },
   "devDependencies": {
-    "@types/node": "^26.4.1",
+    "@types/node": "^26.6.6",
     "@types/react": "^19.2.18",
-    "@types/react-dom": "^19.2.7",
+    "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^5.2.0",
     "electron": "^44.9.3",
     "electron-builder": "^26.15.3",
-    "electron-vite": "^5.0.0",
+    "electron-vite": "^6.0.0",
+    "js-yaml": "^4.3.2",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8",
+    "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vitest": "^5.0.5"
   },
   "dependencies": {
-    "electron-updater": "^6.8.9",
+    "electron-updater": "^6.8.11",
     "uiohook-napi": "^1.5.5"
   },
   "repository": {
@@ -130,5 +134,8 @@
   "homepage": "https://github.com/lbwalton/murmur#readme",
   "bugs": {
     "url": "https://github.com/lbwalton/murmur/issues"
+  },
+  "overrides": {
+    "minimatch@>=7.0.0 <11.0.1": "^11.0.7"
   }
 }

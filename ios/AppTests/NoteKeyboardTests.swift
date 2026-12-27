@@ -68,7 +68,7 @@ extension KeyboardBridgeTests {
         #expect(PillStage(.noted) == .inserted)
     }
 
-    /// Note is one switch in the pill's menu (LaBroi, 2026-10-18): the same
+    /// Note is one switch in the pill's menu (LB, 2026-10-18): the same
     /// item either way, checked while the next take is a note.
     @Test func theNoteSwitchIsOneItemWithACheck() {
         #expect(Pad.noteItem(armed: false) == Pad.MenuItem(title: "Note", symbol: "note.text", on: false))

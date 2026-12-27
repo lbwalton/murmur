@@ -29,7 +29,9 @@ const LADDER = (ranksFile as { ranks: RankSpec[] }).ranks
 /** The colors a day's painting paints with, on the panel. */
 export function dayColors(): PaintingColors {
   const c = journeyColors(BELT_HEX)
-  return paintingColors(tokenColor('--panel', [23, 22, 27]), c.rice, c.ember, c.gold)
+  // --pane, not --panel: under a look --panel is a glass pane cut with
+  // relative color, which no canvas parser reads (US-151 review).
+  return paintingColors(tokenColor('--pane', [23, 22, 27]), c.rice, c.ember, c.gold)
 }
 
 /** How far a painting has got: its strokes so far (past its size, the

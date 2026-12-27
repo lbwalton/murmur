@@ -158,7 +158,7 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: vault.path(percentEncoded: false)))
     }
 
-    /// Picking the murmur folder itself (LaBroi, 2026-10-18), the one the
+    /// Picking the murmur folder itself (LB, 2026-10-18), the one the
     /// Mac made in the vault, writes into it: the same files the Mac
     /// writes, not a murmur folder inside it. A pick made before this
     /// counts too.

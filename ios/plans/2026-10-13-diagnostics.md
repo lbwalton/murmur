@@ -27,7 +27,7 @@ On this branch's head (6469bbb, after IOS-013's review fixes) the app suite star
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **Where the log lives and how big it gets.**
    - It lives in `Application Support/logs/activity.log`, in murmur's own container. It is out of iCloud backups and writable after first unlock, since a take can land while the phone is locked.
@@ -1188,7 +1188,7 @@ import Testing
     @Test func theReportSaysWhatHelps() throws {
         try ring.save(try #require(APIKey("gsk_groqgroq1111")), for: groq)
         var settings = CleanupStore(defaults: defaults).load()
-        settings.dictionary = [DictionaryEntry(from: "la broy", to: "LaBroi"), DictionaryEntry(from: "eze", to: "Eze")]
+        settings.dictionary = [DictionaryEntry(from: "shiv on", to: "Siobhan"), DictionaryEntry(from: "eze", to: "Eze")]
         settings.expansions = [ExpansionEntry(trigger: "my address", text: "1 Main Street")]
         CleanupStore(defaults: defaults).save(settings)
         defaults.set(60, forKey: Session.lengthKey)
@@ -1202,7 +1202,7 @@ import Testing
         ] {
             #expect(text.contains(line), "missing \(line)")
         }
-        #expect(!text.contains("LaBroi") && !text.contains("la broy") && !text.contains("Main Street") && !text.contains("gsk_"))
+        #expect(!text.contains("Siobhan") && !text.contains("shiv on") && !text.contains("Main Street") && !text.contains("gsk_"))
     }
 
     /// A custom address is never written, only that it is custom.

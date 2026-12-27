@@ -140,13 +140,13 @@ final class FakeChat: Sendable {
     /// hint, and its casing wins over whatever polish returned; expansions
     /// run last.
     @Test func theDictionaryAndExpansionsWrapPolish() async throws {
-        let settings = CleanupSettings(dictionary: [DictionaryEntry(from: "labroy", to: "LaBroi")], expansions: [ExpansionEntry(trigger: "my email", text: "user@example.com")])
-        let chat = FakeChat.says("Tell labroi the plan and send it to my email.")
-        let text = try await finish(settings, connection: groq, chat: chat, text: "tell labroy the plan and send it to my email")
-        #expect(text == "Tell LaBroi the plan and send it to user@example.com.")
+        let settings = CleanupSettings(dictionary: [DictionaryEntry(from: "shivon", to: "Siobhan")], expansions: [ExpansionEntry(trigger: "my email", text: "user@example.com")])
+        let chat = FakeChat.says("Tell siobhan the plan and send it to my email.")
+        let text = try await finish(settings, connection: groq, chat: chat, text: "tell shivon the plan and send it to my email")
+        #expect(text == "Tell Siobhan the plan and send it to user@example.com.")
         let system = try JSONSerialization.jsonObject(with: try #require(chat.asked.withLock { $0[0].httpBody })) as? [String: Any]
         let prompt = ((system?["messages"] as? [[String: String]])?.first)?["content"] ?? ""
-        #expect(prompt.hasSuffix(#""labroy" is written "LaBroi"."#))
+        #expect(prompt.hasSuffix(#""shivon" is written "Siobhan"."#))
     }
 
     @Test func aSeparateCleanupProviderNeedsItsOwnKey() throws {

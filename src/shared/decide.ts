@@ -154,7 +154,7 @@ export function buildDecisionRequest(
         type: 'noul',
         instructions: {
           question:
-            'Does this cut separate two distinct items the speaker would act on separately, rather than falling inside one thought, one item, or a figure of speech?',
+            'Does this cut separate two distinct items the speaker would act on separately, each side a complete thing to do or a complete idea on its own, rather than falling inside one thought, one item, a condition, a reason, or a figure of speech?',
           sentence: n,
           left,
           right
@@ -198,7 +198,7 @@ export function readDecisionAnswers(
   leadCounts: readonly number[] = [],
   keepCounts: readonly number[] = [],
   /** A keep end the model is less sure of than this keeps that end
-   *  whole (US-116, LaBroi 2026-10-30): a dropped word costs more than
+   *  whole (US-116, LB 2026-10-30): a dropped word costs more than
    *  a kept one. The sort passes its confidence threshold. */
   keepThreshold = 0
 ): SortVerdict {

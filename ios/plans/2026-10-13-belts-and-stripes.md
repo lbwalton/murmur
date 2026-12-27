@@ -34,11 +34,11 @@ On this branch's head (381a903, after IOS-016's review fixes) the app suite star
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The belt math is ported to MurmurCore, with parity kept by shared vectors.** Their answers came from desktop's own code, and both suites run them.
 2. **History stores the local day each take was spoken on,** desktop's rule, so an earned belt never moves with a timezone. Takes kept before this story fall back to their date in today's timezone.
-3. **No founder on iPhone yet.** The math supports the founder (a vector covers it), but the app passes `founder: false`. On his phone, LaBroi sees the belt his practice has earned; founder identity on iPhone comes with the murmur account (IOS-029). If wrong: one flag from a setting.
+3. **No founder on iPhone yet.** The math supports the founder (a vector covers it), but the app passes `founder: false`. On his phone, LB sees the belt his practice has earned; founder identity on iPhone comes with the murmur account (IOS-029). If wrong: one flag from a setting.
 4. **Deleting or clearing takes lowers the count,** as clearing history does on desktop.
 5. **The Journey opens from a row on Home, under the session,** in plain native views until IOS-018 paints it.
 6. **Belt colors come from `shared/cosmetics.json`,** since the design lint forbids raw colors outside tokens. The black belt's bar uses the red belt's color, as the real belt does.
@@ -2492,7 +2492,7 @@ In `HANDOFF.md`, under `## Now`, after the IOS-016 live check, add:
 
 - [ ] **Step 3: The notes**
 
-In `ios/prd.json`, set IOS-017's `notes` to say what was built and verified, every ruling above, that the live check waits for LaBroi (`passes` stays false), and the gate counts. Write only the notes field.
+In `ios/prd.json`, set IOS-017's `notes` to say what was built and verified, every ruling above, that the live check waits for LB (`passes` stays false), and the gate counts. Write only the notes field.
 
 - [ ] **Step 4: Run the gates and commit**
 

@@ -78,7 +78,7 @@ final class ScriptedChat: @unchecked Sendable {
         #expect(counts.reminded == 1)
     }
 
-    /// LaBroi's Mac keeps its notes in murmur/notes (Settings, Notes, File
+    /// LB's Mac keeps its notes in murmur/notes (Settings, Notes, File
     /// layout, Inbox file; build 482 check, 2026-10-18): the iPhone's same
     /// setting puts every note there too, and its receipt says notes.
     @Test func aChangedInboxFileIsWhereNotesLand() throws {
@@ -220,7 +220,7 @@ final class ScriptedChat: @unchecked Sendable {
     }
 
     /// A note kept from the keyboard says which day's file it landed in, for
-    /// Open note under the pill (LaBroi, 2026-10-18).
+    /// Open note under the pill (LB, 2026-10-18).
     @Test func aKeptNoteSaysWhereToOpenIt() {
         let notes = notes(sort: false)
         #expect(notes.keep("Call the dentist.", at: at) == NoteKept(place: "inbox", file: "murmur/inbox/2026-09-18.md"))

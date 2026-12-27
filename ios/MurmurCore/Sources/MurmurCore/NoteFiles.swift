@@ -38,6 +38,7 @@ public struct SorterRules: Decodable, Sendable, Equatable {
     public let keepPrompt: [String]
     public let keepWordsMax: Int
     public let notAnItem: [String]
+    public let fillerMarks: String
     public let temperature: Double
     public let timeoutMs: Int
     public let receiptLineMax: Int

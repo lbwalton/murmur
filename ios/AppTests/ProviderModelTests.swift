@@ -119,6 +119,19 @@ import Testing
         #expect(model.settings.cleanupModel == "deepseek-flash")
     }
 
+    /// OpenRouter's model stays the one typed (IOS-038): picking the preset
+    /// replaces nothing, and any id can be typed after.
+    @Test func openRouterKeepsTheTypedCleanupModel() throws {
+        let model = model()
+        model.separateCleanup = true
+        model.chooseCleanup(try preset("groq"))
+        model.cleanupModel = "qwen/typed-by-hand"
+        model.chooseCleanup(try preset("openrouter"))
+        #expect(model.settings.cleanup.baseUrl == "https://openrouter.ai/api/v1")
+        #expect(model.settings.cleanup.llmModel == "qwen/typed-by-hand")
+        #expect(model.cleanupPreset?.suggestedCleanupModels.isEmpty == true)
+    }
+
     @Test func theCleanupModelFollowsWhereCleanupRuns() throws {
         let model = model()
         model.cleanupModel = "openai/gpt-oss-20b"

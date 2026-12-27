@@ -96,7 +96,7 @@ Open murmur, tap the gear at the top right, then Cleanup, and turn on Apply corr
 - "The budget is fifteen thousand, sorry, fifty thousand for the quarter." types "The budget is fifty thousand for the quarter."
 - "I think we should, we should ship on Friday." types "I think we should ship on Friday."
 
-It works for every take, in murmur or from the murmur keyboard. It is off by default, and off means dictation behaves exactly as it always has: your slip-ups stay in the text. It is the same switch as Apply corrections on Mac and Windows (Settings, Dictation), with the same rules.
+It works for every take, in murmur or from the murmur keyboard. It is off by default, and off means dictation behaves exactly as it always has: your slip-ups stay in the text. It is the same switch as Apply corrections on Mac and Windows (Settings, Dictation). The Mac and Windows app also has newer rules for a thought you say again a better way or drop halfway without a cue word; the iPhone does not have those yet.
 
 **What counts as a correction?** A cue word that takes back something you just said: oh wait, wait, actually, I mean, sorry, no, rather, make that, what I meant was, let me rephrase that. The fix can come in the same sentence or the next one, including a No that says the whole thing over: "Let's go to Italy. No, let's go to Japan and stay for a week." types Let's go to Japan and stay for a week. Restarted phrases and stumbled repeats are dropped too.
 
@@ -241,7 +241,7 @@ On murmur's home screen, swipe left on a take and tap Delete, then Delete take. 
 
 ## How do I teach murmur a word on iPhone?
 
-In murmur, tap the gear at the top right, then Dictionary and expansions. Under Words, tap Add. In When murmur hears, type what murmur writes wrong (la broy), and in Write it as, type it your way (LaBroi), then tap Save.
+In murmur, tap the gear at the top right, then Dictionary and expansions. Under Words, tap Add. In When murmur hears, type what murmur writes wrong (shiv on), and in Write it as, type it your way (Siobhan), then tap Save.
 
 murmur writes the word your way wherever you say it, with your casing kept even at the start of a sentence. It also offers your provider the spelling as a hint, so a speech model that takes hints gets it right more often to begin with. A provider that refuses the hint still hears your take, just without it. Tap a word to change it; swipe left on it to delete it, and murmur asks first.
 
@@ -381,9 +381,9 @@ murmur knows a vault by its place in iCloud Drive, then Obsidian, or by the sett
 
 ## How does murmur sort my notes on iPhone?
 
-The same way as the Mac, with the same rules. Sorting is off until you turn it on: tap the gear, then Notes, then Sort into tasks and ideas. On, after a note lands, murmur asks your cleanup connection (Settings, Provider and key) to label each sentence a task, an idea, or a note. Tasks are copied to murmur/todo.md as checkboxes and ideas to murmur/ideas.md (or the Tasks file and Ideas file under File layout), each with a link back to the note; notes stay in the inbox. Nothing is reworded. A run like "I need milk, eggs, and bread" files as one lead line with each item under it.
+Much the same way as the Mac. Sorting is off until you turn it on: tap the gear, then Notes, then Sort into tasks and ideas. On, after a note lands, murmur asks your cleanup connection (Settings, Provider and key) to label each sentence a task, an idea, or a note. Tasks are copied to murmur/todo.md as checkboxes and ideas to murmur/ideas.md (or the Tasks file and Ideas file under File layout), each with a link back to the note; notes stay in the inbox. Nothing is reworded. A run like "I need milk, eggs, and bread" files as one lead line with each item under it.
 
-Only the item itself is filed. In "Oh, and an idea: a rooftop launch party.", the model points at the first and last word worth filing (word numbers, never text), so ideas.md gets "a rooftop launch party." and "Oh, and an idea:" stays in the inbox with everything else you said. A filler on its own, like "Oh" or "um, okay", is never filed as an item. The rules are the Mac's; the [notes page](./notes.md) has the details.
+Only the item itself is filed. In "Oh, and an idea: a rooftop launch party.", the model points at the first and last word worth filing (word numbers, never text), so ideas.md gets "a rooftop launch party." and "Oh, and an idea:" stays in the inbox with everything else you said. When a line is cut into items, a filler between them, like "oh well", never becomes an item. The [notes page](./notes.md) has the details for the Mac. The Mac's newer rules are not on iPhone yet: a very long note sorts in 1 request instead of in parts, a line like "If it rains, cancel the picnic" can still be cut in 2, and a sentence that is only a filler ("Oh.") can still be filed if the model calls it a task.
 
 murmur also checks a new task or idea against what is already filed. A line that repeats something filed, sounds like you finished an open task, or repeats something you already finished is held in the inbox instead of filed twice. Notes, under Held for you, shows each held line and what it was tied to, with up to three choices: Tick it marks the finished task done in the tasks file (one box, nothing else in the file changes), File it anyway files it as labeled, and Skip leaves it in the inbox.
 

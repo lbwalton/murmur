@@ -1,6 +1,6 @@
 # New note control and note file layout (IOS-023 re-check on build 482)
 
-LaBroi's re-check of build 482 (2026-10-18): steps 1 to 4 pass. Two findings:
+LB's re-check of build 482 (2026-10-18): steps 1 to 4 pass. Two findings:
 
 1. **The New note control does not open murmur.** Tapping it in Control Center highlights it for a few seconds, the session's mic and 15-minute countdown show, nothing records, and there is no stop.
 2. **The iPhone writes `murmur/inbox/<date>.md`; his Mac writes `murmur/notes/<date>.md`.** The Mac's default has always been `murmur/inbox/{date}.md` (src/shared/notes.ts since US-050, abf8406), so his Mac's Settings, Notes, File layout, Inbox file was changed. The iPhone has no such setting. He picked "Same settings on iPhone": the Mac's Inbox file, Tasks file, and Ideas file rows come to iPhone Settings, Notes.

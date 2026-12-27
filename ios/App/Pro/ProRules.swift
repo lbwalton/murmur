@@ -32,7 +32,7 @@ enum ProStatus: Equatable, Sendable {
 }
 
 enum ProRules {
-    /// The offer code reference name LaBroi gives the founders' one-time
+    /// The offer code reference name LB gives the founders' one-time
     /// codes in App Store Connect.
     static let foundersCode = "founders"
 

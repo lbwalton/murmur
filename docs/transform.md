@@ -4,7 +4,7 @@ murmur can rewrite text you have selected, in any app, from a sentence you speak
 
 ## How do I transform selected text?
 
-Set a transform chord under Settings, Transform: click the field and press a combo (a modifier plus an F-key, like Ctrl+F10, is the safest shape). Then, in any app:
+Set a transform chord under Settings, Transform: click the field and press a combo (Ctrl+Alt+Shift+T is a good pick on a Mac, where Alt is the Option key, and Ctrl+Alt+Shift+F7 on Windows). Avoid keys the app in front already uses, like Ctrl with a letter: it gets the chord too and can change your selection before murmur reads it. The row warns you if you set one and says what the key does there ([which keys and why](./settings.md#how-do-i-rewrite-selected-text-by-speaking)). Then, in any app:
 
 1. Select the text you want changed.
 2. Hold the transform chord and say the instruction.
@@ -37,6 +37,7 @@ Your text is never damaged. Every failure leaves the selection untouched, and th
 
 - **could not read the selection**: the copy shortcut produced nothing. Usually nothing was selected; some terminals, password fields, and locked-down windows also ignore copy. Nothing was sent anywhere, not even your audio.
 - **no text selected**: the copy worked but held no text (an image, or only blank space).
+- **let go of the keys, then try again**: you were still holding the chord's modifier keys 5 seconds after the take ended (with Tap to start, tap to stop, the tap that stops it). murmur presses copy only once they are up, since copy pressed while you hold Cmd, Option, Ctrl, Alt or Shift is a different shortcut. Nothing was copied or sent.
 - **selection too long**: see below.
 - **selection left as it was**: the model's reply was empty, chatty, or a refusal, or the connection failed. The reason is in murmur's log.
 - **set up a cleanup model first**: there is no model connection to run on. murmur says this when you press the chord, before you speak.
@@ -53,7 +54,7 @@ Yes. Reading a selection means pressing copy, so murmur first takes a snapshot o
 
 ## Can transforms use a different model than cleanup?
 
-Yes. Under Settings, Transform, set Transform runs on to Separate, pick a provider (or type a base URL and model id), save its key, and press Test. Rewriting is harder work than cleanup, so a stronger model here often pays off. The key is stored encrypted like your other keys, and a provider you already use shares its key automatically. Until the separate connection is complete, with a saved key, transforms run on your cleanup connection.
+Yes. Under Settings, Transform, set Runs on to Its own provider, pick a provider (or type a base URL and model id), save its key, and press Test. Rewriting is harder work than cleanup, so a stronger model here often pays off. The key is stored encrypted like your other keys, and a provider you already use shares its key automatically. Until the separate connection is complete, with a saved key, transforms run on your cleanup connection.
 
 Unlike cleanup, transforms do not depend on your formatting level: they run at Off and Light too.
 

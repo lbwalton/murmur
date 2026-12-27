@@ -17,11 +17,11 @@ import Testing
     /// either side is empty.
     @Test func aWordIsSavedAndKept() {
         let words = model()
-        #expect(words.saveWord(DictionaryEntry(from: "  la broy ", to: " LaBroi ")))
+        #expect(words.saveWord(DictionaryEntry(from: "  shiv on ", to: " Siobhan ")))
         #expect(!words.saveWord(DictionaryEntry(from: "eze", to: "  ")))
         #expect(!words.saveWord(DictionaryEntry(from: " ", to: "Eze")))
-        #expect(words.dictionary == [DictionaryEntry(from: "la broy", to: "LaBroi")])
-        #expect(model().dictionary == [DictionaryEntry(from: "la broy", to: "LaBroi")])
+        #expect(words.dictionary == [DictionaryEntry(from: "shiv on", to: "Siobhan")])
+        #expect(model().dictionary == [DictionaryEntry(from: "shiv on", to: "Siobhan")])
         #expect(CleanupStore(defaults: defaults).load().dictionary.count == 1)
     }
 
@@ -29,12 +29,12 @@ import Testing
     /// listens for replaces that one: a word is never listed twice.
     @Test func editingReplacesAndNothingIsListedTwice() {
         let words = model()
-        words.saveWord(DictionaryEntry(from: "la broy", to: "Labroi"))
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "siobhan"))
         words.saveWord(DictionaryEntry(from: "eze media", to: "Eze Media"))
-        words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"), at: 0)
-        #expect(words.dictionary.map(\.to) == ["LaBroi", "Eze Media"])
-        words.saveWord(DictionaryEntry(from: "LA BROY", to: "LaBroi W."))
-        #expect(words.dictionary.map(\.to) == ["LaBroi W.", "Eze Media"])
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"), at: 0)
+        #expect(words.dictionary.map(\.to) == ["Siobhan", "Eze Media"])
+        words.saveWord(DictionaryEntry(from: "SHIV ON", to: "Siobhan W."))
+        #expect(words.dictionary.map(\.to) == ["Siobhan W.", "Eze Media"])
         words.deleteWord(at: 0)
         #expect(words.dictionary.map(\.to) == ["Eze Media"])
         #expect(model().dictionary.map(\.to) == ["Eze Media"])
@@ -44,10 +44,10 @@ import Testing
     /// so the edit is the one that applies.
     @Test func editingOntoAnotherKeyLeavesOne() {
         let words = model()
-        words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"))
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"))
         words.saveWord(DictionaryEntry(from: "eze", to: "Eze"))
-        words.saveWord(DictionaryEntry(from: "La Broy", to: "LaBroi Walton"), at: 1)
-        #expect(words.dictionary == [DictionaryEntry(from: "La Broy", to: "LaBroi Walton")])
+        words.saveWord(DictionaryEntry(from: "Shiv On", to: "Siobhan Reed"), at: 1)
+        #expect(words.dictionary == [DictionaryEntry(from: "Shiv On", to: "Siobhan Reed")])
         words.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street"))
         words.saveExpansion(ExpansionEntry(trigger: "sign off", text: "Thanks"))
         words.saveExpansion(ExpansionEntry(trigger: "My Address", text: "2 Oak Lane"), at: 1)
@@ -69,11 +69,11 @@ import Testing
     /// place in the full list.
     @Test func searchFindsEitherSide() {
         let words = model()
-        words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"))
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"))
         words.saveWord(DictionaryEntry(from: "eze media", to: "Eze Media"))
         words.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street"))
         #expect(words.words(matching: "media").map(\.index) == [1])
-        #expect(words.words(matching: "BROY").map(\.entry.to) == ["LaBroi"])
+        #expect(words.words(matching: "SHIV").map(\.entry.to) == ["Siobhan"])
         #expect(words.words(matching: "").count == 2)
         #expect(words.expansions(matching: "main").map(\.index) == [0])
         #expect(words.expansions(matching: "nothing").isEmpty)
@@ -83,13 +83,13 @@ import Testing
     /// the raw text with its casing kept, and the expansion last.
     @Test func aTakesWordsRunThroughBoth() async throws {
         let words = model()
-        words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi"))
+        words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan"))
         words.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street, Springfield"))
         var settings = CleanupStore(defaults: defaults).load()
         settings.polish = false
         let rules = try BundledRules.takeRules().cleanup
-        let finished = await Cleanup.finish("la broy lives at my address", settings: settings, rules: rules, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
-        #expect(finished.contains("LaBroi lives at 1 Main Street, Springfield"))
+        let finished = await Cleanup.finish("shiv on lives at my address", settings: settings, rules: rules, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
+        #expect(finished.contains("Siobhan lives at 1 Main Street, Springfield"))
     }
 }
 
@@ -99,7 +99,7 @@ import Testing
         for line in [WordsCopy.wordsEmpty, WordsCopy.expansionsEmpty] {
             #expect(line.components(separatedBy: "For example").count == 2)
         }
-        #expect(WordsCopy.deleteQuestion("LaBroi") == "Delete LaBroi?")
+        #expect(WordsCopy.deleteQuestion("Siobhan") == "Delete Siobhan?")
     }
 
     /// VoiceOver tells the two Add buttons apart, and each field is named by

@@ -18,7 +18,7 @@ import SwiftUI
 #Preview("Settings, notes, a file that cannot be used") { NotesSettingsPreview(.broken) }
 
 /// Settings, Notes with its file layout as shipped, changed the way
-/// LaBroi's Mac has it, or with files that cannot be used, from a scratch
+/// LB's Mac has it, or with files that cannot be used, from a scratch
 /// set of choices.
 struct NotesSettingsPreview: View {
     enum Scene: CaseIterable { case standard, changed, broken }

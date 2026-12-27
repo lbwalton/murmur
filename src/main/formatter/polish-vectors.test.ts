@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// shared/polish-vectors.json is the answer key every platform runs
-// (ios/prd.json IOS-007): desktop must give exactly these answers.
-// MURMUR_WRITE_VECTORS=1 writes desktop's answer into every validate
-// case first, so each expected answer is desktop's own (IOS-030).
+// shared/polish-vectors.json is the iPhone's answer key (ios/prd.json
+// IOS-007): the judge in llm.ts, run with the iPhone's checks, must give
+// exactly these answers. The desktop app has takebacks rules MurmurCore
+// does not have yet (IOS-036); llm.test.ts holds those.
+// MURMUR_WRITE_VECTORS=1 writes the judge's answer into every validate
+// case first, so each expected answer is its own (IOS-030).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { dictionaryHint } from '../../shared/dictionary'
-import { validatePolish } from './llm'
+import { IPHONE_CHECKS, validatePolish } from './llm'
 
 interface ValidateCase {
   name: string
@@ -31,7 +33,7 @@ const file = join(__dirname, '../../../shared/polish-vectors.json')
 if (process.env.MURMUR_WRITE_VECTORS) {
   const data = JSON.parse(readFileSync(file, 'utf8')) as { validate: ValidateCase[] }
   data.validate = data.validate.map(({ name, input, candidate, smartLists, corrections }) => {
-    const verdict = validatePolish(input, candidate, { smartLists, corrections })
+    const verdict = validatePolish(input, candidate, { smartLists, corrections, checks: IPHONE_CHECKS })
     const answer = verdict.ok ? { ok: true, text: verdict.text } : { ok: false, reason: verdict.reason }
     return { name, input, candidate, smartLists, corrections, ...answer }
   })
@@ -40,12 +42,12 @@ if (process.env.MURMUR_WRITE_VECTORS) {
 
 const vectors = JSON.parse(readFileSync(file, 'utf8')) as { validate: ValidateCase[]; hints: HintCase[] }
 
-describe('shared/polish-vectors.json on desktop', () => {
+describe('shared/polish-vectors.json by the shared judge', () => {
   it.each(vectors.validate.map((v) => [v.name, v] as const))('%s', (_name, v) => {
     const expected = v.ok ? { ok: true, text: v.text } : { ok: false, reason: v.reason }
-    expect(validatePolish(v.input, v.candidate, { smartLists: v.smartLists, corrections: v.corrections })).toEqual(
-      expected
-    )
+    expect(
+      validatePolish(v.input, v.candidate, { smartLists: v.smartLists, corrections: v.corrections, checks: IPHONE_CHECKS })
+    ).toEqual(expected)
   })
 
   it('names every case once and says whether corrections is on', () => {

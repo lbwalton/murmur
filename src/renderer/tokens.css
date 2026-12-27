@@ -9,6 +9,9 @@
   /* ground */
   --ink: #0f0e11;
   --panel: #17161b;
+  /* The panel's own color, which the look never swaps for glass: the
+     panes below are cut from it (US-151). Every theme sets both. */
+  --pane: #17161b;
   --panel-lift: #26242c;
   --panel-glass: rgba(23, 22, 27, 0.96);
   --panel-edge: rgba(236, 233, 228, 0.07);
@@ -27,14 +30,92 @@
   /* brand: burnished gold, the icon's metal at label luminance.
      Headlines, micro-labels, and static highlights wear it; it sits
      deliberately below signal amber in brightness so the live needle
-     still outshines the hardware (LaBroi direction, 2026-09-07). */
+     still outshines the hardware (LB direction, 2026-09-07). */
   --brand: #d9a441;
   --brand-edge: rgba(217, 164, 65, 0.5);
-  /* the bright gold glow as a Pro mark fills (US-107, LaBroi 2026-10-23) */
+  /* The picked option's edge in a choice (US-149): strong enough for 3:1
+     against the ink track, so the pick shows at a glance (LB, 2026-11-08). */
+  --brand-edge-strong: rgba(217, 164, 65, 0.72);
+  /* the bright gold glow as a Pro mark fills (US-107, LB 2026-10-23) */
   --brand-glow: rgba(217, 164, 65, 0.8);
   --brand-glow-fade: rgba(217, 164, 65, 0.5);
 
-  /* paint (US-073, the brushwork art direction, LaBroi 2026-10-01).
+  /* fog glass (US-157, LB's picks 2026-11-09). Test, the optional
+     action, is a clear cream fog at 30% so it stands apart from the
+     other buttons; the ask-first box is a faint gold fog that glows once
+     as it opens, then keeps a faint steady glow. */
+  --fog-highlight: rgba(255, 255, 255, 0.1);
+  --fog-test: rgba(236, 233, 228, 0.3);
+  --fog-test-hover: rgba(236, 233, 228, 0.38);
+  --fog-test-sheen: rgba(236, 233, 228, 0.4);
+  --fog-ask: rgba(217, 164, 65, 0.11);
+  --fog-ask-glow: rgba(217, 164, 65, 0.16);
+  --fog-ask-glow-peak: rgba(217, 164, 65, 0.42);
+
+  /* glass over your desktop (US-150; LB's round 3 picks 2026-11-08,
+     wells as darker glass 2026-11-11, and round 2 on 2026-11-12: Clear,
+     1 glass for every card, the sidebar and the top bar, and gold as a
+     thread). murmur is always dark to the system, and the window sits on
+     the system's dark floating-panel material under a sheet of ink at
+     50%, so the desktop shows as blurred light and color. Cards are
+     glass at 62% with an edge light; a group's well is a darker pane of
+     the same glass. On Windows 11's acrylic the window wears the same
+     sheet (US-201): it shows a white page darker than the Mac's material
+     does. look.test.ts computes every text and surface pair over each,
+     as measured over a white page, and holds each to 4.5 to 1. Where the system cannot show the desktop, the window is
+     solid with a gold glow at 68% (0.42 and 0.23 at full strength),
+     and cards keep their 85%. */
+  /* The panes are cut from the theme's own ink and panel, so every theme
+     gets every glass level (US-151): Clear is 50% and 62%; the
+     data-glass blocks at the end of this file set Soft and Clearest. */
+  --glass-window-a: 0.5;
+  --glass-card-a: 0.62;
+  --glass-window: rgb(from var(--ink) r g b / var(--glass-window-a));
+  --glass-card: rgb(from var(--pane) r g b / var(--glass-card-a));
+  --glass-card-solid: rgb(from var(--pane) r g b / 0.85);
+  --glass-edge: rgba(236, 233, 228, 0.1);
+  --glass-light: rgba(236, 233, 228, 0.12);
+  --glass-well: rgba(0, 0, 0, 0.28);
+  --glass-well-edge: rgba(236, 233, 228, 0.08);
+  --ink-clear: rgb(from var(--ink) r g b / 0);
+  /* Helper text straight on the window (a page's date, a section's
+     line) is cream: over a white page the glass is mid grey, and no
+     grey keeps 4.5 to 1 on it. On a card, grey is 1 step brighter than
+     the flat look's. */
+  --text-dim-window: #ece9e4;
+  --text-dim-surface: #a3a09a;
+  /* At Clearest a card lets more through, so its grey and red step up
+     to keep 4.5 to 1 (US-151). Each theme sets its own. */
+  --text-dim-surface-clearest: #b5b1aa;
+  --red-glass-clearest: #f8999c;
+  --ok-clearest: #8cbd76;
+  /* Gold by role. Time back, the 1 card that celebrates, gets the
+     strong tint, 30% across a diagonal, and so does the sidebar line
+     you are on; the header of that day in your dictations gets a
+     lighter strip of the same gold (Today's, above the days). Text on
+     gold is cream, never grey or gold, except a gold card's title,
+     on its ink tag (US-173). */
+  --tint-strong-from: rgba(217, 164, 65, 0.39);
+  --tint-strong-to: rgba(217, 164, 65, 0.21);
+  --tint-thread-from: rgba(217, 164, 65, 0.3);
+  --tint-thread-to: rgba(217, 164, 65, 0.14);
+  /* A gold card's title sits on a small ink tag (US-173): the theme's
+     ink at 72%, edged in a faint gold. */
+  --tag-ink: rgb(from var(--ink) r g b / 0.72);
+  --tag-edge: rgba(217, 164, 65, 0.28);
+  /* The title's words on that tag: brand gold, except where a theme's
+     tag is not ink-dark (rice paper, US-174). */
+  --tag-text: var(--brand);
+  /* The brushed mark under the tab you are on (TabStroke): gold, except
+     on rice paper, where it is vermilion (US-174). */
+  --tab-mark: var(--brand);
+  /* Red on glass: brighter than --red, which on a glass card over a
+     white page reads 3.4 to 1. Still the 1 clean red. */
+  --red-glass: #f47a7e;
+  --glow-top: rgba(217, 164, 65, 0.286);
+  --glow-mid: rgba(217, 164, 65, 0.157);
+
+  /* paint (US-073, the brushwork art direction, LB 2026-10-01).
      Brush marks only, never interface chrome. Smoke is background
      brushwork, rice paper is chalky strokes and paper grounds, ember is
      splatter and celebration. Ember never marks an error; red does. */
@@ -49,7 +130,7 @@
   --red-soft: rgba(229, 72, 77, 0.55);
 
   /* data emphasis: the activity wall's default fill. Vibrant orange on
-     purpose (LaBroi, 2026-09-07): cream read as the white belt color.
+     purpose (LB, 2026-09-07): cream read as the white belt color.
      Distinct from signal amber, which stays reserved for live states. */
   --heat-default: #f97316;
   /* The inverted wall's resting square: pure white by founder decree
@@ -73,17 +154,377 @@
 
   /* The bare overlay's ink edge (US-061): the ink at about half strength,
      hugging each mark so it reads over a white page without drawing an
-     outline. LaBroi picked this over a hard outline and a smoke cloud
+     outline. LB picked this over a hard outline and a smoke cloud
      from a live preview, 2026-09-25. */
   --ink-edge: rgba(15, 14, 17, 0.55);
+
+  /* The pill's own colors (US-174). The overlay pill keeps night studio
+     in every theme, so its previews in Settings (the waveform tiles, the
+     loop tile) wear these, which no theme sets; each equals the night
+     studio token it is named for (look.test.ts). */
+  --pill-ink: #0f0e11;
+  --pill-text: #ece9e4;
+  --pill-dim: #9a968f;
+  --pill-amber: #f0a44b;
+  --pill-brand: #d9a441;
+  --pill-red: #e5484d;
+  --pill-edge: rgba(236, 233, 228, 0.07);
+  --pill-dot: rgba(236, 233, 228, 0.25);
+  --pill-glass: rgba(23, 22, 27, 0.96);
+
+  /* A hotkey field while it listens for keys: amber words on its
+     ground (US-174: lighter than the paper on rice paper, so the amber
+     reads). Native controls in a dialog follow --scheme. */
+  --field-live: var(--ink);
+  --scheme: dark;
+}
+
+/* Rice paper (US-174, the white belt theme, the calmest): tea-stained
+   paper, burnt edges, ink flecks and 1 vermilion drip, from LB's
+   parchment and ink-wash references (described in words only). The 1
+   light theme, which LB chose by keeping it: the paper is the window's
+   ground (themes.json solid), so it has no glass and no Desktop ground,
+   while the window frame stays dark to the system. Ink text, labels in
+   ochre, the tab mark in vermilion; its gold card is a deeper ochre wash
+   with ink text, and the card's title tag is ink with pale gold words.
+   Every token that assumes a dark ground is turned over here: the cream
+   hairlines and lifts become ink at the same strength, and the paint's
+   chalk (--rice) becomes ink on paper. scene-dark is the painting's
+   darkest color (an ink fleck), which look.test.ts holds window text to
+   under the thin paper sheet (scenes/rice.ts). */
+:root[data-theme='rice'],
+[data-theme-preview='rice'] {
+  --ink: #ece3cc;
+  --panel: #f8f3e8;
+  --pane: #f8f3e8;
+  --panel-lift: #fffcf4;
+  --panel-glass: rgba(248, 243, 232, 0.96);
+  --panel-edge: rgba(33, 29, 20, 0.12);
+  --text: #211d14;
+  --text-dim: #5e5546;
+  --cream-06: rgba(33, 29, 20, 0.06);
+  --cream-14: rgba(33, 29, 20, 0.12);
+  --cream-22: rgba(33, 29, 20, 0.2);
+  --cream-25: rgba(33, 29, 20, 0.22);
+  --cream-35: rgba(33, 29, 20, 0.32);
+  --cream-55: rgba(33, 29, 20, 0.5);
+  --cream-60: rgba(33, 29, 20, 0.55);
+  --brand: #8a5a1c;
+  --brand-edge: rgba(138, 90, 28, 0.5);
+  --brand-edge-strong: rgba(138, 90, 28, 0.72);
+  --brand-glow: rgba(176, 125, 42, 0.8);
+  --brand-glow-fade: rgba(176, 125, 42, 0.5);
+  --tab-mark: #c4461f;
+  --fog-highlight: rgba(255, 255, 255, 0.55);
+  --fog-test: rgba(33, 29, 20, 0.07);
+  --fog-test-hover: rgba(33, 29, 20, 0.11);
+  --fog-test-sheen: rgba(255, 255, 255, 0.6);
+  --fog-ask: rgba(176, 125, 42, 0.12);
+  --fog-ask-glow: rgba(176, 125, 42, 0.16);
+  --fog-ask-glow-peak: rgba(176, 125, 42, 0.36);
+  --glass-card-a: 0.9;
+  --glass-edge: rgba(33, 29, 20, 0.14);
+  --glass-light: rgba(255, 255, 255, 0.6);
+  --glass-well: rgba(33, 29, 20, 0.05);
+  --glass-well-edge: rgba(33, 29, 20, 0.1);
+  --text-dim-window: #211d14;
+  --text-dim-surface: #5e5546;
+  --text-dim-surface-clearest: #5e5546;
+  --tint-strong-from: rgba(176, 125, 42, 0.32);
+  --tint-strong-to: rgba(176, 125, 42, 0.18);
+  --tint-thread-from: rgba(176, 125, 42, 0.24);
+  --tint-thread-to: rgba(176, 125, 42, 0.11);
+  --tag-ink: rgba(33, 29, 20, 0.88);
+  --tag-edge: rgba(176, 125, 42, 0.45);
+  --tag-text: #f0d9a0;
+  --red-glass: #a8282d;
+  --red-glass-clearest: #a8282d;
+  --red-wash: rgba(168, 40, 45, 0.08);
+  --red-edge: rgba(168, 40, 45, 0.35);
+  --ok: #3d6b29;
+  --ok-clearest: #3d6b29;
+  --ok-edge: rgba(61, 107, 41, 0.4);
+  --amber: #a85a00;
+  --amber-soft: rgba(168, 90, 0, 0.85);
+  --field-live: #fffcf4;
+  --scheme: light;
+  --smoke: #bfb08f;
+  --rice: #3a3328;
+  --heat-invert-bg: #fffcf4;
+  --scene-sky-top: #e6dbc1;
+  --scene-sky-mid: #efe6d2;
+  --scene-paper-light: #faf5e8;
+  --scene-stain: #8a5c2c;
+  --scene-burn: #603a18;
+  --scene-wash: #2e2a24;
+  --scene-fleck: #211d14;
+  --scene-drip: #c4461f;
+  --scene-sheet: rgba(248, 243, 232, 0.45);
+  --scene-dark: #382f22;
+}
+
+/* Rice paper wears through the day (US-186; LB's picks 2026-11-22): the
+   paper and its cards age together as today's painting fills, medium by
+   the time it is finished (shared/paperWear.ts), and a new day is fresh
+   paper again. Each step is its own color set, held by look.test.ts like
+   any theme. The paper ages faster than its cards, so a card always
+   stays lighter than the lightest paper behind it and the gap between
+   them grows through the day (scenes.test.ts), with its edge a shade
+   stronger each step. Ochre labels deepen a little to keep 4.5 to 1 on
+   the older cards; the gold card's ochre wash and its ink title tag are
+   laid over the card, so they age with it. Only the window wears these:
+   the selectors are on :root alone, so a theme tile stays fresh. The step
+   sits in :where(), so a block is no stronger than the theme's own: the
+   look's glass card (html[data-look][data-look] in styles.css) still
+   turns --panel into the see-through pane, and the grain shows through
+   the cards at every step. */
+:root[data-theme='rice']:where([data-wear='1']) {
+  --panel: #f6f0e4;
+  --pane: #f6f0e4;
+  --panel-lift: #fefaf1;
+  --panel-glass: rgba(246, 240, 228, 0.96);
+  --panel-edge: rgba(33, 29, 20, 0.13);
+  --glass-edge: rgba(33, 29, 20, 0.15);
+  --brand: #89591c;
+  --scene-sky-top: #e1d3b6;
+  --scene-sky-mid: #eadfc7;
+  --scene-paper-light: #f8f1e1;
+  --scene-burn: #5d3717;
+  --scene-dark: #382e1f;
+}
+
+:root[data-theme='rice']:where([data-wear='2']) {
+  --panel: #f5eedf;
+  --pane: #f5eedf;
+  --panel-lift: #fdf8ed;
+  --panel-glass: rgba(245, 238, 223, 0.96);
+  --panel-edge: rgba(33, 29, 20, 0.14);
+  --glass-edge: rgba(33, 29, 20, 0.16);
+  --brand: #87581b;
+  --scene-sky-top: #dbcbab;
+  --scene-sky-mid: #e6d9be;
+  --scene-paper-light: #f6eedb;
+  --scene-burn: #593515;
+  --scene-dark: #372c1d;
+}
+
+:root[data-theme='rice']:where([data-wear='3']) {
+  --panel: #f3ebdb;
+  --pane: #f3ebdb;
+  --panel-lift: #fbf6ea;
+  --panel-glass: rgba(243, 235, 219, 0.96);
+  --panel-edge: rgba(33, 29, 20, 0.15);
+  --glass-edge: rgba(33, 29, 20, 0.17);
+  --brand: #85571b;
+  --scene-sky-top: #d6c3a0;
+  --scene-sky-mid: #e2d3b5;
+  --scene-paper-light: #f4ead4;
+  --scene-burn: #563214;
+  --scene-dark: #372b1b;
+}
+
+:root[data-theme='rice']:where([data-wear='4']) {
+  --panel: #f1e8d6;
+  --pane: #f1e8d6;
+  --panel-lift: #faf4e6;
+  --panel-glass: rgba(241, 232, 214, 0.96);
+  --panel-edge: rgba(33, 29, 20, 0.16);
+  --glass-edge: rgba(33, 29, 20, 0.18);
+  --brand: #82551a;
+  --ok: #3d6a29;
+  --ok-clearest: #3d6a29;
+  --red-glass: #a7282d;
+  --red-glass-clearest: #a7282d;
+  --scene-sky-top: #d0bb95;
+  --scene-sky-mid: #decdab;
+  --scene-paper-light: #f2e7cd;
+  --scene-burn: #533012;
+  --scene-dark: #372919;
 }
 
 /* Unlockable theme: morning mist. Cooler ground, same signals. */
-:root[data-theme='mist'] {
+:root[data-theme='mist'],
+[data-theme-preview='mist'] {
   --ink: #10131a;
   --panel: #191d26;
+  --pane: #191d26;
   --panel-glass: rgba(25, 29, 38, 0.96);
   --panel-edge: rgba(226, 233, 240, 0.08);
   --text: #e6ebf0;
   --text-dim: #93a0ac;
+  /* The glass look (US-150) in mist: the panes are cut from mist's own
+     ground (the :root rules do it), with mist's own cream and grey, and
+     a red a hair brighter still, to hold 4.5 to 1 on its lighter cards. */
+  --red-glass: #f6878b;
+  --text-dim-window: #e6ebf0;
+  --text-dim-surface: #9da9b4;
+  --text-dim-surface-clearest: #adb8c3;
+  --red-glass-clearest: #fa9ca0;
+}
+
+/* A theme's tile in Settings, Look previews it with these, whatever the
+   window wears (US-151). Night studio's own colors, for its tile. */
+[data-theme-preview='ember'] {
+  --ink: #0f0e11;
+  --pane: #17161b;
+  --text: #ece9e4;
+}
+
+/* Moonlit (US-151, the first painted theme; US-174's blue belt theme):
+   a navy night, a pale moon, drifting red petals, a crack of blue
+   lightning, from LB's art references (described in words only; no
+   image is in the repo). The scene-* colors are the painting's
+   (scenes/moonlit.ts); scene-sheet is the ink laid over it so window
+   text reads, and scene-bright is the brightest color the painting
+   has (the moon's middle), which look.test.ts holds every text to. */
+:root[data-theme='moonlit'],
+[data-theme-preview='moonlit'] {
+  --ink: #0b111f;
+  --panel: #141b2b;
+  --pane: #141b2b;
+  --panel-glass: rgba(20, 27, 43, 0.96);
+  --panel-edge: rgba(226, 233, 240, 0.08);
+  --text: #e9edf2;
+  --text-dim: #97a3b2;
+  --red-glass: #f6878b;
+  --text-dim-window: #e9edf2;
+  --text-dim-surface: #a3afbc;
+  --text-dim-surface-clearest: #b3bdc9;
+  --red-glass-clearest: #fa9ca0;
+  --scene-sky-top: #0a1120;
+  --scene-sky-mid: #15233c;
+  --scene-sky-low: #1d2c48;
+  --scene-star: #c4cad6;
+  --scene-moon-glow: #d8cfb4;
+  --scene-moon-hi: #b4ab95;
+  --scene-moon-lo: #938a74;
+  --scene-moon-mottle: #7d7461;
+  --scene-cloud: #0b1221;
+  --scene-hill: #0b1322;
+  --scene-bolt: #9fb8e8;
+  --scene-petal: #c8402a;
+  --scene-petal-light: #e06a4f;
+  --scene-sheet: rgba(11, 17, 31, 0.45);
+  --scene-bright: #b4ab95;
+}
+
+/* Great wave (US-174, the purple belt theme): an indigo sea, curling
+   crests with cream foam, a red sun and a far mountain, from LB's
+   woodblock references (described in words only). The swell rolls low,
+   under the cards; the foam is a muted cream, the painting's brightest
+   color (scenes/wave.ts). */
+:root[data-theme='wave'],
+[data-theme-preview='wave'] {
+  --ink: #0d1523;
+  --panel: #162131;
+  --pane: #162131;
+  --panel-glass: rgba(22, 33, 49, 0.96);
+  --panel-edge: rgba(226, 233, 240, 0.08);
+  --text: #e7ebee;
+  --text-dim: #94a4b1;
+  --red-glass: #f6878b;
+  --text-dim-window: #e7ebee;
+  --text-dim-surface: #a2b1bd;
+  --text-dim-surface-clearest: #b2bfca;
+  --red-glass-clearest: #fa9ca0;
+  --ok: #8bbb74;
+  --ok-clearest: #97c581;
+  --scene-sky-top: #111a2b;
+  --scene-sky-mid: #1b2a44;
+  --scene-sky-low: #1d2e48;
+  --scene-sun-glow: #c8402a;
+  --scene-sun: #c8402a;
+  --scene-mountain: #26354f;
+  --scene-snowcap: #e9e3d6;
+  --scene-wave-far: #14304a;
+  --scene-wave-mid: #18394f;
+  --scene-wave-low: #1f4a5a;
+  --scene-wave-near: #28606a;
+  --scene-foam: #b6b2a8;
+  --scene-mountain-far: #1f2c44;
+  --scene-sheet: rgba(13, 21, 35, 0.45);
+  --scene-bright: #a8aaa2;
+}
+
+/* Ember (US-174, the brown belt theme; id fire, since ember is night
+   studio's id): a charcoal ground, a fire glow from below, flame ribbons
+   at the edges and rising sparks, from LB's fire references (described
+   in words only). The sparks are ember orange, never the live amber; the
+   hottest spark is the painting's brightest color (scenes/fire.ts). */
+:root[data-theme='fire'],
+[data-theme-preview='fire'] {
+  --ink: #120c0a;
+  --panel: #1d1512;
+  --pane: #1d1512;
+  --panel-glass: rgba(29, 21, 18, 0.96);
+  --panel-edge: rgba(241, 231, 221, 0.08);
+  --text: #f1e7dd;
+  --text-dim: #a69585;
+  --red-glass: #f6878b;
+  --text-dim-window: #f1e7dd;
+  --text-dim-surface: #b8a698;
+  --text-dim-surface-clearest: #c6b6a9;
+  --red-glass-clearest: #fa9ca0;
+  --scene-sky-top: #100b09;
+  --scene-sky-mid: #150e0b;
+  --scene-sky-low: #1c110c;
+  --scene-fire-glow: #e8582b;
+  --scene-fire-warm: #ff8c32;
+  --scene-ribbon-hot: #ffbe5a;
+  --scene-ribbon: #e8582b;
+  --scene-spark: #f88030;
+  --scene-spark-deep: #e8582b;
+  --scene-spark-hot: #f0b062;
+  --scene-sheet: rgba(18, 12, 10, 0.5);
+  --scene-bright: #eeae60;
+}
+
+/* Red storm (US-174, the black belt theme, the heaviest): near-black, a
+   dim red moon, slanting rain and a dark crimson sash, from LB's rain and
+   red-moon references (described in words only). The sash and the red
+   rain are crimson, so the error red still reads as an error; the sash
+   is the painting's brightest color (scenes/storm.ts). */
+:root[data-theme='storm'],
+[data-theme-preview='storm'] {
+  --ink: #0d0a0c;
+  --panel: #19151a;
+  --pane: #19151a;
+  --panel-glass: rgba(25, 21, 26, 0.96);
+  --panel-edge: rgba(236, 233, 228, 0.08);
+  --text: #ece9e4;
+  --text-dim: #9a968f;
+  --text-dim-window: #ece9e4;
+  --text-dim-surface: #a3a09a;
+  --text-dim-surface-clearest: #b5b1aa;
+  --scene-sky-top: #0a090b;
+  --scene-sky-mid: #100a0d;
+  --scene-sky-low: #170c0f;
+  --scene-moon-glow: #961c22;
+  --scene-moon: #841c20;
+  --scene-moon-hi: #be3c3c;
+  --scene-cloud: #0c090b;
+  --scene-ground: #080708;
+  --scene-sash: #b02a2f;
+  --scene-sash-deep: #5e1216;
+  --scene-rain: #cdc6ca;
+  --scene-rain-red: #a8323a;
+  --scene-sheet: rgba(13, 10, 12, 0.38);
+  --scene-bright: #b02a2f;
+}
+
+/* Glass levels (US-151, murmur Pro; Clear, the :root values, is
+   everyone's). Named twice to outrank a theme's own block. Soft keeps
+   more ink; Clearest lets a card show more, with brighter grey, red and
+   green so each keeps 4.5 to 1. Clearest cannot thin the window's own sheet:
+   over a white page, page titles would fall under 4.5 to 1. */
+:root[data-glass='soft'][data-glass] {
+  --glass-window-a: 0.58;
+  --glass-card-a: 0.74;
+}
+
+:root[data-glass='clearest'][data-glass] {
+  --glass-card-a: 0.55;
+  --text-dim-surface: var(--text-dim-surface-clearest);
+  --red-glass: var(--red-glass-clearest);
+  --ok: var(--ok-clearest);
 }

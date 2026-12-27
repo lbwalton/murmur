@@ -2,6 +2,69 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
+## 0.1.25 (unreleased)
+
+- Open source notices: a new link at the foot of murmur's window opens a folder with the licenses of the open source code inside murmur, from Electron and Chromium to the smallest package. The Mac app now carries all of them; before, some came only with the Windows app.
+
+## 0.1.24 (2026-12-04)
+
+- Shortcuts wait for you to let go: Fix a word, Transform and Paste last dictation now wait until you let go of their shortcut's keys before they copy or paste, so holding a 3-key shortcut a moment longer no longer ends in select a word first. The Fix a word panel opens when you let go. If you are still holding the keys after 5 seconds, the pill says let go of the keys, then try again, and nothing is copied or pasted.
+
+## 0.1.23 (2026-12-03)
+
+- Fix a word, steadier: if your Fix a word or Transform shortcut is a key the app in front also uses (on a Mac, Ctrl+F moves the cursor forward a character in most text boxes), its row now warns you, says what the key does there, and suggests one to use instead. The Fix a word panel opens at once, and murmur checks that your word is still selected before it pastes, so the right spelling never lands beside it.
+- Lighter glass on Windows: on Windows 11, version 22H2 or newer, murmur's window now wears the same dark sheet as on a Mac, so more of your desktop shows through, and every word stays easy to read, even over a bright white page.
+
+## 0.1.22 (2026-12-02)
+
+- Solid behind the cards: Settings, Look, Behind the cards now offers Solid on every theme except Rice paper, next to Desktop and, on painted themes, Painting. Solid fills murmur's window with your theme's own ink and a soft gold glow, at once, with no system settings to change. Where your desktop can't show through (Reduce transparency on a Mac, Transparency effects off on Windows, or Windows older than 11 version 22H2), Desktop is greyed out with a line saying why, and it comes back by itself once it can show again.
+
+## 0.1.21 (2026-12-01)
+
+- Glass on Windows: on Windows 11, version 22H2 or newer, murmur's window is dark glass and your desktop shows through it, under a slightly darker sheet than on a Mac, so every word stays easy to read even over a bright white desktop. For the solid window with the gold glow, turn off Transparency effects in Windows Settings, Personalization, Colors, and murmur follows at once.
+
+## 0.1.20 (2026-11-24)
+
+- Themes: choose a theme under Settings, Look. Night studio stays everyone's default, and your belts earn the rest: Rice paper comes with the white belt, Morning mist and Moonlit with blue, Great wave with purple, Ember with brown, and Red storm with black. A locked tile says what earns it, and each belt theme is yours once you earn that belt, with or without murmur Pro.
+- Paintings that move: Moonlit's petals drift, Great wave's swell rolls, Ember's sparks rise, and Red storm's rain falls. While you wear one, Settings, Look has 2 more rows: Motion sets Off, Slow, Normal, or Lively, and Behind the cards swaps the painting for the plain window in the theme's colors. A painting holds still whenever your system's Reduce motion is on.
+- Glass levels, with murmur Pro: where your desktop shows through the window (on a Mac), Glass under Settings, Look sets how much the cards let through: Soft, Clear, or Clearest. Without Pro the glass is Clear.
+- Rice paper wears with your day: as your dictations fill in today's painting, the paper ages in 4 steps. It yellows and darkens, its burnt edges deepen, and more tea stains bloom. The cards age less, so your words stay easy to read, and the next day starts on fresh paper.
+- Import and export your dictionary: under the list in Settings, Dictionary, Custom words, Import… adds a whole list of names from a CSV or JSON file, and Export… saves your list to a file, to keep or to carry to another computer. Import shows you first what it would add and which spellings it would change, and nothing changes until you say so. A long list scrolls in its box, and with a long list each take sends your provider the words you just said first.
+- Fix a word: select a word murmur got wrong in any app, press your Fix a word shortcut, and type how it should be written. murmur fixes it there and saves the pair to your dictionary. Set the shortcut under Settings, Dictionary, Keep it current.
+- Learn from my fixes, on a Mac: off until you turn it on under Settings, Dictionary, Keep it current. murmur looks at the active text box in the app in front, normally the box it just typed into, for up to 1 minute, on your computer only, and when it sees you make the same spelling fix in 2 takes it suggests the pair. Nothing joins your dictionary until you press Add.
+
+## 0.1.19 (2026-11-21)
+
+- Report a problem: click the murmur icon in the menu bar (the tray on Windows) and pick Report a problem…, or find it under Settings, System. murmur takes a screenshot of its own window and fills in what we need to help: your version, your system, your providers and models, and recent log lines, with your name, folder paths, unknown web addresses, and mic names left out. You see every word before it goes. Open on GitHub opens a filled-in issue in your browser (paste the screenshot with Cmd+V, Ctrl+V on Windows), and Email it instead opens a message to support@murmurapp.app in your mail app. Nothing goes anywhere unless you send it.
+- Update from the menu: Check for updates in the menu bar menu (the tray on Windows), in the murmur menu at the top of a Mac's screen, or in Settings finds a new version and downloads it, and Restart to update closes murmur, installs it, and opens it again by itself. The restart waits until your take is done, so no words are lost.
+- Long notes sort all the way: a note of a few minutes goes to your provider in parts that fit its limits, and murmur waits out a short rate limit before it tries again. If a sort cannot finish, a notification says so (it names the note by its time, never by its words), and Sort again under Settings, Notes, Last note files just the lines left, never anything twice. A note you save while a long one sorts gets its own receipt right after.
+- 1 task you say stays 1 checkbox: a to-do with a lead-in or a condition, like "For the garage project, remind me that after our paint tests, we will try the sealant", files as 1 item under its heading, and a word like Oh or Otherwise never becomes a checkbox of its own.
+- On Windows, a long microphone name stays inside its card under Settings, Dictation: the picked name ends in ..., and the open list shows every name in full.
+
+## 0.1.18 (2026-11-18)
+
+- A new look on a Mac: the window is dark glass, and your desktop shows through it as blurred light and color. Every card, the sidebar, and the top bar are the same pane, and gold marks what matters now: your time back, the sidebar line you are on, and the day you are on in your dictations. Card titles sit on a small ink tag. Turn on Reduce transparency in your Mac's accessibility settings and the window goes solid with a soft gold glow, right away. Windows keeps the solid look for now.
+- Home has a sidebar: search every dictation (Cmd+F, Ctrl+F on Windows), jump to any day, fold the days you are done with, and hide the sidebar with Cmd+\ (Ctrl+\ on Windows).
+- What you said: when cleanup changed your words, a gold speech bubble on that take shows the words as they were heard, with anything removed struck through, and Copy what you said brings them back.
+- Report this take: 1 click on a take that came out wrong opens a message in your mail app with what you said and what was typed, which you can edit before you send it. Nothing goes anywhere unless you send it.
+- Each dictation's row has icons for what you said, report, and copy, and copy answers with a brushed gold check.
+- Hide words: 1 switch keeps your dictated words out of murmur's windows and notifications while you share your screen or film. It sits on Home, in Settings under History, and in the tray menu (the menu bar menu on a Mac).
+- Your history is encrypted on disk, with a key your system's secure storage holds (the Keychain on a Mac). It is on by default; Encrypt saved words under Settings, History turns it off.
+- Keep history for now offers 24 hours and Don't keep. Under both, your stats, belts, and paintings keep counting after the words go.
+- Settings, regrouped: the sidebar sorts sections into Essentials, Features, and App, and each section's rows sit together under a clear title. History settings, Clear all included, move from the bottom of Home to Settings, History.
+- Shortcuts: every key combo murmur listens for, in 1 place under Settings, Shortcuts. Each shortcut's own row links back to the full list.
+- Provider and keys, rebuilt around profiles: the profile you use is a card at the top, the others are a row of names, and 1 click switches speech and cleanup together. Profiles can be renamed. Speech and Cleanup each have their own group, and every saved key gets its own row with Test, like the speech key.
+- The Model list shows every model your provider offers, read from the provider itself, with murmur's suggestions on top.
+- Choices you can tell apart: in a switch like Cleanup runs on, the option you picked gets a lifted fill, a gold edge, and a check mark.
+- Apply corrections catches more: a thought you drop halfway (forget that, never mind, you know what, hold on, start over) goes, and what you said next stays.
+- Choose how updates arrive: Settings, System, Updates offers Automatic (as before), Ask first, or Off.
+- Close the mic between takes, if you like: under Settings, Dictation, Microphone, set Between takes to Open the mic only when I press. Your Mac's orange dot stays off until you press; wait for the listening sound before you speak.
+- A warning before plain http: murmur sends nothing to an http base URL until you confirm it, since your key and your voice would travel unencrypted. Your own computer (localhost) never asks.
+- A problem in 1 part of the window now shows a short note there with a way back, and everything else keeps working. Before, it could black out the whole window until murmur restarted.
+- Journey shows your level as a number, like your other stats.
+- Get Pro opens checkout with the FOUNDERS code already filled in while the founders offer runs, through December 31, 2026.
+- Safer by design: every request inside murmur proves it came from murmur's own pages, and each release now lists a checksum for every download and a parts list of what is inside, so IT teams can check what they install.
+
 ## 0.1.17 (2026-11-06)
 
 - Hands-free: tap your hotkey twice and keep talking without holding it; one more tap stops the take and pastes your words. A brush loop around the pill shows the take is locked, and Escape cancels it while keeping the take for Retry on Home. A take also stops on its own after 2 minutes of quiet, at 12 minutes, when your screen locks, or from Stop hands-free in the tray menu; then nothing pastes, and your words wait in history. If your computer sleeps or murmur quits during a take, the take waits on Home for Retry. Turn it off under Settings, Dictation, Double-tap for hands-free; Loop once it settles sets how faint the loop gets.

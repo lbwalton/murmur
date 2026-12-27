@@ -26,11 +26,11 @@ The design skills were consulted (frontend-design, elite-saas-designer, ui-skill
 - `npm run ios:test` passed 403 app tests, the 13 in this plan among them.
 - `npm run ios:smoke` printed twenty-six true checks, `transform` among them.
 - **iOS shortens long selections for keyboards,** checked 2026-10-14: Apple's open bug FB7789012 (selecting "This is text0. This is text1. … This is text7. 1234567890bcdefghijklmnop" gives a keyboard "This is text0. This is text7. 1234567890bcdefghijklmnop", on devices and simulators) and a Stack Overflow question from March 2026 reporting the same on current iOS. A keyboard with Full Access can read the clipboard; iOS may ask Allow Paste, which Settings, Apps, the app, Paste from Other Apps, Allow turns off (Stack Overflow, 2026, iOS 26).
-- The keyboard extension builds with Transform in its menu; its behavior on a real selection is LaBroi's live check, since a keyboard cannot be driven headless.
+- The keyboard extension builds with Transform in its menu; its behavior on a real selection is LB's live check, since a keyboard cannot be driven headless.
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **Only a single sentence of at most 300 characters is trusted whole from the keyboard; a longer selection needs Copy first.** iOS shortens a longer selection to its first and last sentences with nothing to show it (FB7789012, open since 2020, reproduced again in March 2026), and a rewrite of the shortened text would replace all of it. Anything that could end a sentence counts as one (". " after an abbreviation too, and every line break), so the rule errs toward Copy. If wrong: one tap of Copy for longer selections that iOS would have given whole; the rule is one function.
 2. **Reading the clipboard can bring up iOS's Allow Paste question.** The docs say how to stop it: Settings, Apps, murmur, Paste from Other Apps, Allow. The clipboard is read only when Transform is tapped on a selection longer than a sentence.
@@ -1691,7 +1691,7 @@ git commit -m "IOS-024: murmur rewrites a selection by the instruction it heard 
 **Files:**
 - Modify `ios/Keyboard/KeyboardViewController.swift`.
 
-**Interfaces:** Consumes Task 3's `Pad` and `Mailbox`. The keyboard extension has no test target; its decisions live in `Pad` (Task 3's tests), and this task is verified by the build, the smoke (Task 6), and LaBroi's live check.
+**Interfaces:** Consumes Task 3's `Pad` and `Mailbox`. The keyboard extension has no test target; its decisions live in `Pad` (Task 3's tests), and this task is verified by the build, the smoke (Task 6), and LB's live check.
 
 - [ ] **Step 1: Add Transform to the menu, and the rewrite's landing**
 
@@ -2051,7 +2051,7 @@ In `HANDOFF.md`, under the iPhone items, add:
 
 - [ ] **Step 5: Record the story**
 
-In `ios/prd.json`, IOS-024's `notes`: what was built, how each criterion was verified, the rulings, and that the live check waits on LaBroi (`passes` stays false). Then `npm run roadmap`.
+In `ios/prd.json`, IOS-024's `notes`: what was built, how each criterion was verified, the rulings, and that the live check waits on LB (`passes` stays false). Then `npm run roadmap`.
 
 - [ ] **Step 6: Commit**
 

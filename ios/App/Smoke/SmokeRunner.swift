@@ -437,15 +437,15 @@ enum SmokeRunner {
     @MainActor private static func dictionaryFailure() async -> String? {
         guard let defaults = UserDefaults(suiteName: "murmur.smoke.\(UUID().uuidString)"), let rules = try? BundledRules.takeRules() else { return "no scratch defaults or rules" }
         let words = WordsModel(store: CleanupStore(defaults: defaults))
-        guard words.saveWord(DictionaryEntry(from: "la broy", to: "LaBroi")),
+        guard words.saveWord(DictionaryEntry(from: "shiv on", to: "Siobhan")),
               words.saveExpansion(ExpansionEntry(trigger: "my address", text: "1 Main Street, Springfield"))
         else { return "an entry would not save" }
         var settings = CleanupStore(defaults: defaults).load()
         guard settings.dictionary.count == 1, settings.expansions.count == 1 else { return "the entries were not kept" }
         settings.polish = false
-        let finished = await Cleanup.finish("la broy lives at my address", settings: settings, rules: rules.cleanup, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
-        guard finished.contains("LaBroi lives at 1 Main Street, Springfield") else { return "the take came out as \(finished)" }
-        guard transcriptionHint(settings.dictionary) == "LaBroi." else { return "the spelling hint was \(String(describing: transcriptionHint(settings.dictionary)))" }
+        let finished = await Cleanup.finish("shiv on lives at my address", settings: settings, rules: rules.cleanup, connection: nil, send: { _ in throw URLError(.notConnectedToInternet) })
+        guard finished.contains("Siobhan lives at 1 Main Street, Springfield") else { return "the take came out as \(finished)" }
+        guard transcriptionHint(settings.dictionary) == "Siobhan." else { return "the spelling hint was \(String(describing: transcriptionHint(settings.dictionary)))" }
         return nil
     }
 

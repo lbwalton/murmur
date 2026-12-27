@@ -1,6 +1,6 @@
 # Apply corrections on iPhone (IOS-030)
 
-LaBroi asked for parity with desktop's US-105 (merged to main 2026-10-18, 278283f; main merged into feature/ios in e12887d). With Apply corrections on, a spoken slip-up (Tuesday, oh wait, I mean Wednesday) comes out as only the fix; off, the default, keeps today's behavior exactly.
+LB asked for parity with desktop's US-105 (merged to main 2026-10-18, 278283f; main merged into feature/ios in e12887d). With Apply corrections on, a spoken slip-up (Tuesday, oh wait, I mean Wednesday) comes out as only the fix; off, the default, keeps today's behavior exactly.
 
 ## Task 1: the corrections rules move into shared/polish.json
 

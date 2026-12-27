@@ -139,6 +139,15 @@ export function isPlainPress(event: KeyEventLike): boolean {
   return !event.ctrlKey && !event.altKey && !event.shiftKey && !event.metaKey
 }
 
+/** The key codes of a chord's own modifiers, left and right (US-203):
+ *  the keys the person presses and releases as part of the chord. */
+export function chordModifierCodes(
+  binding: ParsedBinding,
+  codes: Readonly<Record<'ctrl' | 'alt' | 'shift' | 'meta', readonly number[]>>
+): number[] {
+  return (['ctrl', 'alt', 'shift', 'meta'] as const).filter((name) => binding[name]).flatMap((name) => [...codes[name]])
+}
+
 /** Build a lowercase name to code map from the uiohook UiohookKey enum. */
 export function buildKeyMap(uiohookKeys: Record<string, unknown>): KeyMap {
   const map: KeyMap = {}

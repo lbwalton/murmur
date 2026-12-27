@@ -15,7 +15,7 @@ final class PadView: UIView {
     let wave = PillView()
     let status = UILabel()
     let insertLast = UIButton(type: .system)
-    /// Opens the note that just landed (LaBroi, 2026-10-18).
+    /// Opens the note that just landed (LB, 2026-10-18).
     let openNote = UIButton(type: .system)
     let globe = UIButton(type: .system)
     let space = UIButton(type: .system)

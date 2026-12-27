@@ -97,7 +97,7 @@ struct NoteTakeScreen: View {
     }
 }
 
-/// A note's receipt, which opens the day's file (LaBroi, 2026-10-18): in
+/// A note's receipt, which opens the day's file (LB, 2026-10-18): in
 /// Obsidian when the notes are in a vault and Obsidian is there, and in
 /// murmur otherwise.
 struct NoteReceipt: View {
@@ -142,7 +142,7 @@ struct NoteReceipt: View {
 }
 
 /// Opens a note's day file: in Obsidian when there is a link and Obsidian
-/// takes it, and in murmur when it does not or there is none (LaBroi: "If
+/// takes it, and in murmur when it does not or there is none (LB: "If
 /// the user doesn't have Obsidian, then it should open to the app where
 /// it's saved locally").
 @MainActor enum NoteOpening {

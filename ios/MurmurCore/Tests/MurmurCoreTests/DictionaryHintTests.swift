@@ -6,13 +6,13 @@ import Testing
     /// The dictionary's spellings, in order and each once, as one line.
     @Test func theHintListsEachSpellingOnce() {
         let entries = [
-            DictionaryEntry(from: "la broy", to: "LaBroi"),
+            DictionaryEntry(from: "shiv on", to: "Siobhan"),
             DictionaryEntry(from: "eze media", to: "Eze Media"),
-            DictionaryEntry(from: "labroy", to: "LaBroi"),
+            DictionaryEntry(from: "shivon", to: "Siobhan"),
             DictionaryEntry(from: "  ", to: "Nothing"),
             DictionaryEntry(from: "murmer", to: "murmur")
         ]
-        #expect(transcriptionHint(entries) == "LaBroi, Eze Media, murmur.")
+        #expect(transcriptionHint(entries) == "Siobhan, Eze Media, murmur.")
     }
 
     @Test func anEmptyDictionarySendsNoHint() {

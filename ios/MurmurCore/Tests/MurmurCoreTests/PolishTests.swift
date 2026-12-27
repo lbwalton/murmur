@@ -133,7 +133,7 @@ struct PolishVectors: Decodable, Sendable {
     /// the prompt without corrections.
     @Test func correctionInstructionsGoOnlyWithCorrections() throws {
         let rules = try rules()
-        let hint = #"Preferred spellings, apply ONLY where these words already occur: "labroy" is written "LaBroi"."#
+        let hint = #"Preferred spellings, apply ONLY where these words already occur: "shivon" is written "Siobhan"."#
         #expect(try system(smartLists: false, corrections: false, hints: []) == rules.systemPrompt.joined(separator: " "))
         #expect(try system(smartLists: false, corrections: true, hints: []) == (rules.systemPrompt + rules.correctionsPrompt).joined(separator: " "))
         #expect(
@@ -154,7 +154,7 @@ struct PolishVectors: Decodable, Sendable {
     }
 
     @Test func hintsGoInTheSystemPromptOnly() throws {
-        let hint = #"Preferred spellings, apply ONLY where these words already occur: "labroy" is written "LaBroi"."#
+        let hint = #"Preferred spellings, apply ONLY where these words already occur: "shivon" is written "Siobhan"."#
         let request = try #require(Polish.request(input, baseUrl: "https://api.example.com/v1", model: "m", key: key, smartLists: false, corrections: false, hints: [hint], rules: try rules()))
         #expect(try sent(request).messages[0].content.hasSuffix(hint))
         #expect(try sent(request).messages[1].content == input)
@@ -228,7 +228,7 @@ struct PolishVectors: Decodable, Sendable {
 
     /// An echo of the hint text never reaches the document.
     @Test func anEchoedHintFallsBack() async throws {
-        let hint = #"Preferred spellings, apply ONLY where these words already occur: "labroy" is written "LaBroi"."#
+        let hint = #"Preferred spellings, apply ONLY where these words already occur: "shivon" is written "Siobhan"."#
         let echo = "Send the report tomorrow. Preferred spellings apply to the whole team on it, please."
         #expect(try await run(input, send: says(echo), hints: [hint]) == .fellBack("hint echo"))
         #expect(try await run(input, send: says(hint), hints: [hint]) != .polished(hint))

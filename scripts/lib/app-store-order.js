@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Reads an App Store order for murmur Pro (ios/prd.json IOS-025): an iPhone
-// buyer sends the order id from Apple's receipt, and LaBroi confirms it with
+// buyer sends the order id from Apple's receipt, and LB confirms it with
 // Apple before issuing a desktop key. Apple's Look Up Order ID, checked
 // 2026-10-22: a JWT signed ES256 with an In-App Purchase key, and an answer
 // of { status, signedTransactions } whose payloads name the bundle id,

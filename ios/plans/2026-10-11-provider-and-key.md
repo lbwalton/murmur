@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift 6 with strict concurrency, SwiftUI with Observation, Swift Testing, Security (Keychain), Foundation's URLSession and URLProtocol, Synchronization's `Mutex`.
 
-**Spec:** `ios/prd.json` IOS-005, with `conventions` (design, privacy, verify, docs, parity) and `stack`, approved by LaBroi on 2026-10-10. Also `CLAUDE.md` and `DESIGN.md`. Desktop code this follows: `src/main/settings/keyring.ts` (one key per base URL, `normalizeUrl`), `src/main/settings/index.ts` `probeConnection` (the test request), `src/shared/catalog.ts` `providerForBaseUrl`, `src/shared/settings.ts` (the provider and polish blocks and `maskKey`), and `src/renderer/settings/ConnectionRows.tsx` (Same or Separate cleanup, presets, model picker).
+**Spec:** `ios/prd.json` IOS-005, with `conventions` (design, privacy, verify, docs, parity) and `stack`, approved by LB on 2026-10-10. Also `CLAUDE.md` and `DESIGN.md`. Desktop code this follows: `src/main/settings/keyring.ts` (one key per base URL, `normalizeUrl`), `src/main/settings/index.ts` `probeConnection` (the test request), `src/shared/catalog.ts` `providerForBaseUrl`, `src/shared/settings.ts` (the provider and polish blocks and `maskKey`), and `src/renderer/settings/ConnectionRows.tsx` (Same or Separate cleanup, presets, model picker).
 
 **Proven before writing:** every Swift block below ran in a throwaway copy of `feature/ios` at 57a3485 before this plan was saved:
 - `swift test` ran 58 MurmurCore tests: 31 existing and 27 new. `npm run ios:test` ran 34 app tests in the result bundle: 9 existing and 25 new.
@@ -24,7 +24,7 @@
 
 ## Rulings in this plan
 
-LaBroi can overturn any of these; each says what it costs if wrong.
+LB can overturn any of these; each says what it costs if wrong.
 
 1. **The iPhone does not offer desktop's Local preset.** Its addresses are localhost, which on a phone is the phone, and murmur runs no server there. Custom still reaches any OpenAI-compatible https address. If wrong: one filter line in `presets(for:)`.
 2. **Custom addresses must be https.** iOS blocks plain http unless the app declares an App Transport Security exception, which App Review asks to justify. The field says so in red under the address. If wrong: an Info.plist exception and one rule in `BaseURL.problem`.
@@ -32,16 +32,16 @@ LaBroi can overturn any of these; each says what it costs if wrong.
    - It sends the same request: GET of the model list with the key, 10 seconds.
    - The fourth answer is the provider's own message, as the criterion asks.
    - Any copy of the key inside that message is replaced by its mask. A 403 says to check the account too, since desktop notes 403 can mean an account that is not set up yet.
-4. **Remove key asks first, and only the confirming button is red.** That follows LaBroi's 2026-10-08 rule (red is for the button that confirms a delete) and desktop's deleting-asks-first. If wrong: two lines.
+4. **Remove key asks first, and only the confirming button is red.** That follows LB's 2026-10-08 rule (red is for the button that confirms a delete) and desktop's deleting-asks-first. If wrong: two lines.
 5. **Model rows show the id only, as desktop's ModelPicker does.** The catalog's labels (fastest, thorough) made the row wrap to three lines on a phone.
 6. **The smoke's stand-in provider runs inside the app, as a URLProtocol on its own URLSession.** No port to claim, no server to start, no network, and it exercises the same URLSession path as the real test. If wrong: a node stub in `scripts/ios.js` plus a port in the registry.
 7. **The choices live in the app's own `UserDefaults`, not the app group.** The keyboard makes no requests (`conventions.privacy`), and history follows the same rule.
 8. **The screen is reached from a one-row placeholder home until Home (IOS-012) and First run (IOS-011) take over.**
-9. **The live check waits for TestFlight 1 (IOS-015)**, since `conventions.stories` says live checks run on LaBroi's iPhone from a TestFlight build. IOS-005 is built and smoke-verified, its live step goes to HANDOFF.md, and work continues.
+9. **The live check waits for TestFlight 1 (IOS-015)**, since `conventions.stories` says live checks run on LB's iPhone from a TestFlight build. IOS-005 is built and smoke-verified, its live step goes to HANDOFF.md, and work continues.
 
 ## Global Constraints
 
-- Swift 6 with strict concurrency; SwiftUI for screens; iOS 26 minimum (`stack`). No third-party Swift packages without LaBroi's OK.
+- Swift 6 with strict concurrency; SwiftUI for screens; iOS 26 minimum (`stack`). No third-party Swift packages without LB's OK.
 - MurmurCore stays UI-free and tests with `swift test --package-path ios/MurmurCore` on the Mac, no simulator. It must build with Xcode 26.6 (CI's `macos-26`) and Xcode 27 (local).
 - "Keys are saved in the Keychain, readable only by the app, after first unlock, on this device only (never synced or restored to another device). Key items live in the app's own Keychain access group (its application identifier), never in the shared app group" (IOS-005).
 - "A key never appears in logs, diagnostics, crash reports, or the pasteboard" (IOS-005). "Logs never hold your words or any key" (`conventions.privacy`).
@@ -60,7 +60,7 @@ LaBroi can overturn any of these; each says what it costs if wrong.
   `xcrun xcresulttool get test-results summary --path "$(ls -td ios/build/DerivedData/Logs/Test/*.xcresult | head -1)"`
   `npm run ios:test` prints only MurmurCore's summary.
 - Clean room: never open `~/Projects/undertone`, `~/Projects/the-peoples-voice-flow`, or `~/Projects/OpenWhisp`.
-- Never push without LaBroi's OK, and run the review gate (an independent reviewer agent over the full diff) before any push.
+- Never push without LB's OK, and run the review gate (an independent reviewer agent over the full diff) before any push.
 
 ## Review Focus
 
@@ -2581,9 +2581,9 @@ git commit -m "IOS-005: the iPhone docs answer where your key lives, and the liv
 git pull --rebase
 ```
 
-- [ ] **Step 6: Review gate, then ask LaBroi before pushing**
+- [ ] **Step 6: Review gate, then ask LB before pushing**
 
 1. Dispatch an independent reviewer agent on the most capable model over the story's full diff (`git diff 57a3485..HEAD`), against CLAUDE.md, DESIGN.md, and `ios/prd.json` conventions. Point it at this plan's Rulings and Review Focus.
 2. Fix confirmed findings, each with a test that failed first, and rerun the gates.
-3. Take disputed findings to LaBroi.
+3. Take disputed findings to LB.
 4. Push only with his OK.

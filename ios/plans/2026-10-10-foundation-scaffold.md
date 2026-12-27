@@ -8,7 +8,7 @@
 
 **Tech Stack:** Swift 6 (SwiftUI, UIKit for the keyboard), Swift Testing, XcodeGen, Node 22 scripts with vitest, GitHub Actions on `macos-26`.
 
-**Spec:** `ios/prd.json` (stories IOS-001, IOS-002, IOS-004, plus `stack`, `decisions`, and `conventions`), approved by LaBroi on 2026-10-10. Also read `CLAUDE.md` and `DESIGN.md`. IOS-003 (MurmurCore passes desktop's answer key) gets its own plan, written next; it needs only the package from Task 4 here.
+**Spec:** `ios/prd.json` (stories IOS-001, IOS-002, IOS-004, plus `stack`, `decisions`, and `conventions`), approved by LB on 2026-10-10. Also read `CLAUDE.md` and `DESIGN.md`. IOS-003 (MurmurCore passes desktop's answer key) gets its own plan, written next; it needs only the package from Task 4 here.
 
 ## Global Constraints
 
@@ -23,11 +23,11 @@
 - The product name is always lowercase murmur. No em dashes or spaced hyphens as clause separators in copy, comments, or commits.
 - Commits start with the story id (`IOS-001: ...`). Run `git pull --rebase origin main` before every commit. `npm run typecheck` and `npm run test` must be green before every commit; from Task 6 on, `npm run ios:test` too; from Task 7 on, `npm run ios:smoke` too.
 - Clean room: never open `~/Projects/undertone`, `~/Projects/the-peoples-voice-flow`, or `~/Projects/OpenWhisp`.
-- Never push without LaBroi's OK, and run the review gate (an independent reviewer agent over the full diff) before any push.
+- Never push without LB's OK, and run the review gate (an independent reviewer agent over the full diff) before any push.
 
 ## Review Focus
 
-1. **Another project's simulator is booted.** LaBroi's Mac has other projects' simulators running (for example `Parently QA`). The smoke and the tests must use only murmur's own simulator, named `murmur smoke`, and must shut down only that one. Pinned by the picker tests in Task 3.
+1. **Another project's simulator is booted.** LB's Mac has other projects' simulators running (for example `Parently QA`). The smoke and the tests must use only murmur's own simulator, named `murmur smoke`, and must shut down only that one. Pinned by the picker tests in Task 3.
 2. **XcodeGen isn't installed** (a fresh clone, or CI before `brew install`). Every `ios:` command should stop with `xcodegen is not installed. Install it with: brew install xcodegen`, never a stack trace. Pinned by the `findOnPath` tests in Task 3 and the `need()` guard in Task 5.
 3. **`tokens.css` changes shape** (3- or 8-digit hex, `rgb()`, comments full of colons, another theme block). The generator must still emit exactly the `:root` colors and skip everything else. Pinned in Task 1.
 4. **A bad file lands in `shared/`** (invalid JSON, or a non-JSON file). The copy must take only `*.json`, and the smoke must fail by naming the bad file. Pinned in Task 3 (copy filter) and Task 4 (`invalidJSON`).
@@ -2062,15 +2062,15 @@ git add .github/workflows/ios.yml
 git commit -m "IOS-002: CI runs the iPhone tests and smoke on a Mac"
 ```
 
-- [ ] **Step 3: Review gate, then ask LaBroi before the first push**
+- [ ] **Step 3: Review gate, then ask LB before the first push**
 
-Dispatch an independent reviewer agent over `git diff main...feature/ios` against CLAUDE.md, DESIGN.md, and `ios/prd.json` conventions. Fix confirmed findings and re-run every gate. Escalate disputed findings to LaBroi. Then ask LaBroi, in plain words, whether `feature/ios` can go to GitHub (the repo is public) with a draft pull request into main, so CI can run. Do not push without his yes.
+Dispatch an independent reviewer agent over `git diff main...feature/ios` against CLAUDE.md, DESIGN.md, and `ios/prd.json` conventions. Fix confirmed findings and re-run every gate. Escalate disputed findings to LB. Then ask LB, in plain words, whether `feature/ios` can go to GitHub (the repo is public) with a draft pull request into main, so CI can run. Do not push without his yes.
 
 - [ ] **Step 4: Push and open the draft pull request (after his yes)**
 
 ```bash
 git push -u origin feature/ios
-gh pr create --draft --base main --head feature/ios --title "murmur for iPhone (in progress)" --body "Building ios/prd.json story by story. Draft until LaBroi says to merge."
+gh pr create --draft --base main --head feature/ios --title "murmur for iPhone (in progress)" --body "Building ios/prd.json story by story. Draft until LB says to merge."
 gh pr checks --watch
 ```
 
@@ -2120,7 +2120,7 @@ git push
 
 ---
 
-### Task 12: The App Store Connect record (IOS-004, LaBroi)
+### Task 12: The App Store Connect record (IOS-004, LB)
 
 **Files:**
 - Modify: `HANDOFF.md` (the steps), then `ios/prd.json` (IOS-004) and `prd.json` (US-034), then both roadmaps
@@ -2135,9 +2135,9 @@ Add under `## Now`:
 
 Write the same five steps in the chat reply as a numbered list.
 
-- [ ] **Step 2: When LaBroi confirms, close IOS-004 and US-034**
+- [ ] **Step 2: When LB confirms, close IOS-004 and US-034**
 
-In `ios/prd.json`, set IOS-004 `passes` to `true`, with `notes` naming the store name, the date, and that the bundle id appeared in the list (which proves Task 10's registration). In `prd.json`, set US-034 `passes` to `true`, adding to its `notes`: `IOS-004 created the App Store Connect record on YYYY-MM-DD (store name: the name LaBroi reported).`, with the real date and name filled in. Tick the HANDOFF item. Run `npm run roadmap`, then the gates, then:
+In `ios/prd.json`, set IOS-004 `passes` to `true`, with `notes` naming the store name, the date, and that the bundle id appeared in the list (which proves Task 10's registration). In `prd.json`, set US-034 `passes` to `true`, adding to its `notes`: `IOS-004 created the App Store Connect record on YYYY-MM-DD (store name: the name LB reported).`, with the real date and name filled in. Tick the HANDOFF item. Run `npm run roadmap`, then the gates, then:
 
 ```bash
 git pull --rebase origin main
@@ -2145,4 +2145,4 @@ git add ios/prd.json ios/ROADMAP.md prd.json ROADMAP.md HANDOFF.md
 git commit -m "IOS-004 and US-034 pass: murmur has its own App Store Connect record"
 ```
 
-Push only with LaBroi's OK, after the review gate.
+Push only with LB's OK, after the review gate.
