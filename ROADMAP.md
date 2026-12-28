@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (145/206 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (145/208 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -218,3 +218,5 @@ Automated criteria pass; the remaining step is a human loop noted in prd.json an
 - [ ] **US-193** Red storm: clouds drift across the moon while it turns
 - [ ] **US-187** Learn from my fixes: add a fix on its own after a number of takes you pick
 - [ ] **US-188** Learn from my fixes follows a floating window, not the app behind it
+- [ ] **US-208** A cleanup reply of only quote marks never loses the take
+- [ ] **US-209** The Mac and Windows app gets the iPhone's 2 other cleanup checks
