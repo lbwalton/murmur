@@ -5,6 +5,8 @@ All user-facing changes, newest first, in plain language. Each release's section
 ## 0.1.25 (unreleased)
 
 - Open source notices: a new link at the foot of murmur's window opens a folder with the licenses of the open source code inside murmur, from Electron and Chromium to the smallest package. The Mac app now carries all of them; before, some came only with the Windows app.
+- Cost estimates match today's prices: Groq raised the price of its 2 cleanup models, so murmur's estimates for them ran low.
+- A security update to js-yaml, the small package murmur's updater uses to read update files.
 
 ## 0.1.24 (2026-12-04)
 
