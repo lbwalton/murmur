@@ -96,7 +96,7 @@ Open murmur, tap the gear at the top right, then Cleanup, and turn on Apply corr
 - "The budget is fifteen thousand, sorry, fifty thousand for the quarter." types "The budget is fifty thousand for the quarter."
 - "I think we should, we should ship on Friday." types "I think we should ship on Friday."
 
-It works for every take, in murmur or from the murmur keyboard. It is off by default, and off means dictation behaves exactly as it always has: your slip-ups stay in the text. It is the same switch as Apply corrections on Mac and Windows (Settings, Dictation).
+It works for every take, in murmur or from the murmur keyboard. It is off by default, and off means dictation behaves exactly as it always has: your slip-ups stay in the text. It is the same switch as Apply corrections on Mac and Windows (Settings, Dictation). The Mac and Windows app also has newer rules for a thought you say again a better way or drop halfway without a cue word; the iPhone does not have those yet.
 
 **What counts as a correction?** A cue word that takes back something you just said: oh wait, wait, actually, I mean, sorry, no, rather, make that, what I meant was, let me rephrase that. The fix can come in the same sentence or the next one, including a No that says the whole thing over: "Let's go to Italy. No, let's go to Japan and stay for a week." types Let's go to Japan and stay for a week. Restarted phrases and stumbled repeats are dropped too.
 
@@ -115,13 +115,24 @@ Add it once in Settings, turn on Full Access, then pick it with the globe key.
 3. Tap murmur in the list, and turn on Allow Full Access.
 4. In any text field, hold the globe key and pick murmur. In murmur, the gear at the top right, then Keyboard, has a box to try it in.
 
-The keyboard is a dictation pad: the pill to talk, and globe, space, delete, and return. Tap the pill, speak, and tap it again; your words land where the cursor is. Typing letters stays with your other keyboards. In password and phone number fields, iOS always shows its own keyboard instead.
+The keyboard opens on letters, with the pill in the middle of the bar on top, where your thumb reaches it from either side. Type as you would on any keyboard, or tap the pill, speak, and tap it again; your words land where the cursor is. In password and phone number fields, iOS always shows its own keyboard instead.
 
 The first tap opens murmur, which starts a listening session; after that, taps start takes without leaving your app. The answers below explain how.
 
+## Can I type with the murmur keyboard?
+
+Yes. It has letters, numbers, and symbols, with or without Full Access.
+
+- Tap 123 for numbers and punctuation, then #+= for more symbols. ABC brings the letters back. Number fields open on numbers.
+- Shift gives 1 capital; 2 quick taps lock capitals, and 1 more tap lets them go. A sentence starts with a capital when the field asks for one.
+- 2 quick spaces after a word make a period and a space.
+- Hold delete to keep deleting.
+
+Prefer the pill alone? Tap the pill shape beside 123, at the bottom left, to switch to the pad: a big pill with globe, ABC, space, delete, and return. ABC brings the letters back, and the keyboard remembers which one you used last. The pad needs Full Access, so without it the keyboard always shows letters.
+
 ## Why does murmur need Full Access?
 
-Full Access lets the keyboard and the murmur app share a small drawer. The keyboard leaves a note saying start or stop, and the app leaves your words for the keyboard to type. Without Full Access, iOS walls the keyboard off from the app, so the pill cannot work; the keyboard says so and shows the steps to turn it on.
+Full Access lets the keyboard and the murmur app share a small drawer. The keyboard leaves a note saying start or stop, and the app leaves your words for the keyboard to type. Without Full Access, iOS walls the keyboard off from the app, so the pill cannot work: the keyboard still types letters, numbers, and symbols, and the bar on top says how to turn Full Access on.
 
 The keyboard itself never connects to the internet. A test checks that every time murmur is built. Only the app talks to your provider, and only your newest take's words pass through the drawer, cleared as soon as they are typed or when you delete that take in murmur.
 
@@ -209,11 +220,11 @@ Every waveform follows these stages; an error is always plain red, never paint. 
 
 ## How do I set up murmur on iPhone?
 
-Open murmur once; it walks you through three steps and a practice take. Each step says why murmur needs it, and any step can be skipped. What you skip waits on murmur's home screen under Finish setting up.
+Open murmur once; it walks you through 3 steps and a practice take. Each step says why murmur needs it. The microphone step leads straight to iOS's own question; after that, any step can be skipped, and what you skip waits on murmur's home screen under Finish setting up.
 
-1. **Allow the microphone.** Tap Allow the microphone, then Allow. If you said no before, tap Open Settings and turn on Microphone.
+1. **Your microphone.** Tap Continue, and iOS asks whether murmur may use the microphone. If you said no, tap Open Settings and turn on Microphone, or tap Next to go on without it.
 2. **Add your key.** Pick who transcribes, paste your key, and tap Done; Done saves a pasted key. See How do I add my API key on iPhone?
-3. **Add the murmur keyboard.** Tap Open Settings, tap Keyboards, turn on murmur, then turn on Allow Full Access and tap Allow; both switches are on the same page. Come back, tap the box, and pick murmur with the globe key: the keyboard tells murmur it is ready, and the step checks itself. murmur needs Full Access to get your take from the keyboard, so the step waits until it is on. The keyboard sends nothing anywhere and only types the words you dictate.
+3. **Add the murmur keyboard.** Tap Open Settings (if iOS shows a list of apps, tap murmur), tap Keyboards, turn on murmur, then turn on Allow Full Access and tap Allow; both switches are on the same page. Come back, tap the box, and pick murmur with the globe key: the keyboard tells murmur it is ready, and the step checks itself. murmur needs Full Access to get your take from the keyboard, so the step waits until it is on. The keyboard itself sends nothing anywhere.
 4. **Try your first take.** Tap the box, pick murmur with the globe key, tap the pill, say a sentence, and tap the pill again. Your words land in the box.
 
 In other apps, when no session is running, your first tap opens murmur. Swipe right along the bottom edge to go back, and keep talking.
@@ -371,6 +382,8 @@ murmur knows a vault by its place in iCloud Drive, then Obsidian, or by the sett
 ## How does murmur sort my notes on iPhone?
 
 Much the same way as the Mac. Sorting is off until you turn it on: tap the gear, then Notes, then Sort into tasks and ideas. On, after a note lands, murmur asks your cleanup connection (Settings, Provider and key) to label each sentence a task, an idea, or a note. Tasks are copied to murmur/todo.md as checkboxes and ideas to murmur/ideas.md (or the Tasks file and Ideas file under File layout), each with a link back to the note; notes stay in the inbox. Nothing is reworded. A run like "I need milk, eggs, and bread" files as one lead line with each item under it.
+
+Only the item itself is filed. In "Oh, and an idea: a rooftop launch party.", the model points at the first and last word worth filing (word numbers, never text), so ideas.md gets "a rooftop launch party." and "Oh, and an idea:" stays in the inbox with everything else you said. When a line is cut into items, a filler between them, like "oh well", never becomes an item. The [notes page](./notes.md) has the details for the Mac. The Mac's newer rules are not on iPhone yet: a very long note sorts in 1 request instead of in parts, a line like "If it rains, cancel the picnic" can still be cut in 2, and a sentence that is only a filler ("Oh.") can still be filed if the model calls it a task.
 
 murmur also checks a new task or idea against what is already filed. A line that repeats something filed, sounds like you finished an open task, or repeats something you already finished is held in the inbox instead of filed twice. Notes, under Held for you, shows each held line and what it was tied to, with up to three choices: Tick it marks the finished task done in the tasks file (one box, nothing else in the file changes), File it anyway files it as labeled, and Skip leaves it in the inbox.
 

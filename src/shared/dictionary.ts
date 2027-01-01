@@ -3,6 +3,7 @@
 // transcript before formatting, so proper nouns land right even when
 // the speech model spells them wrong. Pure and word-boundary safe: a
 // dictionary can only ever change words that were actually spoken.
+import polish from '../../shared/polish.json'
 
 export interface DictionaryEntry {
   from: string
@@ -65,12 +66,13 @@ export function enforceDictionaryCasing(text: string, entries: readonly unknown[
 /** The most hint text 1 cleanup request carries, in characters (about
  *  500 tokens). An imported list can hold hundreds of names (US-183),
  *  and every pair in every request would cost a rate limit, or a 413. */
-export const HINT_BUDGET_CHARS = 2_000
+export const HINT_BUDGET_CHARS = polish.hintBudgetChars
 
 /**
  * One line of cleanup-model hint text, or null for an empty dictionary.
- * The "Preferred spellings" opener is load-bearing: the LLM layer uses
- * it as a sentinel to catch hint text echoed into output.
+ * Its opener comes from shared/polish.json (hintLead) and is
+ * load-bearing: the LLM layer looks for it (hintSentinel) to catch hint
+ * text echoed into output.
  *
  * A list that fits the budget goes whole, as it always has. A longer
  * one sends the pairs whose words are in this take first, then the
@@ -103,5 +105,5 @@ export function dictionaryHint(
     }
     if (phrases.length === 0) return null
   }
-  return `Preferred spellings, apply ONLY where these words already occur: ${phrases.join(JOIN)}.`
+  return `${polish.hintLead} ${phrases.join(JOIN)}.`
 }

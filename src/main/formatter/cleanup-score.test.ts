@@ -4,7 +4,7 @@ import cases from '../../../shared/cleanup-cases.json'
 import packageJson from '../../../package.json'
 import vitestConfig from '../../../vitest.config'
 import { CLEANUP_KINDS, type CleanupCase, type CleanupOutcome, cleanupReport, gradeCase, plainText } from './cleanup-score'
-import { CORRECTIONS_PROMPT, SMART_LISTS_PROMPT } from './llm'
+import { CORRECTIONS_PROMPT, IPHONE_CORRECTIONS_PROMPT, SMART_LISTS_PROMPT } from './llm'
 
 const CASES = cases.cases as CleanupCase[]
 
@@ -86,7 +86,7 @@ describe('shared/cleanup-cases.json', () => {
 
   it('a case close to a prompt example is marked tuned, so it cannot pass for a held out score', () => {
     const words = (value: string): Set<string> => new Set(plainText(value).split(' '))
-    const examples = [CORRECTIONS_PROMPT, SMART_LISTS_PROMPT]
+    const examples = [CORRECTIONS_PROMPT, IPHONE_CORRECTIONS_PROMPT, SMART_LISTS_PROMPT]
       .flatMap((prompt) => prompt.split('Example: ').slice(1))
       .map((example) => words(example.split(/ becomes: | stays exactly/)[0]))
     expect(examples.length).toBeGreaterThan(0)

@@ -18,6 +18,13 @@
 // Both default on, unlike the app until US-127, since that is what is
 // being measured.
 //
+// MURMUR_PROBE_APP=iphone scores the iPhone's corrections prompt and
+// checks instead of the desktop app's, until they are the same (ios/prd.json
+// IOS-036). This set took over from the old corrections probe, and the
+// cases named iphone- are the sentences it had gained there (IOS-030). They
+// run only for the iPhone, so the desktop app's scores still compare with
+// the ones US-126 recorded.
+//
 // MURMUR_PROBE_OUT=file saves every raw answer as it arrives, with the
 // settings it ran under. MURMUR_PROBE_REPLAY=file grades saved answers
 // again with no key and no model calls, so a change to validation or to
@@ -37,7 +44,7 @@ import cleanupCases from '../../../shared/cleanup-cases.json'
 import formatSpec from '../../../shared/format-spec.json'
 import { type FormatSpec, formatTranscript } from '../../shared/formatter'
 import { type CleanupCase, type CleanupOutcome, cleanupReport, gradeCase } from './cleanup-score'
-import { polishTranscript } from './llm'
+import { DESKTOP_CHECKS, IPHONE_CHECKS, polishTranscript } from './llm'
 
 const KEY = process.env.MURMUR_PROBE_KEY ?? ''
 const BASE_URL = process.env.MURMUR_PROBE_BASE_URL ?? 'https://api.groq.com/openai/v1'
@@ -53,12 +60,16 @@ const PACE_MS = Number(process.env.MURMUR_PROBE_PACE_MS ?? 0)
 // MURMUR_PROBE_USAGE=file appends each answer's token counts, to price a run.
 const USAGE = process.env.MURMUR_PROBE_USAGE ?? ''
 const CLAUDE_CLI = process.env.MURMUR_PROBE_CLAUDE_CLI === '1'
+const CHECKS = process.env.MURMUR_PROBE_APP === 'iphone' ? IPHONE_CHECKS : DESKTOP_CHECKS
 
 const CLAUDE_CLI_LIMIT_MS = 60_000
 const RETRIES = 5
 const LONG_RUNS_FACTOR = 3
 const CASES = (cleanupCases.cases as CleanupCase[]).filter(
-  (probe) => (KINDS.length === 0 || KINDS.includes(probe.kind)) && probe.id.startsWith(ID_PREFIX)
+  (probe) =>
+    (KINDS.length === 0 || KINDS.includes(probe.kind)) &&
+    probe.id.startsWith(ID_PREFIX) &&
+    (CHECKS === IPHONE_CHECKS || !probe.id.startsWith('iphone-'))
 )
 
 interface ProbeSettings {
@@ -193,6 +204,7 @@ async function runJob(job: ProbeJob, settings: ProbeSettings): Promise<{ outcome
               }),
         smartLists: settings.smartLists,
         corrections: settings.corrections,
+        checks: CHECKS,
         ...(CLAUDE_CLI ? { timeoutMs: CLAUDE_CLI_LIMIT_MS } : {}),
         onFallback: (why) => {
           reason = why
@@ -300,7 +312,7 @@ describe.skipIf(KEY === '' && REPLAY === '' && !CLAUDE_CLI)('cleanup scoreboard'
     const mode = REPLAY === '' ? `${CLAUDE_CLI ? 'Claude Code' : BASE_URL}${ROUTE ? ` via ${ROUTE}` : ''}, ${RUNS} runs, ${RUNS * LONG_RUNS_FACTOR} for long-structure` : `replay of ${REPLAY}`
     console.log(
       [
-        `${CASES.length} cases, ${mode}, smart lists ${settings.smartLists ? 'on' : 'off'}, corrections ${settings.corrections ? 'on' : 'off'}`,
+        `${CASES.length} cases, ${mode}, smart lists ${settings.smartLists ? 'on' : 'off'}, corrections ${settings.corrections ? 'on' : 'off'}${CHECKS === IPHONE_CHECKS ? ', as the iPhone judges' : ''}`,
         ...(stale > 0 ? [`${stale} saved answers skipped: their case changed or is gone`] : []),
         cleanupReport(outcomes)
       ].join('\n')

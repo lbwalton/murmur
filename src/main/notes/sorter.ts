@@ -101,6 +101,7 @@ import {
 import type { SeamVotes, SortLabel, SortVerdict } from '../../shared/sorter'
 import { resolvePolishConnection } from '../formatter'
 import type { PolishConfig } from '../formatter/llm'
+import rules from '../../../shared/sorter.json'
 import { appFetch } from '../net'
 import { askDecision } from './decide'
 import { getApiKeyFor, getSettings, ringClearKey, ringSetKey, updateSettings } from '../settings'
@@ -505,7 +506,7 @@ async function askModel(
       headers: { Authorization: `Bearer ${cfg.apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model: cfg.model,
-        temperature: 0,
+        temperature: rules.temperature,
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: prompt }
@@ -798,7 +799,7 @@ async function runSort(
     units,
     via: resolved,
     fetchImpl: options.fetchImpl ?? appFetch,
-    timeoutMs: options.timeoutMs ?? 12_000,
+    timeoutMs: options.timeoutMs ?? rules.timeoutMs,
     wantsTopic,
     topic: null,
     paths: { tasksPath, ideasPath },

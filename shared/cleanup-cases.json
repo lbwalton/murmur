@@ -906,6 +906,89 @@
       "keep": ["add milk", "add eggs", "add bread"],
       "drop": [],
       "unchanged": true
+    },
+    {
+      "id": "iphone-asked-again",
+      "kind": "cue-fix",
+      "text": "Can we meet Monday? Sorry, I mean can we meet Tuesday?",
+      "keep": ["can we meet tuesday"],
+      "drop": ["monday", "sorry"]
+    },
+    {
+      "id": "iphone-call-time",
+      "kind": "cue-fix",
+      "text": "Is the call at two? Wait, is it at three?",
+      "keep": ["call", "at three"],
+      "drop": ["two", "wait"]
+    },
+    {
+      "id": "iphone-no-japan",
+      "kind": "cue-fix",
+      "text": "Let's go to Italy. No, let's go to Japan and stay for a week.",
+      "keep": ["japan and stay for a week"],
+      "drop": ["italy"],
+      "tuned": true
+    },
+    {
+      "id": "iphone-no-wednesday",
+      "kind": "cue-fix",
+      "text": "Put the meeting on Monday. No, put it on Wednesday after lunch.",
+      "keep": ["wednesday after lunch"],
+      "drop": ["monday"]
+    },
+    {
+      "id": "iphone-no-chairs",
+      "kind": "cue-fix",
+      "text": "Order the blue chairs for the office. No, order the green ones.",
+      "keep": ["green"],
+      "drop": ["blue"]
+    },
+    {
+      "id": "iphone-no-denver",
+      "kind": "cue-fix",
+      "text": "We'll fly into Denver on Friday. No, we'll fly into Salt Lake City and rent a car.",
+      "keep": ["salt lake city", "rent a car"],
+      "drop": ["denver"]
+    },
+    {
+      "id": "iphone-no-answers-report",
+      "kind": "real-cue-word",
+      "text": "Is the report done? No, it still needs the charts.",
+      "keep": ["is the report done", "no it still needs the charts"],
+      "drop": [],
+      "unchanged": true
+    },
+    {
+      "id": "iphone-no-answers-bank",
+      "kind": "real-cue-word",
+      "text": "Did you call the bank? No, I'll call them after lunch.",
+      "keep": ["did you call the bank", "no i'll call them after lunch"],
+      "drop": [],
+      "unchanged": true
+    },
+    {
+      "id": "iphone-no-budget",
+      "kind": "real-cue-word",
+      "text": "We have no budget for travel this quarter, so let's meet online.",
+      "keep": ["we have no budget for travel", "meet online"],
+      "drop": [],
+      "unchanged": true
+    },
+    {
+      "id": "iphone-no-answers-board",
+      "kind": "real-cue-word",
+      "text": "Is the report ready for the board meeting on Friday? No, it still needs the charts from finance.",
+      "keep": ["is the report ready for the board meeting", "no it still needs the charts"],
+      "drop": [],
+      "unchanged": true
+    },
+    {
+      "id": "iphone-oh-no",
+      "kind": "real-cue-word",
+      "text": "Oh no, the build failed again on the release branch and the demo starts in ten minutes.",
+      "keep": ["oh no the build failed", "demo starts in ten minutes"],
+      "drop": [],
+      "unchanged": true
     }
   ]
 }
