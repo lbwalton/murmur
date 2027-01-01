@@ -4,7 +4,7 @@
 
 A one-time purchase that supports murmur's development. The free app is complete and stays complete: dictation, formatting, the journey, every provider. Pro adds conveniences on top and a supporter mark, and it funds the work. Belts and cosmetics are earned by practice and are never for sale.
 
-[**Get murmur Pro, $49 once**](https://buy.stripe.com/28EeVdclC0oV2GI41o1wY00) at Stripe's checkout. Through December 31, 2026, enter the code FOUNDERS there for $10 off, so Pro is $39. Everyone who buys Pro there by then is a [founding member](#what-is-a-founding-member), with or without the code.
+[**Get murmur Pro, $49 once**](https://buy.stripe.com/28EeVdclC0oV2GI41o1wY00) at Stripe's checkout.
 
 ## What does Pro include?
 
@@ -12,7 +12,7 @@ A one-time purchase that supports murmur's development. The free app is complete
 - Early access: new conveniences unlock for Pro first in official builds, then go free for everyone after a window. The source is public the entire time.
 - Priority support and, if you like, your name in SUPPORTERS.md.
 
-All of that for one payment, with no subscription: [**Get murmur Pro, $49 once**](https://buy.stripe.com/28EeVdclC0oV2GI41o1wY00). Through December 31, 2026, enter the code FOUNDERS at checkout for $10 off, so it is $39.
+All of that for one payment, with no subscription: [**Get murmur Pro, $49 once**](https://buy.stripe.com/28EeVdclC0oV2GI41o1wY00).
 
 ## Where does the Pro mark appear, and what does it mean?
 
@@ -43,7 +43,7 @@ Once, quietly. 30 calendar days after you install murmur, Home shows one line un
 
 ## What is a founding member?
 
-Everyone who buys Pro on the website before the founders window ends, at the end of December 31, 2026, is a founding member forever, whether or not they enter the code FOUNDERS. Get Pro in the app opens the same checkout, so it counts too. The code takes $10 off at the Stripe checkout, so Pro is $39 instead of $49; it works only there, never in the App Store, and stops working when the window ends. Founding members keep a permanent 10% discount on every future paid product we make, including the cloud subscription and any paid iOS offering, and their license shows the founding member mark in settings. If you get a refund, your founding membership and its discount end with it.
+Someone who bought Pro on the website by the end of December 31, 2026, Pacific time. That offer has ended, so buying Pro now does not make you a founding member. If you bought by then, you are one for good, whether or not you used the discount code, and buying through Get Pro in the app counted too. Founding members keep a permanent 10% discount on every future paid product we make, including the cloud subscription and any paid iOS offering, and their license shows the founding member mark in settings. If you get a refund, your founding membership and its discount end with it.
 
 ## Does murmur Pro cover my iPhone too?
 
@@ -74,4 +74,4 @@ Yes. Within 30 days of buying murmur Pro on the website, email support@murmurapp
 
 ## How do I buy murmur Pro?
 
-[**Get murmur Pro, $49 once**](https://buy.stripe.com/28EeVdclC0oV2GI41o1wY00) at Stripe's checkout in your browser; Get Pro under Settings, murmur Pro in the app opens the same page. Through December 31, 2026, enter the code FOUNDERS at checkout for $10 off, so Pro is $39. Any purchase there by then makes you a founding member, code or not. Your license key is sent to the email address you pay with: paste it under Settings, murmur Pro, and click Activate.
+[**Get murmur Pro, $49 once**](https://buy.stripe.com/28EeVdclC0oV2GI41o1wY00) at Stripe's checkout in your browser; Get Pro under Settings, murmur Pro in the app opens the same page. Your license key is sent to the email address you pay with: paste it under Settings, murmur Pro, and click Activate.

@@ -438,13 +438,12 @@ describe('the site build (IOS-026)', () => {
       }
     })
 
-    // The build reads today's date, so the founders lines show only while
-    // the window is open.
-    it.skipIf(!content(SITE).facts.founders)('says wherever it names the window that any website purchase in it makes a founding member', () => {
+    // The window closed at the end of December 31, 2026, so no built page
+    // offers the code or the lower price any more (US-172).
+    it('offers no founders code and no founders price on any page', () => {
       for (const file of ['index.html', 'docs/pro/index.html', 'llms.txt', 'llms-full.txt']) {
-        expect(read(file), file).toContain('with or without the code')
-        expect(read(file), file).toContain('every future paid product we make')
-        expect(read(file), file).not.toMatch(/at that price|founding member price/i)
+        expect(read(file), file).not.toContain(PRO.founders.code)
+        expect(read(file), file).not.toContain('$39')
       }
     })
 
@@ -539,7 +538,6 @@ describe('the site build (IOS-026)', () => {
 
 describe("the Pro doc's checkout links (LB, 2026-11-01)", () => {
   const md = readFileSync(join(__dirname, '..', 'docs', 'pro.md'), 'utf8')
-  const { founders } = content(SITE, { now: Date.parse('2026-12-31T23:00:00-08:00') }).facts
 
   it('links the checkout from shared/pro.json near the top, after what Pro includes, and at the end', () => {
     const heads = [...md.matchAll(/^## .*$/gm)]
@@ -549,19 +547,22 @@ describe("the Pro doc's checkout links (LB, 2026-11-01)", () => {
     expect(links.map((m) => sectionOf(m.index))).toEqual(['## What is murmur Pro?', '## What does Pro include?', heads.at(-1)[0]])
   })
 
-  it('names only the price in shared/pro.json and the founders price', () => {
+  // The founders window closed at the end of December 31, 2026 (US-172),
+  // so the doc offers no code and no lower price any more.
+  it('names only the price in shared/pro.json, with no founders code or price', () => {
     const prices = new Set([...md.matchAll(/\$(\d+)/g)].map((m) => Number(m[1])))
-    expect([...prices].sort((a, b) => a - b)).toEqual([PRO.price - founders.price, founders.price, PRO.price].sort((a, b) => a - b))
+    expect([...prices]).toEqual([PRO.price])
     expect(md).toContain(`$${PRO.price} once`)
-    expect(md).toContain(`the code ${founders.code}`)
+    expect(md).not.toContain(PRO.founders.code)
   })
 
-  // 2026-11-15: buying on the website in the window makes a founding
-  // member, whether or not the code went in.
-  it('makes every website buyer in the founders window a founding member, code or not', () => {
+  // 2026-11-15: buying on the website in the window made a founding
+  // member, whether or not the code went in. They keep it for good.
+  it('says who became a founding member, code or not, and that the offer has ended', () => {
     const answer = md.split('## What is a founding member?')[1].split('\n## ')[0]
-    expect(answer).toContain('Everyone who buys Pro on the website before the founders window ends')
-    expect(answer).toContain(`whether or not they enter the code ${founders.code}`)
+    expect(answer).toContain('Someone who bought Pro on the website by the end of December 31, 2026, Pacific time')
+    expect(answer).toContain('That offer has ended')
+    expect(answer).toContain('whether or not you used the discount code')
     expect(answer).toContain('every future paid product we make')
     expect(md).not.toMatch(/buys Pro with the code|you become a founding member/)
   })
