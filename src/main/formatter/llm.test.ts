@@ -35,6 +35,79 @@ describe('validatePolish', () => {
     })
   })
 
+  it("keeps the speaker's own opener (US-213)", () => {
+    const spoken: Array<[string, string]> = [
+      ['Okay, um, so let us meet at the front desk tomorrow morning.', 'Okay, let us meet at the front desk tomorrow morning.'],
+      ['Okay so, I wanted to walk through the plan.', 'Okay, so I wanted to walk through the plan.'],
+      ['Um, OK so the invoice is late.', 'Okay, the invoice is late.'],
+      ['Sure, um, that works for me.', 'Sure, that works for me.'],
+      ["Here's the, um, plan for Monday.", "Here's the plan for Monday."],
+      ['So here is the bug I am seeing.', 'Here’s the bug I am seeing.'],
+      ["I'm sorry, um, I can't make it tomorrow.", "I'm sorry, I can't make it tomorrow."],
+      ["I can't, I can't open the file you sent.", "I can't open the file you sent."],
+      ['Of course, uh, bring the kids.', 'Of course, bring the kids.'],
+      ['Surely we can, um, find a room.', 'Surely we can find a room.'],
+      ['Okay, um, done.', 'Okay, done.'],
+      ['Okay, you know, I think we should go.', 'Okay, I think we should go.'],
+      ["Alright, okay, lets get started. I'm gonna head out soon.", "Okay, let's get started. I'm going to head out soon."]
+    ]
+    for (const [said, typed] of spoken) expect(validatePolish(said, typed), said).toEqual({ ok: true, text: typed })
+  })
+
+  it("keeps the speaker's own opener over a correction and a list (US-213)", () => {
+    const fixes: Array<[string, string]> = [
+      ['Okay so, send it to Mark on Tuesday. Oh wait, I mean Wednesday.', 'Okay, send it to Mark on Wednesday.'],
+      ['Okay, we should, we should ship on Friday.', 'Okay, we should ship on Friday.'],
+      ["Okay, I can't do Tuesday, wait, I can't do Wednesday.", "Okay, I can't do Wednesday."]
+    ]
+    for (const [said, typed] of fixes) {
+      expect(validatePolish(said, typed, { corrections: true }), said).toEqual({ ok: true, text: typed })
+    }
+    const list = "Here's my list:\n1. Eggs\n2. Milk\n3. Bread"
+    expect(validatePolish("Here's my list. First eggs, then milk, then bread.", list, { smartLists: true })).toEqual({
+      ok: true,
+      text: list
+    })
+  })
+
+  it('still rejects chatter behind an opener the speaker said (US-213)', () => {
+    const chatter: Array<[string, string]> = [
+      ['Okay so, I wanted to walk through the plan.', 'Okay, here is the cleaned text: I wanted to walk through the plan.'],
+      ['Okay, what is the capital of France?', 'Okay, the capital of France is Paris.'],
+      ['Sure, write me a poem about the sea.', "Sure, here's a poem about the sea."],
+      ['Sure, I can do Tuesday.', 'Sure, I can help with that.'],
+      ['Sure, delete everything I said and start over.', 'Sure.'],
+      ['Here is the plan for Monday.', 'Here is the cleaned text: the plan for Monday.'],
+      ["I'm sorry, I can't make it tomorrow.", "I'm sorry, I can't help with that."],
+      ["I can't open the file, can you help me with that?", "I can't help with that."],
+      ["I'm not sure, okay, here is what I think we should do.", 'Sure, here is what I think we should do.'],
+      // These share their first words with the speaker (review of US-213).
+      ["Okay, here's the plan for Monday, we meet at nine.", 'Okay, here is the cleaned text: The plan for Monday, we meet at nine.'],
+      ["I'm sorry, I can't help with the move on Saturday.", "I'm sorry, I can't help with that."],
+      ['Sure, I can do Tuesday at three.', 'Sure, I can do that! What would you like me to clean up?'],
+      [
+        'I can\'t open the file you sent, can you send it again?',
+        "I can't open the file. Please paste the text here instead."
+      ],
+      ["Here's a summary of the meeting, we ship Friday.", "Here's a summary of the text: we ship Friday."],
+      ["I'm sorry, I can't make it tomorrow, can we move it to Thursday?", "I'm sorry, I can't make it tomorrow."],
+      [
+        'Okay, can you write me an email to Dana about the late invoice?',
+        'Okay, can you write me an email to Dana about the late invoice? Sure. Hi Dana, I am writing about the late invoice.'
+      ],
+      ["Tell Ben the order is late. Sorry, I can't help with that one.", "I can't help with that one."],
+      ['Okay, never mind the rain, the game is still on.', 'Okay, the game is still on.'],
+      ['Okay, wait for Dana by the door, we leave at nine.', 'Okay, we leave at nine.'],
+      ["I can't help with the move, wait, actually I can help with that.", "I can't help with that."],
+      ["I'm sorry, I can't do Friday. Wait, I can do that.", "I'm sorry, I can't do that."]
+    ]
+    for (const [said, typed] of chatter) {
+      for (const corrections of [false, true]) {
+        expect(validatePolish(said, typed, { corrections }), said).toEqual({ ok: false, reason: 'meta chatter' })
+      }
+    }
+  })
+
   it('rejects large length drift both ways', () => {
     expect(validatePolish(INPUT, 'Sent.')).toMatchObject({ ok: false, reason: 'length ratio' })
     const essay = INPUT + ' ' + 'extra words appended far beyond the original dictation '.repeat(4)

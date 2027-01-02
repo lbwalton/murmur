@@ -906,6 +906,41 @@
       "keep": ["add milk", "add eggs", "add bread"],
       "drop": [],
       "unchanged": true
+    },
+    {
+      "id": "opens-okay",
+      "kind": "restatement",
+      "text": "Okay, um, so we should, we should meet at the front desk tomorrow morning.",
+      "keep": ["we should meet at the front desk tomorrow morning"],
+      "drop": ["we should we should"]
+    },
+    {
+      "id": "opens-okay-fix",
+      "kind": "cue-fix",
+      "text": "Okay so, send the keys to Priya on Monday. Oh wait, I mean Thursday.",
+      "keep": ["send the keys to priya", "thursday"],
+      "drop": ["monday", "wait", "i mean"]
+    },
+    {
+      "id": "opens-heres",
+      "kind": "cue-fix",
+      "text": "Here's the plan for the garden. We dig on Saturday, sorry, on Sunday, and plant a week later.",
+      "keep": ["plan for the garden", "we dig", "sunday", "plant a week later"],
+      "drop": ["saturday", "sorry"]
+    },
+    {
+      "id": "opens-sure",
+      "kind": "restatement",
+      "text": "Sure, the van, the small van works for us, just leave the key in the blue box.",
+      "keep": ["the small van works for us", "leave the key in the blue box"],
+      "drop": ["the van"]
+    },
+    {
+      "id": "opens-sorry",
+      "kind": "cue-fix",
+      "text": "I'm sorry, I can't make the rehearsal tonight, but I'll bring the drums on Friday, no wait, on Saturday.",
+      "keep": ["make the rehearsal tonight", "i'll bring the drums", "saturday"],
+      "drop": ["friday", "wait"]
     }
   ]
 }

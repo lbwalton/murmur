@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (145/207 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (146/208 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -149,6 +149,7 @@
 - [x] **US-206** Terms of service on the site
 - [x] **US-207** Every build carries its open source notices
 - [x] **US-210** js-yaml's security fix, new Groq prices, and the rule on outside pull requests
+- [x] **US-213** Cleanup works on a take that opens with Okay, Sure or Here's
 
 ## Built, awaiting live verification
 

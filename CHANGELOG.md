@@ -2,6 +2,10 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
+## 0.1.26 (unreleased)
+
+- Cleanup works when you start with Okay, Sure, or Here's: murmur took those for the AI talking back instead of cleaning, threw the cleaned text away, and typed your words with the slips still in. It now checks whether you said them first.
+
 ## 0.1.25 (2027-01-01)
 
 - Letters stay letters, on a Mac: now and then murmur missed the moment you let go of a key like Ctrl, so the next letters you typed set off its shortcuts, and an L could paste your last dictation. murmur now notices, asks macOS which of those keys are really down, and lets go of the stuck one. It asks only about Shift, Control, Option, and Command, never about what you type.
