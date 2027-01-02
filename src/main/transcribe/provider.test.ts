@@ -140,6 +140,7 @@ describe('silence scores (US-119)', () => {
     ['whisper-large-v3-turbo', 'verbose_json'],
     ['WHISPER-1', 'verbose_json'],
     ['gpt-transcribe', 'json'],
+    ['voxtral-mini-transcribe-latest', 'json'],
     ['voxtral-mini-latest', 'json']
   ])('asks %s for %s', async (model, expected) => {
     const seen: string[] = []

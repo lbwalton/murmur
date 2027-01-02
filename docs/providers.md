@@ -130,7 +130,7 @@ Current model list: [console.groq.com/docs/models](https://console.groq.com/docs
 
 ## How do I use Mistral with murmur?
 
-Mistral runs a real `/v1/audio/transcriptions` endpoint with its Voxtral speech models, making it the strongest accuracy-per-dollar alternative to Groq for speech (Voxtral Mini Transcribe: 0.003 dollars per audio minute, roughly 4 percent word error rate, verified 2026-09-13 at [mistral.ai/pricing/api](https://mistral.ai/pricing/api/)).
+Mistral runs a real `/v1/audio/transcriptions` endpoint with its Voxtral speech models. Voxtral Mini Transcribe 3 costs 0.0035 dollars per audio minute (0.21 dollars an hour) and handles more than 50 languages; Mistral still calls it a public preview (verified 2027-01-02 at [docs.mistral.ai](https://docs.mistral.ai/models/voxtral-mini-transcribe-3-0)).
 
 1. Create a key at [console.mistral.ai](https://console.mistral.ai)
 2. Save it in the **Key** row under Provider and keys, Speech
@@ -139,8 +139,14 @@ Mistral runs a real `/v1/audio/transcriptions` endpoint with its Voxtral speech 
 | Field | Value |
 | --- | --- |
 | Base URL | `https://api.mistral.ai/v1` |
-| Model (Speech) | `voxtral-mini-latest` |
-| Model (Cleanup) | `mistral-small-latest` (note: Mistral prices chat models in euros) |
+| Model (Speech) | `voxtral-mini-transcribe-latest` |
+| Model (Cleanup) | `mistral-small-latest` |
+
+### What if I already use voxtral-mini-latest?
+
+Switch models before April 30, 2027. That is the day Mistral shuts `voxtral-mini-latest` off ([Mistral's models page](https://docs.mistral.ai/models), verified 2027-01-02), and dictation through it can fail from then on. In murmur, open Settings, **Provider and keys**, **Speech**, and pick `voxtral-mini-transcribe-latest` under **Model**. Your key stays the same. The newer model costs 0.0035 dollars per audio minute, up from 0.003.
+
+With murmur Pro, each profile keeps its own speech model. After you pick the new one, press **Save** in the bar that says you changed the profile, and do the same for every profile that uses Mistral for speech.
 
 ## Which providers work for the cleanup connection only?
 

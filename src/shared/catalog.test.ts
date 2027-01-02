@@ -66,8 +66,30 @@ describe('ratesFromCatalog', () => {
     })
   })
 
+  it("prices Mistral's new speech model and the one it replaces (US-212)", () => {
+    // People who saved the old id keep a true estimate until Mistral
+    // retires it on 2027-04-30; without its entry it would fall back to
+    // Groq's rate.
+    expect(rates.stt.models['voxtral-mini-transcribe-latest']).toBe(0.21)
+    expect(rates.stt.models['voxtral-mini-latest']).toBe(0.18)
+  })
+
+  it("counts Mistral's cleanup model at its dollar rates (US-212)", () => {
+    expect(rates.llm.models['mistral-small-latest']).toEqual({ inputPerMTokUsd: 0.15, outputPerMTokUsd: 0.6 })
+  })
+
   it('excludes non-USD models so analytics stays a USD figure', () => {
-    expect(rates.llm.models['mistral-small-latest']).toBeUndefined()
+    const euros = structuredClone(validateCatalog(bundled)!)
+    euros.providers.find((p) => p.id === 'mistral')!.llmModels[0].currency = 'EUR'
+    expect(ratesFromCatalog(euros).llm.models['mistral-small-latest']).toBeUndefined()
+  })
+})
+
+describe("Mistral's preset (US-212)", () => {
+  // Picking a provider in Settings saves the first speech model listed.
+  it('hands out the speech model Mistral is keeping', () => {
+    const mistral = validateCatalog(bundled)!.providers.find((p) => p.id === 'mistral')!
+    expect(mistral.sttModels[0].id).toBe('voxtral-mini-transcribe-latest')
   })
 })
 
@@ -88,7 +110,7 @@ describe('costPer1kWords', () => {
 
   it('splits currencies when the cleanup model is priced in euros', () => {
     const mistral = catalog.providers.find((p) => p.id === 'mistral')!
-    const parts = costPer1kWords(groq.sttModels[0], mistral.llmModels[0], catalog.estimate, 100)!
+    const parts = costPer1kWords(groq.sttModels[0], { ...mistral.llmModels[0], currency: 'EUR' }, catalog.estimate, 100)!
     const currencies = parts.map((p) => p.currency).sort()
     expect(currencies).toEqual(['EUR', 'USD'])
   })
