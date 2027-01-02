@@ -4,6 +4,8 @@ Live-verification items land here as stories complete. Check them off, then tell
 
 ## Now
 
+- [ ] US-212 Mistral's newer speech model (built 2027-01-02). Needs a Mistral key from console.mistral.ai. On a test build with this story: (1) open Settings, Provider and keys. Under Speech, set Provider to Mistral: Model should say voxtral-mini-transcribe-latest. A bar says you changed your profile; leave its Save button alone, or your Groq profile becomes a Mistral one. (2) Paste the Mistral key in the Key row, press the Save next to it, then Test: it should say Mistral answered and offers voxtral-mini-transcribe-latest. (3) Hold your talk key in any app and say 2 sentences: your words should land as usual. (4) Press Undo in the profile bar: Provider goes back to Groq and Model to whisper-large-v3-turbo. Tell Claude what happened at each step. Merge the pull request only after this passes, because installed apps read the price list from main at launch and would offer the new model right away.
+
 - [x] US-204 A key release the hook missed no longer turns typing into shortcuts (PR #73, merged to main 2026-12-08, ships in the next release): passed live on the Mac 2026-12-08 on the test build (LB: All checks pass). Claude read murmur.log for the 3 days after the install: no missed release happened and no letter fired a shortcut. If a letter ever fires one again, tap Ctrl once and tell Claude roughly when.
 - [x] US-191 Behind the cards: Solid (merged in #69, shipped in 0.1.22 on 2026-12-02): passed live, the Mac on 2026-12-02 on the test build and the work PC on 2026-12-03 (LB: both mac & pc pass).
 - [x] US-201 Lighter glass on Windows (merged in #70, shipped in 0.1.23 on 2026-12-03): passed live on the work PC 2026-12-04 (LB: pc checks pass too).
@@ -268,6 +270,7 @@ The brain dump branch (US-050 to US-052 and US-055 to US-058) merged to main 202
 
 ## Known follow-ups (not blocking)
 
+- [ ] After 2027-04-30 (added 2027-01-02, US-212): take voxtral-mini-latest out of shared/provider-catalog.json, with its note and its source page, and drop the section about it in docs/providers.md.
 - [ ] When the iPhone branch (feature/ios, PR #11) merges with main (added 2026-10-18): main now carries US-105 Apply corrections, while feature/ios moves the cleanup prompt into shared/polish.json, so src/main/formatter/llm.ts will conflict. Resolve it by moving CORRECTIONS_PROMPT, the correction cue list, and the 4 + 8 per cue cap into shared/polish.json, keep llm.test.ts green (it asserts the exact prompt with the switch on and off), and rerun the corrections probe. The iPhone app gets the switch only through its own IOS story: a switch on the Cleanup screen, the same deep floor rule in MurmurCore Polish.swift, and shared test vectors so both apps check the same cases.
 
 - [ ] Seen in the US-091 review (2026-10-04), not new: nothing watches the processing phase in main, so an unexpected throw after it starts would leave the pill processing until the next press. The sheen now stops after two minutes so it never animates forever; a main-side watchdog that ends such a take in an error would close the gap.

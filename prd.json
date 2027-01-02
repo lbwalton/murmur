@@ -3419,6 +3419,23 @@
       "passes": true,
       "needs_human": false,
       "notes": "Built 2026-12-31. js-yaml: the only code change is lib/loader.js (a list used as a key becomes text with a limit, and a binary key is refused) and the bundles made from it; the integrity matches the npm registry's. Rates read 2026-12-31 from a stored copy of Groq's models page fetched 2026-12-30: gpt-oss-120b $0.33 in and $0.71 out, gpt-oss-20b $0.17 and $0.36. Left alone: Mistral, whose new $0.0035 a minute is published for Voxtral Mini Transcribe 3 and 3.1, while its model pages list voxtral-mini-latest as Transcribe 2 (deprecated 2026-10-31, retiring 2027-04-30), with no price found for 2, so moving the preset to a newer model is LB's call; OpenRouter's gpt-oss-120b, whose rate moves week to week as it routes between hosts; tar, whose fixes need tar 8, which no build tool accepts yet (US-202) and which never ships in the app; semver 7.7.4 (moderate), held there by electron-updater and app-builder-lib. US-208 and US-209 are taken on feature/ios. Typecheck and tests (5612 passed, 5 skipped) were green before the push, and CI, smoke included, was green on Mac and Windows on ec3b42d (PR #95), so every criterion is verified, 2026-12-31."
+    },
+    {
+      "id": "US-212",
+      "title": "Mistral's preset moves to the speech model Mistral is keeping",
+      "description": "LB asked for it on 2027-01-02. Mistral retires voxtral-mini-latest (Voxtral Mini Transcribe 2) on 2027-04-30 and names Voxtral Mini Transcribe 3 as its replacement. Everyone brings their own key, but the model name comes from murmur's preset, so anyone who picked Mistral for speech would stop getting words that day. The weekly price check also kept proposing the new model's price for the old one, because the old one left Mistral's price page (PR #99, closed).",
+      "acceptance": [
+        "Picking Mistral under Speech sets voxtral-mini-transcribe-latest, priced at $0.21 an hour ($0.0035 a minute)",
+        "voxtral-mini-latest stays listed second at its own $0.18 an hour, so people who saved it keep a true estimate until it retires",
+        "Mistral's cleanup price matches its published dollar rates, so estimates and Analytics count it, and the notes under Estimated cost say when the older speech model shuts off and what to pick instead",
+        "The Mistral sources include each speech model's own page, so the weekly check can read both prices",
+        "docs/providers.md names the new model with a checked date and answers what to do if you already use the old one, saved profiles included",
+        "Typecheck, the full test suite and smoke pass",
+        "Live: a dictation through voxtral-mini-transcribe-latest with a real Mistral key lands as text"
+      ],
+      "passes": false,
+      "needs_human": true,
+      "notes": "Built 2027-01-02. Read that day on Mistral's own pages: Voxtral Mini Transcribe 3 (voxtral-mini-transcribe-3-0, voxtral-mini-transcribe-latest), public preview, $0.0035 a minute; Voxtral Mini Transcribe 2 (voxtral-mini-2602, voxtral-mini-latest), $0.003 a minute, deprecated 2026-10-31, retiring 2027-04-30; mistral-small-latest $0.15 in and $0.60 out per million tokens. That entry moved from euros to dollars: the page's data holds 2 euro prices (0.12 and 0.1275 in) and 1 dollar price, and Analytics skips models priced in euros. The docs' 4 percent word error rate was the older model's and no figure was found for the new one, so it is gone. Not moved on purpose: a speech model someone already saved, since the new one costs more and is a preview; that is LB's call. The live check is in HANDOFF.md. Hold the merge until it passes: installed apps with Price refresh on read this catalog from main at launch. The iPhone app carries its own copy on feature/ios, unchanged here. US-208 and US-209 are taken on feature/ios, US-211 in PR #96."
     }
   ]
 }
