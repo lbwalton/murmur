@@ -100,6 +100,7 @@ import {
 } from '../../shared/sort-batches'
 import type { SeamVotes, SortLabel, SortVerdict } from '../../shared/sorter'
 import { resolvePolishConnection } from '../formatter'
+import { postChat } from '../formatter/chat'
 import type { PolishConfig } from '../formatter/llm'
 import { appFetch } from '../net'
 import { askDecision } from './decide'
@@ -500,19 +501,11 @@ async function askModel(
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetchImpl(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${cfg.apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: cfg.model,
-        temperature: 0,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: prompt }
-        ]
-      }),
-      signal: controller.signal
-    })
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: prompt }
+    ]
+    const response = await postChat(cfg, messages, 0, { fetchImpl, signal: controller.signal })
     if (!response.ok) {
       // What the provider says about it, so a refusal says why (US-180):
       // read for its numbers, logged only through providerSays.

@@ -48,7 +48,7 @@ describe('a full profile', () => {
   it('switches every setting it holds at once, and marks itself active', () => {
     const profile = snapshotProfile(lunaSetup, 'abcd1234', 'Luna')
     const elsewhere = withChanges({
-      provider: { baseUrl: 'https://api.openai.com/v1', sttModel: 'whisper-1', llmModel: 'gpt-5-nano', profiles: [profile] },
+      provider: { baseUrl: 'https://api.openai.com/v1', sttModel: 'whisper-1', llmModel: 'gpt-6-luna', profiles: [profile] },
       polish: { enabled: false, baseUrl: '', llmModel: '' },
       notes: { connection: { enabled: true, baseUrl: 'https://api.typesafe.ai/v1', llmModel: 'jev-latest', protocol: 'decide', threshold: 0.8 } },
       transform: { connection: { enabled: true, baseUrl: 'https://api.deepseek.com', llmModel: 'deepseek-flash' } }

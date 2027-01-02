@@ -103,6 +103,14 @@ function content(site, { supportEmail = '', now = Date.now() } = {}) {
       ]
     },
     {
+      q: 'Which AI models can clean up my words?',
+      a: [
+        'Cleanup runs on Groq by default. With 1 OpenRouter key you can switch it to Claude, OpenAI, Gemini, Grok, or hundreds more, or you can run it on your own computer. ',
+        { text: 'How to switch', href: links.doc('providers') },
+        '.'
+      ]
+    },
+    {
       q: 'Is my audio private?',
       a: [
         'Audio records only while you hold the hotkey, silence is trimmed on your computer, and the recording goes only to the provider you chose. Your history, stats, and settings stay on your machine. There is no murmur account, no murmur server, and no telemetry.'
@@ -689,7 +697,7 @@ const DOCS = [
   [
     'providers',
     'Providers',
-    'Connect murmur to Groq, OpenAI, Mistral, a local Whisper server, or any OpenAI-compatible endpoint: base URLs, keys, models, costs, and fixes.'
+    'Connect murmur to Groq, OpenAI, Mistral, a local Whisper server, or Claude through OpenRouter: base URLs, keys, models, costs, and fixes.'
   ],
   ['notes', 'Notes'],
   ['transform', 'Transform'],

@@ -6,6 +6,7 @@
 // inside it can close the fence, and a reply that is empty, chatty, or
 // refused is rejected so the caller leaves the selection untouched.
 import { appFetch } from '../net'
+import { postChat } from './chat'
 import type { PolishConfig } from './llm'
 
 /** Longest selection a transform will send (characters). Longer ones
@@ -87,7 +88,7 @@ export function validateTransform(candidate: string): TransformVerdict {
 
 /**
  * Run one transform. Resolves the result, or a reason it was rejected.
- * Never throws, never retries.
+ * Never throws, never retries, except a refused temperature (postChat).
  */
 export async function transformText(
   instruction: string,
@@ -101,19 +102,8 @@ export async function transformText(
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetchImpl(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${cfg.apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: cfg.model,
-        temperature: 0.3,
-        messages: buildTransformMessages(instruction, selection)
-      }),
-      signal: controller.signal
-    })
+    const messages = buildTransformMessages(instruction, selection)
+    const response = await postChat(cfg, messages, 0.3, { fetchImpl, signal: controller.signal })
     if (!response.ok) return { ok: false, reason: `http ${response.status}` }
     const body = (await response.json()) as {
       choices?: Array<{ message?: { content?: unknown } }>
