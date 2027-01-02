@@ -1,6 +1,6 @@
 # murmur Roadmap
 
-> Generated from prd.json (144/206 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
+> Generated from prd.json (145/207 stories verified). Do not edit by hand: change prd.json, then run `npm run roadmap`.
 
 ## Done and verified
 
@@ -148,6 +148,7 @@
 - [x] **US-204** A key release the hook missed no longer turns typing into shortcuts
 - [x] **US-206** Terms of service on the site
 - [x] **US-207** Every build carries its open source notices
+- [x] **US-210** js-yaml's security fix, new Groq prices, and the rule on outside pull requests
 
 ## Built, awaiting live verification
 

@@ -56,13 +56,13 @@ describe('validateCatalog with a decision provider', () => {
 describe('ratesFromCatalog', () => {
   const rates = ratesFromCatalog(validateCatalog(bundled)!)
 
-  it('carries the groq rates the old rates file held', () => {
+  it("carries groq's published rates", () => {
     expect(rates.stt.models['whisper-large-v3-turbo']).toBe(0.04)
     expect(rates.stt.models['whisper-large-v3']).toBe(0.111)
     expect(rates.stt.minimumBillableSeconds).toBe(10)
     expect(rates.llm.models['openai/gpt-oss-120b']).toEqual({
-      inputPerMTokUsd: 0.15,
-      outputPerMTokUsd: 0.6
+      inputPerMTokUsd: 0.33,
+      outputPerMTokUsd: 0.71
     })
   })
 
@@ -80,9 +80,9 @@ describe('costPer1kWords', () => {
     expect(parts).toHaveLength(1)
     expect(parts[0].currency).toBe('USD')
     // 10 minutes of audio at $0.04/hour, plus 1350 content tokens out,
-    // 1350 + 1800 overhead tokens in, at $0.15/$0.60 per million.
+    // 1350 + 1800 overhead tokens in, at $0.33/$0.71 per million.
     const stt = (10 / 60) * 0.04
-    const llm = (3150 / 1_000_000) * 0.15 + (1350 / 1_000_000) * 0.6
+    const llm = (3150 / 1_000_000) * 0.33 + (1350 / 1_000_000) * 0.71
     expect(parts[0].amount).toBeCloseTo(stt + llm, 6)
   })
 

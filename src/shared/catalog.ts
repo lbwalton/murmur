@@ -230,7 +230,7 @@ export function ratesFromCatalog(catalog: ProviderCatalog): RatesSpec {
       promptOverheadTokens: catalog.estimate.promptOverheadTokens,
       tokensPerWord: catalog.estimate.tokensPerWord,
       models: llm,
-      fallback: llm['openai/gpt-oss-120b'] ?? { inputPerMTokUsd: 0.15, outputPerMTokUsd: 0.6 }
+      fallback: llm['openai/gpt-oss-120b'] ?? { inputPerMTokUsd: 0.33, outputPerMTokUsd: 0.71 }
     }
   }
 }

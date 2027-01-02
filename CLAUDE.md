@@ -36,6 +36,7 @@ This is a clean rebuild. Copyright Eze Media LLC (authored solely by LB on his p
 - After changing prd.json, run `npm run roadmap` so ROADMAP.md stays true.
 - `git pull --rebase` before every commit; parallel sessions may run on other machines.
 - Review gate (LB directive, 2026-09-05): before a story's push, an independent reviewer agent examines the full uncommitted diff against these rules and reports findings; confirmed findings get fixed and re-verified before the push. The reviewer never edits, the builder never skips the gate. Findings the builder disputes, and anything needing human judgment, escalate to LB instead of being quietly dropped.
+- Pull requests from outside people are noted for LB and never merged. Ones from Dependabot, GitHub's own bots, or another bot LB has allowed may be merged once their checks pass (LB, 2026-12-31).
 
 ## Security
 

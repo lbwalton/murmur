@@ -19,7 +19,7 @@ describe('sessionCostUsd', () => {
     const cost = sessionCostUsd({ durationMs: 60_000, words: 100 }, RATES, 'whisper-large-v3-turbo', 'openai/gpt-oss-120b')
     // STT: 60s at 0.04/hr; LLM: (100*1.35+180) in + 135 out tokens.
     const stt = (60 / 3600) * 0.04
-    const llm = (315 / 1e6) * 0.15 + (135 / 1e6) * 0.6
+    const llm = (315 / 1e6) * 0.33 + (135 / 1e6) * 0.71
     expect(cost).toBeCloseTo(stt + llm, 8)
   })
 
