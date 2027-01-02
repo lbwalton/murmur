@@ -2,8 +2,9 @@
 
 All user-facing changes, newest first, in plain language. Each release's section doubles as its GitHub release notes, and the app shows your current version's section on the home tab under what's new.
 
-## 0.1.25 (unreleased)
+## 0.1.25 (2027-01-01)
 
+- Letters stay letters, on a Mac: now and then murmur missed the moment you let go of a key like Ctrl, so the next letters you typed set off its shortcuts, and an L could paste your last dictation. murmur now notices, asks macOS which of those keys are really down, and lets go of the stuck one. It asks only about Shift, Control, Option, and Command, never about what you type.
 - Open source notices: a new link at the foot of murmur's window opens a folder with the licenses of the open source code inside murmur, from Electron and Chromium to the smallest package. The Mac app now carries all of them; before, some came only with the Windows app.
 - Cost estimates match today's prices: Groq raised the price of its 2 cleanup models, so murmur's estimates for them ran low.
 - A security update to js-yaml, the small package murmur's updater uses to read update files.
