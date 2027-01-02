@@ -123,6 +123,9 @@ const CORRECTION_CUES = [
 ]
 const CORRECTION_CUE = new RegExp(`\\b(?:${CORRECTION_CUES.join('|')})\\b`, 'g')
 
+// How a model opens when it talks about the text instead of returning it.
+// People open this way too, so the speaker's own opener is never chatter:
+// see opensAsSpoken.
 const META_OPENERS = [
   'here is',
   'here’s',
@@ -266,7 +269,10 @@ interface Speech {
 }
 
 function readSpeech(input: string): Speech {
-  const tokens = spokenTokens(input)
+  return speechOf(spokenTokens(input))
+}
+
+function speechOf(tokens: SpokenToken[]): Speech {
   return {
     words: tokens.map((token) => token.word),
     endsSentence: tokens.map((token) => /[.?!]["')\]]*$/.test(token.raw)),
@@ -419,6 +425,83 @@ function isFaithfulCut(speech: Speech, output: string): boolean {
   return spans !== null && spans.length > 0 && spans.every((span) => isTakeback(speech, span))
 }
 
+// Words cleanup drops or turns into list marks around an opener, so they
+// say nothing about whose opener it is.
+const OPENER_FILLERS = new Set(
+  'um umm uh uhm er erm hm hmm oh so well and but like yeah alright first then next finally'.split(' ')
+)
+// The same words spelled another way, apostrophes already off.
+const OPENER_SPELLINGS = new Map([
+  ['ok', 'okay'],
+  ['heres', 'here is'],
+  ['im', 'i am'],
+  ['ive', 'i have'],
+  ['ill', 'i will'],
+  ['cant', 'can not'],
+  ['cannot', 'can not'],
+  ['gonna', 'going to']
+])
+// How far past the opener the words have to match, which for a short take
+// is all of it. A refusal can share a few words with the speaker: I'm
+// sorry, I can't help with the move. I'm sorry, I can't help with that.
+const WORDS_PAST_OPENER = 8
+// And how much of the whole take the 2 have to share, both ways.
+const SHARED_WITH_OPENER = 0.75
+
+function openerWords(value: string): string[] {
+  const words = spokenWords(value)
+    .filter((word) => !OPENER_FILLERS.has(word))
+    .map((word) => word.replaceAll("'", ''))
+    .map((word) => OPENER_SPELLINGS.get(word) ?? word)
+    .join(' ')
+    .replace(/\byou know\b/g, '')
+    .split(' ')
+    .filter((word) => word.length > 0)
+  return words.filter((word, at) => word !== words[at - 1])
+}
+
+function sharedWords(words: string[], others: string[]): number {
+  const left = new Map<string, number>()
+  for (const word of words) left.set(word, (left.get(word) ?? 0) + 1)
+  return others.filter((word) => {
+    const count = left.get(word) ?? 0
+    left.set(word, count - 1)
+    return count > 0
+  }).length
+}
+
+// Whether the last can in these words is a can't.
+function endsOnCannot(words: string[]): boolean {
+  const at = words.lastIndexOf('can')
+  return at !== -1 && words[at + 1] === 'not'
+}
+
+/**
+ * Whether an output that opens like chatter only opens the way the
+ * speaker did: Okay, let's go. Sure, that works. Accepting a refusal here
+ * would type it over what the person said, so the output has to follow
+ * the take's own words past the opener and share most of the rest. Where
+ * a correction changed those words, it has to be a faithful cut. Whatever
+ * this turns away is typed the way it was spoken.
+ */
+function opensAsSpoken(input: string, output: string, opener: string): boolean {
+  const spoken = openerWords(input)
+  const typed = openerWords(output)
+  const startAlike = (count: number): boolean => spoken.slice(0, count).join(' ') === typed.slice(0, count).join(' ')
+  const own = openerWords(opener).length
+  if (!startAlike(own)) return false
+  const shared = sharedWords(spoken, typed) / Math.max(spoken.length, typed.length)
+  if (startAlike(own + WORDS_PAST_OPENER) && shared >= SHARED_WITH_OPENER) return true
+  // I can't help with the move, wait, I can help with that holds every word
+  // of I can't help with that, and means the opposite.
+  if (endsOnCannot(spoken) !== endsOnCannot(typed)) return false
+  // A cue right after the opener takes nothing back: Okay, never mind the
+  // rain, the game is still on.
+  if (cutAnOpeningCue(readSpeech(spoken.slice(own).join(' ')), typed.slice(own).join(' '))) return false
+  const meant = (value: string): SpokenToken[] => spokenTokens(value).filter((token) => !OPENER_FILLERS.has(token.word))
+  return isFaithfulCut(speechOf(meant(input)), meant(output).map((token) => token.raw).join(' '))
+}
+
 // How many entries the speaker took back: a cue with something before
 // it inside its own entry. First hold on to the receipt takes nothing back.
 function entriesTakenBack(input: string): number {
@@ -463,8 +546,12 @@ export function validatePolish(
     (text.startsWith('“') && text.endsWith('”'))
   if (quoted && !input.trim().startsWith('"')) text = text.slice(1, -1).trim()
 
+  // List markers the smart lists prompt introduces are formatting, not
+  // words, so no check below counts them.
+  const countable = opts.smartLists ? text.replace(/^(?:- |\d+\. )/gm, '') : text
   const lower = text.toLowerCase()
-  if (META_OPENERS.some((opener) => lower.startsWith(opener))) {
+  const opener = META_OPENERS.find((phrase) => lower.startsWith(phrase))
+  if (opener !== undefined && !opensAsSpoken(input, countable, opener)) {
     return { ok: false, reason: 'meta chatter' }
   }
   if (lower.includes('as an ai') || lower.includes('i cannot assist')) {
@@ -482,9 +569,6 @@ export function validatePolish(
   }
 
   // Length sanity: cleanup adjusts, it does not write or delete essays.
-  // List markers the smart lists prompt introduces are formatting, not
-  // words, so they never count against the ratio.
-  const countable = opts.smartLists ? text.replace(/^(?:- |\d+\. )/gm, '') : text
   const inputWords = input.split(/\s+/).filter((w) => w.length > 0).length
   const outputWords = countable.split(/\s+/).filter((w) => w.length > 0).length
   // Scaffolding legitimately dissolves into a list (the smart lists

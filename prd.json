@@ -3419,6 +3419,22 @@
       "passes": true,
       "needs_human": false,
       "notes": "Built 2026-12-31. js-yaml: the only code change is lib/loader.js (a list used as a key becomes text with a limit, and a binary key is refused) and the bundles made from it; the integrity matches the npm registry's. Rates read 2026-12-31 from a stored copy of Groq's models page fetched 2026-12-30: gpt-oss-120b $0.33 in and $0.71 out, gpt-oss-20b $0.17 and $0.36. Left alone: Mistral, whose new $0.0035 a minute is published for Voxtral Mini Transcribe 3 and 3.1, while its model pages list voxtral-mini-latest as Transcribe 2 (deprecated 2026-10-31, retiring 2027-04-30), with no price found for 2, so moving the preset to a newer model is LB's call; OpenRouter's gpt-oss-120b, whose rate moves week to week as it routes between hosts; tar, whose fixes need tar 8, which no build tool accepts yet (US-202) and which never ships in the app; semver 7.7.4 (moderate), held there by electron-updater and app-builder-lib. US-208 and US-209 are taken on feature/ios. Typecheck and tests (5612 passed, 5 skipped) were green before the push, and CI, smoke included, was green on Mac and Windows on ec3b42d (PR #95), so every criterion is verified, 2026-12-31."
+    },
+    {
+      "id": "US-213",
+      "title": "Cleanup works on a take that opens with Okay, Sure or Here's",
+      "description": "Found 2027-01-02 while checking US-211 on a real OpenAI key: a made-up 1-minute take that opened with Okay came back clean, and murmur threw the answer away as meta chatter. validatePolish refuses any answer that opens the way an assistant talks (Okay, Sure, Here's, Of course, I'm sorry, I can't) and never looked at whether the speaker said it, so those takes were typed without cleanup on every provider, with only a log line to say so. LB's own log has 43 of these refusals beside 1,125 delivered dictations from 2026-11-06 to 2027-01-02; it never holds the words, so how many were wrong is not known. LB asked for the fix on 2027-01-02.",
+      "acceptance": [
+        "An answer that opens like chatter is accepted when the speaker opened the same way, the next 8 words are theirs too, and the 2 share at least 75% of their words, with fillers, doubled words and spelling (OK, Here is) set aside",
+        "Where a spoken correction changed those words, the answer is accepted only when it opens the way the speaker did and is a faithful cut, the same test US-126 uses",
+        "Chatter and refusals behind a spoken opener are still refused: Okay, here is the cleaned text; Sure, here's a poem; I'm sorry, I can't help with that",
+        "An answer that does not open like chatter is judged exactly as before",
+        "The scored set has takes that open this way, and a real model's answers to them are kept",
+        "Typecheck, tests and smoke are green"
+      ],
+      "passes": true,
+      "needs_human": false,
+      "notes": "Built 2027-01-02 on fix/spoken-openers from main at v0.1.25. 5 cases named opens- joined shared/cleanup-cases.json. Claude Haiku 5.5 through Claude Code answered each 3 times, and the same 15 saved answers were graded by both versions: 0.1.25 threw 12 away as meta chatter and 2 came out right; this code threw none away and 11 came out right, the other 4 being slips the model left in. The first version matched only 3 words past the opener, and the independent review found refusals that fit through it (I'm sorry, I can't help with the move on Saturday. I'm sorry, I can't help with that.), which would have been typed over the speaker's words; 8 words, the 75% and the matching opener refuse all 26 of the review's bad examples, and the worst are now tests. Its second look found 2 more on the correction path, a real clause cut after the opener (Okay, never mind the rain, the game is still on) and a can't kept where the speaker ended on can; both are refused and tested. The price, on purpose: an answer whose opening words the model reworded (three to 3, was to were, Jon to John) is still refused and the words are typed as spoken, the same as before. 175,629 random answers with no such opener were judged the same by both versions. Typecheck, tests and smoke (111 checks) are green on the Mac, and CI, smoke included, is green on Mac and Windows (PR #101), so every criterion is verified, 2027-01-02. iPhone: feature/ios keeps this list as metaOpeners in shared/polish.json with its twin in Polish.swift, so it has the same bug and needs its own IOS story after Apple approves 0.1.0."
     }
   ]
 }
