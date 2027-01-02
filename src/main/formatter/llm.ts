@@ -6,6 +6,7 @@
 import hallucinations from '../../shared/hallucinations.json'
 import { isHallucination } from '../../shared/speech-gate'
 import { appFetch } from '../net'
+import { postChat } from './chat'
 
 export interface PolishConfig {
   baseUrl: string
@@ -560,6 +561,7 @@ export function validatePolish(
  * Run the cleanup model over already-deterministically-formatted text.
  * Resolves the polished text, or null for ANY failure. Never throws,
  * never retries: dictation latency matters more than a second opinion.
+ * The 1 exception is a refused temperature, see postChat (US-211).
  */
 export async function polishTranscript(
   text: string,
@@ -587,22 +589,11 @@ export async function polishTranscript(
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
-    const response = await fetchImpl(`${cfg.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${cfg.apiKey}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        model: cfg.model,
-        temperature: 0.2,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: text }
-        ]
-      }),
-      signal: controller.signal
-    })
+    const messages = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: text }
+    ]
+    const response = await postChat(cfg, messages, 0.2, { fetchImpl, signal: controller.signal })
     if (!response.ok) return fallback(`http ${response.status}`)
     const body = (await response.json()) as {
       choices?: Array<{ message?: { content?: unknown } }>

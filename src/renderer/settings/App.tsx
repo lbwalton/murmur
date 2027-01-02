@@ -1112,7 +1112,7 @@ export function App(): React.JSX.Element {
                 labels={{
                   connection: 'Runs on',
                   connectionDesc:
-                    'Its own provider runs cleanup somewhere else with its own key, like Groq speech with OpenRouter cleanup.',
+                    'Its own provider runs cleanup with its own key: OpenAI, Mistral, DeepSeek, or OpenRouter for Claude, Gemini and Grok.',
                   sameOption: 'Same as speech',
                   separateOption: 'Its own provider',
                   ariaName: 'Cleanup',

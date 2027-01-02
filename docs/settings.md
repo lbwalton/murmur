@@ -492,7 +492,7 @@ From the top: a **running now** strip that says which provider and model run spe
 
 ## What is the cleanup connection?
 
-By default one provider handles both transcription and the cleanup pass. Setting the Cleanup group's **Runs on** to **Its own provider** gives cleanup its own base URL, model, and encrypted key, so you can mix providers (Groq speech, OpenRouter cleanup). [How do I run cleanup on a different provider?](providers.md#how-do-i-run-cleanup-on-a-different-provider) walks through it with OpenRouter.
+By default one provider handles both transcription and the cleanup pass. Setting the Cleanup group's **Runs on** to **Its own provider** gives cleanup its own base URL, model, and encrypted key, so you can mix providers (Groq speech, OpenRouter cleanup). [How do I run cleanup on a different provider?](providers.md#how-do-i-run-cleanup-on-a-different-provider) walks through it with OpenRouter, and [Which AI models can clean up my words?](providers.md#which-ai-models-can-clean-up-my-words) lists what works, Claude and OpenAI included.
 
 ## What are provider profiles?
 

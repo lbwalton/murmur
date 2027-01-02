@@ -198,6 +198,27 @@ describe('a long note sorts in parts', () => {
     expect(stage.logs.some((l) => l.startsWith('[sort] done'))).toBe(false)
   })
 
+  it('files a note on a model that refuses a temperature (US-211)', async () => {
+    const { input, todo, cfg } = setup()
+    const model = fakeModel()
+    const sent: Array<number | undefined> = []
+    const fetchImpl = (async (url: string, init?: RequestInit) => {
+      const { temperature } = JSON.parse(String(init?.body)) as { temperature?: number }
+      sent.push(temperature)
+      if (temperature !== undefined) return new Response('{}', { status: 400 })
+      return model.fetchImpl(url, init)
+    }) as typeof fetch
+    const report = await sortNote(input, {
+      fetchImpl,
+      connection: { ...cfg, model: 'refuses-temperature' },
+      partTokens: PART
+    })
+    expect(report).toMatchObject({ outcome: 'filed', tasks: 30 })
+    expect(filedLines(todo)).toEqual(SENTENCES)
+    expect(sent[0]).toBe(0)
+    expect(sent.slice(1).every((temperature) => temperature === undefined)).toBe(true)
+  })
+
   it('splits a part the provider calls too large in half, down to a size it takes', async () => {
     const { input, todo, cfg } = setup()
     // The estimate thinks the whole note fits; the provider does not.

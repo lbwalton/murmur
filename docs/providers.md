@@ -11,6 +11,26 @@ A strip at the top, **running now**, always says which provider and model run sp
 
 Provider facts below were verified on 2026-09-13 unless a section carries its own date. Model names drift; when in doubt, your provider's models page is the truth.
 
+## Which AI models can clean up my words?
+
+Almost any chat model, including ones from OpenAI, Anthropic (Claude), Google (Gemini) and xAI (Grok). Cleanup is the step that takes out the ums and fixes the slips after your speech becomes text. It runs on Groq by default, and you can move it without changing your speech.
+
+| You want | Pick this provider under Cleanup | Key comes from |
+| --- | --- | --- |
+| Groq (default) | Same as speech while your speech runs on Groq, or Groq | [console.groq.com/keys](https://console.groq.com/keys) |
+| OpenAI | OpenAI | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) |
+| Claude | OpenRouter, then `anthropic/claude-haiku-5.5` or another Claude model | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| Gemini or Grok | OpenRouter, then search the model list for gemini or grok | [openrouter.ai/keys](https://openrouter.ai/keys) |
+| Mistral, DeepSeek or Cerebras | The provider with that name | That provider's own site |
+| A model on your own computer | Local, then the model's name as your server lists it | Save any word as the key. Until you do, your words keep going to your speech provider for cleanup |
+
+1 OpenRouter key covers Claude, OpenAI, Gemini, Grok and hundreds more, so it is the easiest way to try a few. On 2026-12-31 we sent murmur's kind of cleanup request through OpenRouter to a model from each of those 4, and every one answered with clean text. The steps are in [How do I run cleanup on a different provider?](#how-do-i-run-cleanup-on-a-different-provider)
+
+- **Groq and Grok are 2 different companies.** Groq, with a q, runs murmur's default speech and cleanup. Grok, with a k, is xAI's chat model.
+- **Can I use a key straight from Anthropic?** We have not tested one in the app, so use Claude through OpenRouter, which we have.
+- **Can I use my ChatGPT or Claude subscription?** Not today. murmur needs an API key, which comes from the provider's developer site and is billed apart from a subscription.
+- **Using OpenAI's own key?** Its models that reason (GPT-5 and later, `gpt-5.6-luna` and `gpt-6-luna` included) need murmur 0.1.26 or newer for cleanup. On an older murmur, reach them through OpenRouter. On 2027-01-02 we ran cleanup on `gpt-5.6-luna` and `gpt-6-luna` with a key from OpenAI, and both worked.
+
 ## Do I need to re-enter my key when I switch providers?
 
 No. Each provider keeps its own key: saving a key files it under the provider you are on, and switching providers automatically switches to that provider's saved key. Every saved key is listed under **Saved keys** by its provider's name, with what it does in the setup running now (speech, cleanup, notes sorting, Transform, or not used), and its own Replace and Remove. A key saved by an older murmur that predates this appears as one unassigned entry you can assign to the current provider or remove; nothing is ever dropped silently.
@@ -124,9 +144,9 @@ Current model list: [console.groq.com/docs/models](https://console.groq.com/docs
 | --- | --- |
 | Base URL | `https://api.openai.com/v1` |
 | Model (Speech) | `gpt-transcribe` (OpenAI's recommended default), `gpt-4o-transcribe`, `gpt-4o-mini-transcribe` (cheaper), or `whisper-1` |
-| Model (Cleanup) | any chat model you have access to, a small fast one is plenty (see [their models page](https://platform.openai.com/docs/models)) |
+| Model (Cleanup) | `gpt-5.6-luna` (suggested), `gpt-6-luna` (cheapest), or any chat model you have access to; a small fast one is plenty (see [their models page](https://platform.openai.com/docs/models)). GPT-5 and later need murmur 0.1.26 or newer |
 
-**Silence scores:** only `whisper-1` sends them. The `gpt-transcribe` and gpt-4o transcribe models answer in plain json, so murmur's guard against invented words on a silent take does not apply to them (OpenAI API reference, verified 2026-11-05; `whisper-1` is deprecated and shuts down 2027-02-26).
+**Silence scores:** only `whisper-1` sends them. The `gpt-transcribe` and gpt-4o transcribe models answer in plain json, so murmur's guard against invented words on a silent take does not apply to them (OpenAI API reference, verified 2026-11-05; `whisper-1`, `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` all shut down 2027-02-26, and OpenAI names `gpt-transcribe` as a replacement; checked 2027-01-02).
 
 ## How do I use Mistral with murmur?
 
@@ -182,7 +202,7 @@ If the provider advertises an OpenAI-compatible API and hosts a Whisper-class sp
 | The connection test says `network error (...)` or `timed out` | Typo in the base URL, or a local server that is not running | Check the URL ends with the provider's version path (usually `/v1`) |
 | The connection test says `network error (net::ERR_CERT_AUTHORITY_INVALID)` | A work network that inspects secure traffic presented a certificate your computer does not trust | See [Troubleshooting](troubleshooting.md): IT installs the company's root certificate |
 | Dictation shows the red error state | The speech model id is not valid at your provider | Copy the exact id from the provider's models page |
-| Transcripts appear but cleanup never changes anything | The cleanup model id is invalid, so murmur fails open to its built-in formatting | Fix the cleanup model id; murmur never blocks your dictation on it |
+| Transcripts appear but cleanup never changes anything | The cleanup model id is invalid or retired (OpenAI shut down `gpt-5-nano` on 2026-12-11; `gpt-6-luna` replaces it), or murmur 0.1.25 or older is using GPT-5 or later with OpenAI's own key, so murmur falls back to its built-in formatting | Fix the cleanup model id, or update murmur; it never blocks your dictation on cleanup |
 | Everything worked yesterday, fails today | Provider outage or a retired model id | Check the provider's status page, then their models page |
 | Dictation errors right after switching providers | Your saved key belongs to the previous provider; every provider needs its own key | Paste the new provider's key in the Speech group's Key row, then Test |
 | Any error you cannot place | The diagnostics log names every transcription failure | Open `logs/murmur.log` in murmur's data folder: the `[transcribe]` line carries the status, model, and base URL |
